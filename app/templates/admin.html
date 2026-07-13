@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - SkillSwap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-topbar">
+    <div class="container">
+      <h1><i class="fas fa-shield-halved"></i> Admin Control Center</h1>
+      <div class="topbar-actions">
+        <a href="{{ url_for('main.admin_export', export_type='users') }}" class="topbar-btn">
+          <i class="fas fa-download"></i> Export Users
+        </a>
+        <a href="{{ url_for('main.app') }}" class="back-link">
+          <i class="fas fa-arrow-left"></i> Back to App
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Overview -->
+  <div class="admin-stats">
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-users"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.total_users }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="fas fa-handshake"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.total_swaps }}</div>
+        <div class="stat-label">Total Swaps</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.swap_pending }}</div>
+        <div class="stat-label">Pending Swaps</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="fas fa-comments"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.total_messages }}</div>
+        <div class="stat-label">Messages</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon red"><i class="fas fa-ban"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.banned_users }}</div>
+        <div class="stat-label">Banned Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple"><i class="fas fa-bullhorn"></i></div>
+      <div class="stat-info">
+        <div class="stat-number">{{ stats.total_announcements }}</div>
+        <div class="stat-label">Announcements</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="admin-tabs-section">
+    <div class="admin-tabs">
+      <button class="admin-tab {% if active_tab == 'overview' %}active{% endif %}" data-tab="overview">
+        <i class="fas fa-chart-pie"></i> Overview
+      </button>
+      <button class="admin-tab {% if active_tab == 'users' %}active{% endif %}" data-tab="users">
+        <i class="fas fa-users"></i> Users ({{ total_count }})
+      </button>
+      <button class="admin-tab {% if active_tab == 'swaps' %}active{% endif %}" data-tab="swaps">
+        <i class="fas fa-exchange-alt"></i> Swaps ({{ swaps|length }})
+      </button>
+      <button class="admin-tab {% if active_tab == 'announcements' %}active{% endif %}" data-tab="announcements">
+        <i class="fas fa-bullhorn"></i> Announcements
+      </button>
+      <button class="admin-tab {% if active_tab == 'reports' %}active{% endif %}" data-tab="reports">
+        <i class="fas fa-file-export"></i> Reports
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Overview Tab -->
+  <div class="tab-panel {% if active_tab == 'overview' %}active{% endif %}" id="tab-overview">
+    <div class="overview-grid">
+      <div class="overview-card">
+        <h3><i class="fas fa-chart-bar"></i> Swap Breakdown</h3>
+        <div class="breakdown-list">
+          <div class="breakdown-item"><span>Pending</span><strong>{{ stats.swap_pending }}</strong></div>
+          <div class="breakdown-item"><span>Accepted</span><strong>{{ stats.swap_accepted }}</strong></div>
+          <div class="breakdown-item"><span>Completed</span><strong>{{ stats.swap_completed }}</strong></div>
+          <div class="breakdown-item"><span>Rejected</span><strong>{{ stats.swap_rejected }}</strong></div>
+          <div class="breakdown-item"><span>Cancelled</span><strong>{{ stats.swap_cancelled }}</strong></div>
+        </div>
+      </div>
+      <div class="overview-card">
+        <h3><i class="fas fa-user-check"></i> User Summary</h3>
+        <div class="breakdown-list">
+          <div class="breakdown-item"><span>Public Profiles</span><strong>{{ stats.public_users }}</strong></div>
+          <div class="breakdown-item"><span>Private / Hidden</span><strong>{{ stats.total_users - stats.public_users }}</strong></div>
+          <div class="breakdown-item"><span>Banned</span><strong class="text-danger">{{ stats.banned_users }}</strong></div>
+        </div>
+      </div>
+      <div class="overview-card quick-actions-card">
+        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+        <div class="quick-actions">
+          <button class="action-btn primary" onclick="switchTab('announcements')">
+            <i class="fas fa-bullhorn"></i> Post Announcement
+          </button>
+          <a href="{{ url_for('main.admin_export', export_type='users') }}" class="action-btn secondary">
+            <i class="fas fa-download"></i> Download Users CSV
+          </a>
+          <a href="{{ url_for('main.admin_export', export_type='swaps') }}" class="action-btn secondary">
+            <i class="fas fa-download"></i> Download Swaps CSV
+          </a>
+          <button class="action-btn warning" onclick="switchTab('users')">
+            <i class="fas fa-ban"></i> Manage Banned Users
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users Tab -->
+  <div class="tab-panel {% if active_tab == 'users' %}active{% endif %}" id="tab-users">
+    <div class="admin-search-section">
+      <form method="GET" action="{{ url_for('main.admin_dashboard') }}" class="admin-search-form">
+        <input type="hidden" name="tab" value="users">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" placeholder="Search by name or skill..." value="{{ query }}" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+
+    <div class="admin-table-section">
+      <div class="admin-table-wrapper">
+        {% if users %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Skills</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Swaps</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr class="{% if user.banned %}row-banned{% endif %}">
+              <td>
+                <div class="user-cell">
+                  {% if user.photo_url %}
+                  <img src="{{ user.photo_url }}" alt="{{ user.name }}" class="avatar">
+                  {% else %}
+                  <div class="avatar">{{ user.name[0] }}</div>
+                  {% endif %}
+                  <div class="user-info">
+                    <div class="user-name">{{ user.name }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                    <div class="uid-text">{{ user.user_id[:12] }}...</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="skill-list">
+                  {% for skill in user.offeredSkill[:3] %}
+                  <span class="skill-badge offered">{{ skill }}</span>
+                  {% endfor %}
+                  {% if user.offeredSkill|length > 3 %}
+                  <span class="skill-more">+{{ user.offeredSkill|length - 3 }}</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td><span class="location-text">{{ user.display_location }}</span></td>
+              <td>
+                {% if user.banned %}
+                <span class="status-badge banned" title="{{ user.bannedReason }}">Banned</span>
+                {% else %}
+                <span class="visibility-badge {{ 'public' if user.profileVisibility == 'Public' else 'private' }}">
+                  {{ user.profileVisibility }}
+                </span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="swap-count">{{ user.swapCount }} sent / {{ user.completedSwapCount }} done</span>
+              </td>
+              <td>
+                <div class="action-group">
+                  <a href="{{ url_for('main.view_swap_profile', user_id=user.user_id) }}" class="icon-btn" title="View Profile" target="_blank">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  {% if user.banned %}
+                  <button class="icon-btn success" title="Unban" onclick="adminAction('unban', '{{ user.user_id }}', '{{ user.name }}')">
+                    <i class="fas fa-unlock"></i>
+                  </button>
+                  {% else %}
+                  <button class="icon-btn warning" title="Ban User" onclick="openBanModal('{{ user.user_id }}', '{{ user.name }}')">
+                    <i class="fas fa-ban"></i>
+                  </button>
+                  {% endif %}
+                  <button class="icon-btn" title="Toggle Visibility"
+                    onclick="adminAction('visibility', '{{ user.user_id }}', '{{ user.name }}', '{{ user.profileVisibility }}')">
+                    <i class="fas fa-eye-slash"></i>
+                  </button>
+                  <button class="icon-btn danger" title="Delete User" onclick="adminAction('delete', '{{ user.user_id }}', '{{ user.name }}')">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-users-slash"></i>
+          <h3>No users found</h3>
+          <p>Try a different search query.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Swaps Tab -->
+  <div class="tab-panel {% if active_tab == 'swaps' %}active{% endif %}" id="tab-swaps">
+    <div class="admin-search-section">
+      <form method="GET" action="{{ url_for('main.admin_dashboard') }}" class="filter-form">
+        <input type="hidden" name="tab" value="swaps">
+        <label>Filter by status:</label>
+        <select name="swap_status" onchange="this.form.submit()">
+          <option value="all" {% if swap_status == 'all' %}selected{% endif %}>All</option>
+          <option value="pending" {% if swap_status == 'pending' %}selected{% endif %}>Pending</option>
+          <option value="accepted" {% if swap_status == 'accepted' %}selected{% endif %}>Accepted</option>
+          <option value="completed" {% if swap_status == 'completed' %}selected{% endif %}>Completed</option>
+          <option value="rejected" {% if swap_status == 'rejected' %}selected{% endif %}>Rejected</option>
+          <option value="cancelled" {% if swap_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+      </form>
+    </div>
+
+    <div class="admin-table-section">
+      <div class="admin-table-wrapper">
+        {% if swaps %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Swap ID</th>
+              <th>From → To</th>
+              <th>Skills</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for swap in swaps %}
+            <tr>
+              <td><span class="uid-text">{{ swap.swapId }}</span></td>
+              <td>
+                <div class="swap-parties">
+                  <span>{{ swap.fromUserName }}</span>
+                  <i class="fas fa-arrow-right"></i>
+                  <span>{{ swap.toUserName }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="swap-skills">
+                  <span class="skill-badge offered">{{ swap.offeredSkill }}</span>
+                  <i class="fas fa-exchange-alt"></i>
+                  <span class="skill-badge requested">{{ swap.requestedSkill }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge {{ swap.status }}">{{ swap.status }}</span>
+              </td>
+              <td><span class="date-text">{{ swap.createdAt_formatted }}</span></td>
+              <td>
+                <div class="action-group">
+                  <select class="status-select" onchange="updateSwapStatus('{{ swap.swapId }}', this.value)">
+                    <option value="">Change...</option>
+                    <option value="pending">Pending</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="completed">Completed</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                  <button class="icon-btn danger" title="Delete Swap" onclick="deleteSwap('{{ swap.swapId }}')">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-handshake"></i>
+          <h3>No swaps found</h3>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcements Tab -->
+  <div class="tab-panel {% if active_tab == 'announcements' %}active{% endif %}" id="tab-announcements">
+    <div class="announcement-form-section">
+      <h3><i class="fas fa-bullhorn"></i> Post Platform Announcement</h3>
+      <form id="announcementForm" class="announcement-form">
+        <div class="form-row">
+          <input type="text" id="annTitle" placeholder="Announcement title" required>
+          <select id="annType">
+            <option value="info">Info</option>
+            <option value="warning">Warning</option>
+            <option value="success">Success</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+        <textarea id="annMessage" placeholder="Write your announcement message..." rows="3" required></textarea>
+        <div class="form-row">
+          <label class="checkbox-label">
+            <input type="checkbox" id="annBroadcast">
+            Also send as message to all users
+          </label>
+          <button type="submit" class="action-btn primary">
+            <i class="fas fa-paper-plane"></i> Publish
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="admin-table-section">
+      <div class="admin-table-wrapper">
+        {% if announcements %}
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Message</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Posted</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ann in announcements %}
+            <tr>
+              <td><strong>{{ ann.title }}</strong></td>
+              <td class="message-cell">{{ ann.message }}</td>
+              <td><span class="ann-type {{ ann.type }}">{{ ann.type }}</span></td>
+              <td>
+                <span class="status-badge {{ 'active' if ann.active else 'inactive' }}">
+                  {{ 'Active' if ann.active else 'Inactive' }}
+                </span>
+              </td>
+              <td><span class="date-text">{{ ann.createdAt_formatted }}</span></td>
+              <td>
+                <div class="action-group">
+                  <button class="icon-btn" title="Toggle" onclick="toggleAnnouncement('{{ ann.id }}')">
+                    <i class="fas fa-toggle-on"></i>
+                  </button>
+                  <button class="icon-btn danger" title="Delete" onclick="deleteAnnouncement('{{ ann.id }}')">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+          <i class="fas fa-bullhorn"></i>
+          <h3>No announcements yet</h3>
+          <p>Post your first platform-wide announcement above.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Tab -->
+  <div class="tab-panel {% if active_tab == 'reports' %}active{% endif %}" id="tab-reports">
+    <div class="reports-grid">
+      <div class="report-card">
+        <i class="fas fa-users"></i>
+        <h3>Users Report</h3>
+        <p>Export all user profiles with skills, visibility, and ban status.</p>
+        <a href="{{ url_for('main.admin_export', export_type='users') }}" class="action-btn primary">
+          <i class="fas fa-download"></i> Download CSV
+        </a>
+      </div>
+      <div class="report-card">
+        <i class="fas fa-handshake"></i>
+        <h3>Swaps Report</h3>
+        <p>Export all swap requests with status, skills, and participants.</p>
+        <a href="{{ url_for('main.admin_export', export_type='swaps') }}" class="action-btn primary">
+          <i class="fas fa-download"></i> Download CSV
+        </a>
+      </div>
+      <div class="report-card">
+        <i class="fas fa-chart-line"></i>
+        <h3>Live Stats</h3>
+        <div class="report-stats">
+          <div><span>Users</span><strong>{{ stats.total_users }}</strong></div>
+          <div><span>Swaps</span><strong>{{ stats.total_swaps }}</strong></div>
+          <div><span>Pending</span><strong>{{ stats.swap_pending }}</strong></div>
+          <div><span>Banned</span><strong>{{ stats.banned_users }}</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ban Modal -->
+  <div id="banModal" class="modal hidden">
+    <div class="modal-content">
+      <h3><i class="fas fa-ban"></i> Ban User</h3>
+      <p id="banUserLabel"></p>
+      <textarea id="banReason" placeholder="Reason for ban (shown to user)..." rows="3"></textarea>
+      <div class="modal-actions">
+        <button class="action-btn secondary" onclick="closeBanModal()">Cancel</button>
+        <button class="action-btn danger" onclick="confirmBan()">Confirm Ban</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

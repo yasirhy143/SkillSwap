@@ -728,3 +728,43 @@ textarea:focus {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+/* No Skills Warning */
+.no-skills-warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    text-align: center;
+}
+
+.no-skills-warning i.fa-exclamation-triangle {
+    font-size: 32px;
+    color: var(--warning);
+    margin-bottom: 12px;
+}
+
+.no-skills-warning p {
+    color: var(--text-light);
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.btn-add-skills {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: var(--transition);
+}
+
+.btn-add-skills:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}

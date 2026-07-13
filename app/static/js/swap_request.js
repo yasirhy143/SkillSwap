@@ -7,6 +7,14 @@ function initializeSwapRequest() {
     try {
         console.log('Initializing swap request page...');
         
+        // Check if user has skills - disable form if not
+        const yourSkillsSelector = document.getElementById('yourSkillsSelector');
+        const submitBtn = document.getElementById('submitBtn');
+        if (!yourSkillsSelector && submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.title = 'Add skills to your profile first';
+        }
+        
         // Initialize event listeners
         initializeEventListeners();
         
@@ -31,24 +39,12 @@ function initializeEventListeners() {
         form.addEventListener('submit', handleFormSubmit);
     }
     
-    // Skill selection
-    const skillOptions = document.querySelectorAll('.skill-option');
-    skillOptions.forEach(option => {
-        option.addEventListener('click', function() {
-            const skill = this.dataset.skill;
-            const type = this.dataset.type || this.parentElement.classList.contains('offered') ? 'offered' : 'requested';
-            selectSkill(this, type, skill);
-        });
-    });
+    // Skill selection - handled via onclick in HTML, but ensure hidden inputs get updated
+    // We do NOT add duplicate click listeners here because HTML has onclick="selectSkill(this, 'offered')"
+    // which correctly sets the hidden inputs. Adding another listener would interfere.
     
-    // Message template buttons
-    const templateBtns = document.querySelectorAll('.template-btn');
-    templateBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const templateNum = parseInt(this.textContent.match(/\d/)?.[0]) || 1;
-            useTemplate(templateNum);
-        });
-    });
+    // Message template buttons - also handled via onclick in HTML
+    // Adding duplicate listeners would break the template functionality
     
     // Terms checkbox validation
     const termsCheckbox = document.getElementById('terms');

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}My Certificates - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.cert-wrapper{max-width:1100px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.cert-header{text-align:center;padding:var(--space-xl) 0 var(--space-lg)}
+.cert-header h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-xs)}
+.cert-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm)}
+body.dark-mode .cert-header p{color:var(--color-text-secondary-dark)}
+.cert-header-actions{margin-top:var(--space-md);display:flex;gap:var(--space-sm);justify-content:center}
+.cert-print-btn{padding:var(--space-sm) var(--space-lg);border-radius:20px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-xs);cursor:pointer;transition:all .2s;color:var(--color-text-light);display:flex;align-items:center;gap:var(--space-xs)}
+body.dark-mode .cert-print-btn{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.cert-print-btn:hover{border-color:var(--color-primary);color:var(--color-primary)}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--space-lg)}
+.cert-card{background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-xl);overflow:hidden;transition:all .2s;animation:certIn .4s ease}
+body.dark-mode .cert-card{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.cert-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+@keyframes certIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.cert-card-header{background:linear-gradient(135deg,var(--color-primary),#8b5cf6);padding:var(--space-lg);text-align:center;color:#fff;position:relative;overflow:hidden}
+.cert-card-header::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.1);border-radius:50%}
+.cert-card-header::after{content:'';position:absolute;bottom:-30px;left:-10px;width:60px;height:60px;background:rgba(255,255,255,.08);border-radius:50%}
+.cert-icon{font-size:36px;margin-bottom:var(--space-sm)}
+.cert-card-header h3{margin:0;font-size:var(--font-size-base);position:relative;z-index:1}
+.cert-card-header .cert-id{font-size:var(--font-size-xs);opacity:.8;margin-top:var(--space-xs);position:relative;z-index:1}
+.cert-card-body{padding:var(--space-lg)}
+.cert-detail-row{display:flex;justify-content:space-between;align-items:center;padding:var(--space-sm) 0;border-bottom:1px solid var(--color-border-light);font-size:var(--font-size-xs)}
+body.dark-mode .cert-detail-row{border-color:var(--color-border-dark)}
+.cert-detail-row:last-child{border-bottom:none}
+.cert-detail-label{color:var(--color-text-secondary-light);display:flex;align-items:center;gap:var(--space-xs)}
+body.dark-mode .cert-detail-label{color:var(--color-text-secondary-dark)}
+.cert-detail-value{font-weight:600;color:var(--color-text-light)}
+body.dark-mode .cert-detail-value{color:var(--color-text-dark)}
+.cert-qr{width:60px;height:60px;border:2px dashed var(--color-border-light);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary-light);font-size:var(--font-size-xs);text-align:center;line-height:1.2}
+body.dark-mode .cert-qr{border-color:#2a2a3a}
+.cert-card-actions{padding:0 var(--space-lg) var(--space-lg);display:flex;gap:var(--space-sm)}
+.cert-btn{flex:1;padding:var(--space-sm) var(--space-md);border-radius:var(--radius-md);border:none;cursor:pointer;font-size:var(--font-size-xs);font-weight:600;display:flex;align-items:center;justify-content:center;gap:var(--space-xs);transition:all .2s}
+.cert-btn-download{background:var(--color-primary);color:#fff}
+.cert-btn-download:hover{background:var(--color-primary-dark)}
+.cert-btn-verify{background:transparent;border:1px solid var(--color-primary);color:var(--color-primary)}
+.cert-btn-verify:hover{background:var(--color-primary);color:#fff}
+.cert-empty{text-align:center;padding:var(--space-4xl) var(--space-xl)}
+.cert-empty-icon{width:100px;height:100px;border-radius:50%;background:var(--color-bg-secondary-light);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-lg);font-size:40px;color:var(--color-text-tertiary-light)}
+body.dark-mode .cert-empty-icon{background:var(--color-bg-alt-dark)}
+.cert-empty h3{margin-bottom:var(--space-sm)}
+.cert-empty p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm);max-width:420px;margin:0 auto var(--space-lg)}
+body.dark-mode .cert-empty p{color:var(--color-text-secondary-dark)}
+.cert-skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:var(--space-lg)}
+.cert-skeleton-card{border-radius:var(--radius-xl);overflow:hidden;border:1px solid var(--color-border-light)}
+body.dark-mode .cert-skeleton-card{border-color:var(--color-border-dark)}
+@media(max-width:768px){.cert-grid{grid-template-columns:1fr}.cert-skeleton-grid{grid-template-columns:1fr}}
+@media print{.cert-wrapper{padding:0}.cert-header,.cert-header-actions,.cert-card-actions,.navbar,.footer,.toast-container{display:none!important}.cert-card{break-inside:avoid;box-shadow:none;border:1px solid #ddd}.cert-card-header{background:#6366f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+
+<div class="cert-wrapper">
+  <div class="cert-header">
+    <h2><i class="fas fa-certificate" style="color:var(--color-primary)"></i> My Certificates</h2>
+    <p>Your earned SkillSwap completion certificates</p>
+    <div class="cert-header-actions">
+      <button class="cert-print-btn" onclick="window.print()"><i class="fas fa-print"></i> Print Certificates</button>
+    </div>
+  </div>
+
+  <div id="certContent">
+    <div class="cert-skeleton-grid">
+      <div class="cert-skeleton-card"><div class="skeleton-block" style="height:120px;border-radius:0"></div><div style="padding:var(--space-lg)"><div class="skeleton-block" style="height:14px;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:60%;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:80%"></div></div></div>
+      <div class="cert-skeleton-card"><div class="skeleton-block" style="height:120px;border-radius:0"></div><div style="padding:var(--space-lg)"><div class="skeleton-block" style="height:14px;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:60%;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:80%"></div></div></div>
+      <div class="cert-skeleton-card"><div class="skeleton-block" style="height:120px;border-radius:0"></div><div style="padding:var(--space-lg)"><div class="skeleton-block" style="height:14px;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:60%;margin-bottom:var(--space-sm)"></div><div class="skeleton-block" style="height:14px;width:80%"></div></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+const certContent = document.getElementById('certContent');
+
+function loadCertificates() {
+  fetch('/api/features/certificates')
+    .then(r => r.json())
+    .then(data => {
+      const certs = data.certificates || data || [];
+      if (!Array.isArray(certs) || certs.length === 0) {
+        certContent.innerHTML = '<div class="cert-empty">'
+          + '<div class="cert-empty-icon"><i class="fas fa-award"></i></div>'
+          + '<h3>No certificates yet</h3>'
+          + '<p>Complete a skill swap to earn your first certificate! When you finish learning a skill from a teacher, you\'ll receive a verified certificate.</p>'
+          + '<a href="/app" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:var(--space-xs)"><i class="fas fa-search"></i> Find Teachers</a>'
+          + '</div>';
+        return;
+      }
+      let html = '<div class="cert-grid">';
+      certs.forEach((cert, i) => {
+        const date = cert.date_issued || cert.dateIssued || cert.date || '';
+        html += '<div class="cert-card" style="animation-delay:' + (i * .1) + 's">'
+          + '<div class="cert-card-header">'
+          + '<div class="cert-icon"><i class="fas fa-award"></i></div>'
+          + '<h3>' + (cert.skill || 'Skill') + '</h3>'
+          + '<div class="cert-id">ID: ' + (cert.certificate_id || cert.id || 'N/A') + '</div>'
+          + '</div>'
+          + '<div class="cert-card-body">'
+          + '<div class="cert-detail-row"><span class="cert-detail-label"><i class="fas fa-user"></i> Teacher</span><span class="cert-detail-value">' + (cert.teacher_name || cert.teacher || 'N/A') + '</span></div>'
+          + '<div class="cert-detail-row"><span class="cert-detail-label"><i class="fas fa-calendar"></i> Issued</span><span class="cert-detail-value">' + (date || 'N/A') + '</span></div>'
+          + '<div class="cert-detail-row"><span class="cert-detail-label"><i class="fas fa-qrcode"></i> QR</span><div class="cert-qr"><i class="fas fa-qrcode" style="font-size:24px"></i></div></div>'
+          + '</div>'
+          + '<div class="cert-card-actions">'
+          + '<button class="cert-btn cert-btn-download" onclick="showToast(\'PDF download coming soon!\',\'info\')"><i class="fas fa-download"></i> Download PDF</button>'
+          + '<button class="cert-btn cert-btn-verify" onclick="window.open(\'/verify_certificate/' + (cert.certificate_id || cert.id || '') + '\',\'_blank\')"><i class="fas fa-check-circle"></i> Verify</button>'
+          + '</div></div>';
+      });
+      html += '</div>';
+      certContent.innerHTML = html;
+    })
+    .catch(() => {
+      certContent.innerHTML = '<div class="cert-empty"><div class="cert-empty-icon"><i class="fas fa-exclamation-triangle"></i></div>'
+        + '<h3>Failed to load certificates</h3><p>Please try again later.</p></div>';
+    });
+}
+
+loadCertificates();
+</script>
+{% endblock %}

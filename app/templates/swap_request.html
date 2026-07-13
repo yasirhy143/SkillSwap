@@ -76,7 +76,8 @@
                                 <i class="fas fa-share"></i>
                                 Your Offered Skill
                             </label>
-                            <div class="skills-selector">
+                            {% if current_user_skills %}
+                            <div class="skills-selector" id="yourSkillsSelector">
                                 {% for skill in current_user_skills %}
                                 <div class="skill-option" data-skill="{{ skill }}" onclick="selectSkill(this, 'offered')">
                                     <i class="fas fa-check-circle"></i>
@@ -85,16 +86,26 @@
                                 {% endfor %}
                             </div>
                             <input type="hidden" name="your_skill" id="your_skill" required>
+                            {% else %}
+                            <div class="no-skills-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>You haven't added any offered skills yet. Please add skills to your profile first.</p>
+                                <a href="{{ url_for('main.profile') }}" class="btn-add-skills">
+                                    <i class="fas fa-plus"></i> Add Skills to Profile
+                                </a>
+                            </div>
+                            {% endif %}
                         </div>
 
                         <!-- Their Skills -->
                         <div class="form-group">
                             <label for="their_skill">
                                 <i class="fas fa-hand-holding-heart"></i>
-                                Request Skill from {{ target_user_name }}
+                                Skill {{ target_user_name }} Offers to Teach
                             </label>
+                            {% if target_user_offered_skills %}
                             <div class="skills-selector">
-                                {% for skill in target_user_requested_skills %}
+                                {% for skill in target_user_offered_skills %}
                                 <div class="skill-option" data-skill="{{ skill }}" onclick="selectSkill(this, 'requested')">
                                     <i class="fas fa-search"></i>
                                     <span>{{ skill }}</span>
@@ -102,6 +113,15 @@
                                 {% endfor %}
                             </div>
                             <input type="hidden" name="their_skill" id="their_skill" required>
+                            {% else %}
+                            <div class="no-skills-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>{{ target_user_name }} hasn't added any offered skills yet.</p>
+                                <a href="{{ url_for('main.app') }}" class="btn-add-skills">
+                                    <i class="fas fa-arrow-left"></i> Browse Other Users
+                                </a>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
 

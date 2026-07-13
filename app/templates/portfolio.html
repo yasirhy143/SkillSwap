@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio Generator - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.pg-wrapper{max-width:1200px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.pg-hero{text-align:center;padding:var(--space-3xl) 0}
+.pg-hero h2{font-size:var(--font-size-3xl);margin-bottom:var(--space-sm)}
+.pg-hero p{color:var(--color-text-secondary-light);font-size:var(--font-size-base);margin-bottom:var(--space-lg)}
+body.dark-mode .pg-hero p{color:var(--color-text-secondary-dark)}
+.pg-controls{display:flex;gap:var(--space-md);justify-content:center;flex-wrap:wrap;margin-bottom:var(--space-2xl)}
+.pg-theme-btn{padding:var(--space-sm) var(--space-md);border-radius:var(--radius-lg);border:2px solid var(--color-border-light);background:var(--color-bg-light);cursor:pointer;font-size:var(--font-size-sm);font-weight:500;transition:all .2s;color:var(--color-text-light)}
+body.dark-mode .pg-theme-btn{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.pg-theme-btn.active{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.pg-actions{display:flex;gap:var(--space-md);justify-content:center;margin-bottom:var(--space-2xl)}
+.pg-layout{display:grid;grid-template-columns:280px 1fr;gap:var(--space-xl)}
+.pg-sidebar{position:sticky;top:100px;align-self:start}
+.pg-section-list{list-style:none;display:flex;flex-direction:column;gap:var(--space-sm)}
+.pg-section-item{padding:var(--space-md);border-radius:var(--radius-lg);border:1px solid var(--color-border-light);background:var(--color-bg-light);cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:var(--space-sm);font-size:var(--font-size-sm)}
+body.dark-mode .pg-section-item{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.pg-section-item.active{border-color:var(--color-primary);background:rgba(99,102,241,.08)}
+.pg-section-item i{width:20px;text-align:center;color:var(--color-primary)}
+.pg-preview{background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-2xl);overflow:hidden;min-height:600px}
+body.dark-mode .pg-preview{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.pg-preview-section{padding:var(--space-2xl);border-bottom:1px solid var(--color-border-light);position:relative}
+body.dark-mode .pg-preview-section{border-color:var(--color-border-dark)}
+.pg-preview-section:last-child{border-bottom:none}
+.pg-preview-section .edit-btn{position:absolute;top:var(--space-md);right:var(--space-md);background:var(--color-bg-secondary-light);border:1px solid var(--color-border-light);border-radius:var(--radius-md);padding:var(--space-xs) var(--space-sm);cursor:pointer;font-size:var(--font-size-xs);color:var(--color-text-secondary-light);transition:all .2s}
+body.dark-mode .pg-preview-section .edit-btn{background:#2a2a3a;border-color:var(--color-border-dark);color:var(--color-text-secondary-dark)}
+.pg-preview-section .edit-btn:hover{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.pg-hero-preview{display:flex;flex-direction:column;align-items:center;gap:var(--space-md);padding:var(--space-3xl) var(--space-xl);background:linear-gradient(135deg,var(--color-primary),#8b5cf6);color:#fff;text-align:center}
+.pg-avatar{width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:36px;border:3px solid rgba(255,255,255,.4)}
+.pg-hero-preview h2{font-size:var(--font-size-2xl);margin:0}
+.pg-hero-preview p{opacity:.9;font-size:var(--font-size-base)}
+.pg-skill-bar-row{display:flex;align-items:center;gap:var(--space-md);margin-bottom:var(--space-md)}
+.pg-skill-label{min-width:120px;font-size:var(--font-size-sm);font-weight:500}
+.pg-skill-bar{flex:1;height:8px;background:var(--color-border-light);border-radius:4px;overflow:hidden}
+body.dark-mode .pg-skill-bar{background:#2a2a3a}
+.pg-skill-fill{height:100%;border-radius:4px;background:var(--color-primary);transition:width .6s ease}
+.pg-project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-md)}
+.pg-project-card{border:1px solid var(--color-border-light);border-radius:var(--radius-lg);padding:var(--space-md);transition:transform .2s}
+body.dark-mode .pg-project-card{border-color:var(--color-border-dark)}
+.pg-project-card:hover{transform:translateY(-3px)}
+.pg-project-card h4{margin:0 0 var(--space-xs);font-size:var(--font-size-sm)}
+.pg-project-card p{margin:0;font-size:var(--font-size-xs);color:var(--color-text-secondary-light)}
+body.dark-mode .pg-project-card p{color:var(--color-text-secondary-dark)}
+.pg-timeline{position:relative;padding-left:var(--space-2xl)}
+.pg-timeline::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:2px;background:var(--color-border-light)}
+body.dark-mode .pg-timeline::before{background:var(--color-border-dark)}
+.pg-timeline-item{position:relative;margin-bottom:var(--space-xl)}
+.pg-timeline-item::before{content:'';position:absolute;left:calc(-1 * var(--space-2xl) + 4px);top:4px;width:10px;height:10px;border-radius:50%;background:var(--color-primary)}
+.pg-timeline-item h4{margin:0 0 var(--space-xs);font-size:var(--font-size-sm)}
+.pg-timeline-item .date{font-size:var(--font-size-xs);color:var(--color-primary);margin-bottom:var(--space-xs)}
+.pg-timeline-item p{margin:0;font-size:var(--font-size-sm);color:var(--color-text-secondary-light)}
+body.dark-mode .pg-timeline-item p{color:var(--color-text-secondary-dark)}
+.pg-contact-row{display:flex;gap:var(--space-lg);flex-wrap:wrap}
+.pg-contact-item{display:flex;align-items:center;gap:var(--space-sm);font-size:var(--font-size-sm);color:var(--color-text-secondary-light)}
+body.dark-mode .pg-contact-item{color:var(--color-text-secondary-dark)}
+.pg-contact-item i{color:var(--color-primary)}
+.pg-empty{text-align:center;padding:var(--space-4xl);color:var(--color-text-tertiary-light)}
+.pg-empty i{font-size:48px;margin-bottom:var(--space-md);color:var(--color-border-light);display:block}
+.pg-skeleton{display:flex;flex-direction:column;gap:var(--space-lg);padding:var(--space-2xl)}
+.pg-skeleton .sk-row{display:flex;gap:var(--space-md);align-items:center}
+.pg-skeleton .sk-circle{width:100px;height:100px;border-radius:50%}
+.pg-skeleton .sk-line{height:14px;border-radius:var(--radius-md)}
+@media(max-width:768px){.pg-layout{grid-template-columns:1fr}.pg-sidebar{position:static}.pg-section-list{flex-direction:row;overflow-x:auto;padding-bottom:var(--space-sm)}.pg-section-item{white-space:nowrap}}
+</style>
+
+<div class="pg-wrapper">
+  <div class="pg-hero">
+    <h2><i class="fas fa-magic" style="color:var(--color-primary)"></i> AI Portfolio Generator</h2>
+    <p>Generate a stunning portfolio from your profile in seconds</p>
+    <div class="pg-actions">
+      <button class="btn btn-primary" id="generateBtn" onclick="generatePortfolio()">
+        <i class="fas fa-wand-magic-sparkles"></i> Generate Portfolio
+      </button>
+      <button class="btn" id="shareBtn" onclick="sharePortfolio()" style="display:none;border:1px solid var(--color-border-light)">
+        <i class="fas fa-share-nodes"></i> Share Link
+      </button>
+      <button class="btn" id="exportBtn" onclick="exportHTML()" style="display:none;border:1px solid var(--color-border-light)">
+        <i class="fas fa-download"></i> Export HTML
+      </button>
+    </div>
+    <div class="pg-controls">
+      <button class="pg-theme-btn active" data-theme="light" onclick="setPreviewTheme('light',this)"><i class="fas fa-sun"></i> Light</button>
+      <button class="pg-theme-btn" data-theme="dark" onclick="setPreviewTheme('dark',this)"><i class="fas fa-moon"></i> Dark</button>
+      <button class="pg-theme-btn" data-theme="colorful" onclick="setPreviewTheme('colorful',this)"><i class="fas fa-palette"></i> Colorful</button>
+    </div>
+  </div>
+
+  <div class="pg-layout" id="portfolioLayout" style="display:none">
+    <div class="pg-sidebar">
+      <ul class="pg-section-list">
+        <li class="pg-section-item active" onclick="scrollToSection('sec-hero',this)"><i class="fas fa-user"></i> Hero</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-about',this)"><i class="fas fa-id-card"></i> About</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-skills',this)"><i class="fas fa-star"></i> Skills</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-projects',this)"><i class="fas fa-folder-open"></i> Projects</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-experience',this)"><i class="fas fa-briefcase"></i> Experience</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-education',this)"><i class="fas fa-graduation-cap"></i> Education</li>
+        <li class="pg-section-item" onclick="scrollToSection('sec-contact',this)"><i class="fas fa-envelope"></i> Contact</li>
+      </ul>
+    </div>
+
+    <div class="pg-preview" id="portfolioPreview">
+      <div class="pg-preview-section" id="sec-hero">
+        <button class="edit-btn" onclick="editSection('hero')"><i class="fas fa-pen"></i> Edit</button>
+        <div class="pg-hero-preview">
+          <div class="pg-avatar"><i class="fas fa-user"></i></div>
+          <h2 id="portfolioName">Your Name</h2>
+          <p id="portfolioHeadline">Your Professional Headline</p>
+        </div>
+      </div>
+
+      <div class="pg-preview-section" id="sec-about">
+        <button class="edit-btn" onclick="editSection('about')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-md)"><i class="fas fa-id-card" style="color:var(--color-primary)"></i> About Me</h3>
+        <p id="portfolioAbout" style="font-size:var(--font-size-sm);color:var(--color-text-secondary-light);line-height:1.7">
+          Your bio will appear here after generation.
+        </p>
+      </div>
+
+      <div class="pg-preview-section" id="sec-skills">
+        <button class="edit-btn" onclick="editSection('skills')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-lg)"><i class="fas fa-star" style="color:var(--color-primary)"></i> Skills</h3>
+        <div id="portfolioSkills">
+          <div class="pg-skill-bar-row"><span class="pg-skill-label">Skill 1</span><div class="pg-skill-bar"><div class="pg-skill-fill" style="width:90%"></div></div></div>
+          <div class="pg-skill-bar-row"><span class="pg-skill-label">Skill 2</span><div class="pg-skill-bar"><div class="pg-skill-fill" style="width:75%"></div></div></div>
+          <div class="pg-skill-bar-row"><span class="pg-skill-label">Skill 3</span><div class="pg-skill-bar"><div class="pg-skill-fill" style="width:60%"></div></div></div>
+        </div>
+      </div>
+
+      <div class="pg-preview-section" id="sec-projects">
+        <button class="edit-btn" onclick="editSection('projects')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-lg)"><i class="fas fa-folder-open" style="color:var(--color-primary)"></i> Projects</h3>
+        <div class="pg-project-grid" id="portfolioProjects">
+          <div class="pg-project-card"><h4>Project One</h4><p>A brief description of your first project.</p></div>
+          <div class="pg-project-card"><h4>Project Two</h4><p>A brief description of your second project.</p></div>
+          <div class="pg-project-card"><h4>Project Three</h4><p>A brief description of your third project.</p></div>
+        </div>
+      </div>
+
+      <div class="pg-preview-section" id="sec-experience">
+        <button class="edit-btn" onclick="editSection('experience')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-lg)"><i class="fas fa-briefcase" style="color:var(--color-primary)"></i> Experience</h3>
+        <div class="pg-timeline" id="portfolioExperience">
+          <div class="pg-timeline-item"><span class="date">2023 - Present</span><h4>Role Title</h4><p>Company Name &mdash; Brief description of your role and achievements.</p></div>
+          <div class="pg-timeline-item"><span class="date">2021 - 2023</span><h4>Previous Role</h4><p>Previous Company &mdash; What you accomplished here.</p></div>
+        </div>
+      </div>
+
+      <div class="pg-preview-section" id="sec-education">
+        <button class="edit-btn" onclick="editSection('education')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-lg)"><i class="fas fa-graduation-cap" style="color:var(--color-primary)"></i> Education</h3>
+        <div id="portfolioEducation">
+          <div class="pg-timeline-item"><span class="date">2019 - 2023</span><h4>Degree Title</h4><p>Institution Name</p></div>
+        </div>
+      </div>
+
+      <div class="pg-preview-section" id="sec-contact">
+        <button class="edit-btn" onclick="editSection('contact')"><i class="fas fa-pen"></i> Edit</button>
+        <h3 style="margin-bottom:var(--space-md)"><i class="fas fa-envelope" style="color:var(--color-primary)"></i> Contact</h3>
+        <div class="pg-contact-row" id="portfolioContact">
+          <span class="pg-contact-item"><i class="fas fa-envelope"></i> email@example.com</span>
+          <span class="pg-contact-item"><i class="fas fa-globe"></i> yourwebsite.com</span>
+          <span class="pg-contact-item"><i class="fab fa-github"></i> github.com/you</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="portfolioSkeleton" class="pg-skeleton">
+    <div style="text-align:center;margin-bottom:var(--space-xl)"><div class="skeleton-block sk-circle" style="margin:0 auto var(--space-md)"></div><div class="skeleton-block sk-line" style="width:200px;height:20px;margin:0 auto var(--space-sm)"></div><div class="skeleton-block sk-line" style="width:300px;margin:0 auto"></div></div>
+    <div class="skeleton-block sk-line" style="width:60%"></div>
+    <div class="skeleton-block sk-line" style="width:100%"></div>
+    <div class="skeleton-block sk-line" style="width:80%"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-md);margin-top:var(--space-lg)"><div class="skeleton-block" style="height:120px"></div><div class="skeleton-block" style="height:120px"></div><div class="skeleton-block" style="height:120px"></div></div>
+  </div>
+
+  <div id="portfolioEmpty" class="pg-empty">
+    <i class="fas fa-wand-magic-sparkles"></i>
+    <h3>No Portfolio Yet</h3>
+    <p>Click "Generate Portfolio" to create your AI-powered portfolio from your profile data.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+let portfolioData = null;
+let currentTheme = 'light';
+
+function generatePortfolio() {
+  const btn = document.getElementById('generateBtn');
+  const skeleton = document.getElementById('portfolioSkeleton');
+  const empty = document.getElementById('portfolioEmpty');
+  const layout = document.getElementById('portfolioLayout');
+
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+  empty.style.display = 'none';
+  skeleton.classList.add('active');
+  layout.style.display = 'none';
+
+  fetch('/api/features/portfolio/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      skeleton.classList.remove('active');
+      if (data.error) { showToast(data.error, 'error'); empty.style.display = ''; btn.disabled = false; btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Generate Portfolio'; return; }
+      portfolioData = data;
+      renderPortfolio(data);
+      layout.style.display = '';
+      document.getElementById('shareBtn').style.display = '';
+      document.getElementById('exportBtn').style.display = '';
+      showToast('Portfolio generated successfully!', 'success');
+    })
+    .catch(function() {
+      skeleton.classList.remove('active');
+      empty.style.display = '';
+      showToast('Failed to generate portfolio.', 'error');
+    })
+    .finally(function() { btn.disabled = false; btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Generate Portfolio'; });
+}
+
+function renderPortfolio(data) {
+  if (data.name) document.getElementById('portfolioName').textContent = data.name;
+  if (data.headline) document.getElementById('portfolioHeadline').textContent = data.headline;
+  if (data.about) document.getElementById('portfolioAbout').textContent = data.about;
+
+  if (data.skills && data.skills.length) {
+    var html = '';
+    data.skills.forEach(function(s) {
+      var pct = s.proficiency || s.level || 75;
+      html += '<div class="pg-skill-bar-row"><span class="pg-skill-label">' + esc(s.name || s) + '</span><div class="pg-skill-bar"><div class="pg-skill-fill" style="width:' + pct + '%"></div></div></div>';
+    });
+    document.getElementById('portfolioSkills').innerHTML = html;
+  }
+
+  if (data.projects && data.projects.length) {
+    var html = '';
+    data.projects.forEach(function(p) {
+      html += '<div class="pg-project-card"><h4>' + esc(p.title || p.name || 'Project') + '</h4><p>' + esc(p.description || '') + '</p></div>';
+    });
+    document.getElementById('portfolioProjects').innerHTML = html;
+  }
+
+  if (data.experience && data.experience.length) {
+    var html = '';
+    data.experience.forEach(function(e) {
+      html += '<div class="pg-timeline-item"><span class="date">' + esc(e.period || e.dates || '') + '</span><h4>' + esc(e.role || e.title || '') + '</h4><p>' + esc((e.company ? e.company + ' — ' : '') + (e.description || '')) + '</p></div>';
+    });
+    document.getElementById('portfolioExperience').innerHTML = html;
+  }
+
+  if (data.education && data.education.length) {
+    var html = '';
+    data.education.forEach(function(e) {
+      html += '<div class="pg-timeline-item"><span class="date">' + esc(e.period || e.dates || '') + '</span><h4>' + esc(e.degree || e.title || '') + '</h4><p>' + esc(e.institution || e.school || '') + '</p></div>';
+    });
+    document.getElementById('portfolioEducation').innerHTML = html;
+  }
+
+  if (data.contact) {
+    var c = data.contact;
+    var items = '';
+    if (c.email) items += '<span class="pg-contact-item"><i class="fas fa-envelope"></i> ' + esc(c.email) + '</span>';
+    if (c.website) items += '<span class="pg-contact-item"><i class="fas fa-globe"></i> ' + esc(c.website) + '</span>';
+    if (c.github) items += '<span class="pg-contact-item"><i class="fab fa-github"></i> ' + esc(c.github) + '</span>';
+    if (c.linkedin) items += '<span class="pg-contact-item"><i class="fab fa-linkedin"></i> ' + esc(c.linkedin) + '</span>';
+    if (items) document.getElementById('portfolioContact').innerHTML = items;
+  }
+}
+
+function setPreviewTheme(theme, el) {
+  currentTheme = theme;
+  document.querySelectorAll('.pg-theme-btn').forEach(function(b) { b.classList.remove('active'); });
+  el.classList.add('active');
+  var preview = document.getElementById('portfolioPreview');
+  preview.classList.remove('pg-theme-light', 'pg-theme-dark', 'pg-theme-colorful');
+  preview.classList.add('pg-theme-' + theme);
+}
+
+function scrollToSection(id, el) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.pg-section-item').forEach(function(i) { i.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+function editSection(section) {
+  showToast('Edit mode for ' + section + ' — coming soon!', 'info');
+}
+
+function sharePortfolio() {
+  if (!portfolioData) return;
+  var shareUrl = window.location.origin + '/portfolio/shared/' + (portfolioData.id || 'latest');
+  if (navigator.clipboard) { navigator.clipboard.writeText(shareUrl); showToast('Share link copied!', 'success'); }
+  else { showToast('Share URL: ' + shareUrl, 'info'); }
+}
+
+function exportHTML() {
+  if (!portfolioData) return;
+  var preview = document.getElementById('portfolioPreview');
+  var blob = new Blob(['<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(portfolioData.name || 'Portfolio') + '</title></head><body style="font-family:Inter,sans-serif;max-width:800px;margin:0 auto;padding:20px">' + preview.innerHTML + '</body></html>'], { type: 'text/html' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'portfolio.html';
+  a.click();
+  showToast('Portfolio exported!', 'success');
+}
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+{% endblock %}

@@ -220,6 +220,11 @@
                     <i class="fas fa-check"></i>
                   </div>
                   <span class="skill-name">{{ skill }}</span>
+                  {% if user_data.skillVerifications and user_data.skillVerifications.get(skill) and user_data.skillVerifications[skill].get('skillVerified') %}
+                  <span class="verification-badge-card" title="Verified Skill">
+                    <i class="fas fa-check-circle"></i>
+                  </span>
+                  {% endif %}
                 </div>
                 {% endfor %}
               </div>

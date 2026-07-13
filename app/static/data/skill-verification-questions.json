@@ -1,0 +1,198 @@
+{
+  "aliases": {
+    "Web Development": "Web Development",
+    "Coding": "Python",
+    "UI/UX Design": "UI Design",
+    "UI UX Design": "UI Design",
+    "UX/UI Design": "UI Design"
+  },
+  "skills": {
+    "Video Editing": {
+      "questions": [
+        {"id": "ve_1", "level": "beginner", "question": "What is a timeline in video editing?", "options": ["A color grading preset", "A sequence where clips are arranged in order", "A type of camera lens", "An audio mixing board"], "correct": 1},
+        {"id": "ve_2", "level": "beginner", "question": "What does 'cutting' mean in video editing?", "options": ["Deleting the entire project", "Joining or removing sections of footage", "Increasing video brightness", "Adding background music only"], "correct": 1},
+        {"id": "ve_3", "level": "beginner", "question": "Which file element contains only visual information?", "options": ["Audio track", "Video track", "Subtitle file", "Project settings"], "correct": 1},
+        {"id": "ve_4", "level": "beginner", "question": "What is a transition in video editing?", "options": ["Changing the export format", "An effect between two clips", "Recording new footage", "Compressing the final file"], "correct": 1},
+        {"id": "ve_5", "level": "beginner", "question": "Why do editors use B-roll footage?", "options": ["To replace the main audio", "To add supporting visuals over narration", "To delete unwanted scenes", "To reduce file size"], "correct": 1},
+        {"id": "ve_6", "level": "beginner", "question": "What does trimming a clip do?", "options": ["Changes video resolution", "Shortens or adjusts clip start/end points", "Adds special effects automatically", "Converts video to audio"], "correct": 1},
+        {"id": "ve_7", "level": "beginner", "question": "Which term describes the final shared version of an edit?", "options": ["Raw footage", "Export / render", "Storyboard", "Color palette"], "correct": 1},
+        {"id": "ve_8", "level": "beginner", "question": "What is frame rate commonly measured in?", "options": ["Megabytes per second", "Frames per second (fps)", "Pixels per inch", "Decibels"], "correct": 1},
+        {"id": "ve_9", "level": "beginner", "question": "What is the purpose of color correction?", "options": ["Add subtitles", "Adjust colors for consistent, natural look", "Remove all sound", "Create a new timeline"], "correct": 1},
+        {"id": "ve_10", "level": "beginner", "question": "Which tool is commonly used for professional video editing?", "options": ["Microsoft Excel", "Adobe Premiere Pro", "Google Docs", "Figma"], "correct": 1}
+      ]
+    },
+    "Web Development": {
+      "questions": [
+        {"id": "wd_1", "level": "beginner", "question": "What does HTML stand for?", "options": ["HyperText Markup Language", "High Transfer Machine Language", "Home Tool Markup Language", "Hyperlink Text Management Language"], "correct": 0},
+        {"id": "wd_2", "level": "beginner", "question": "Which language is mainly used to style web pages?", "options": ["Python", "CSS", "SQL", "Java"], "correct": 1},
+        {"id": "wd_3", "level": "beginner", "question": "What is the purpose of JavaScript on a website?", "options": ["Store data in a database only", "Add interactivity and dynamic behavior", "Replace the need for HTML", "Design print layouts"], "correct": 1},
+        {"id": "wd_4", "level": "beginner", "question": "What is a responsive website?", "options": ["A site that loads only on desktop", "A site that adapts to different screen sizes", "A site without images", "A site that never uses CSS"], "correct": 1},
+        {"id": "wd_5", "level": "beginner", "question": "What does a URL identify?", "options": ["A font family", "A web resource address", "A CSS class name", "A database table"], "correct": 1},
+        {"id": "wd_6", "level": "beginner", "question": "Which HTTP method is typically used to fetch data?", "options": ["DELETE", "GET", "PATCH", "CONNECT"], "correct": 1},
+        {"id": "wd_7", "level": "beginner", "question": "What is the role of a web browser?", "options": ["Write server-side code", "Render and display web pages", "Manage cloud storage only", "Compile Python programs"], "correct": 1},
+        {"id": "wd_8", "level": "beginner", "question": "What is a frontend in web development?", "options": ["The database server", "The user-facing part of a website", "The backup system", "The domain registrar"], "correct": 1},
+        {"id": "wd_9", "level": "beginner", "question": "What does API stand for in web apps?", "options": ["Application Programming Interface", "Automated Page Integration", "Advanced Protocol Internet", "Applied Program Instruction"], "correct": 0},
+        {"id": "wd_10", "level": "beginner", "question": "Which tag is used for the largest heading in HTML?", "options": ["<h6>", "<h1>", "<head>", "<header>"], "correct": 1}
+      ]
+    },
+    "Graphic Design": {
+      "questions": [
+        {"id": "gd_1", "level": "beginner", "question": "What is the main purpose of graphic design?", "options": ["Writing code", "Communicating ideas visually", "Editing videos only", "Managing databases"], "correct": 1},
+        {"id": "gd_2", "level": "beginner", "question": "What is a color palette?", "options": ["A set of chosen colors for a design", "A type of font", "A printing machine", "A video filter"], "correct": 0},
+        {"id": "gd_3", "level": "beginner", "question": "What does typography refer to?", "options": ["Photo editing", "The style and arrangement of text", "3D animation", "Website hosting"], "correct": 1},
+        {"id": "gd_4", "level": "beginner", "question": "What is contrast in design?", "options": ["Using identical colors everywhere", "Difference between elements that creates emphasis", "Removing all whitespace", "Using only one font size"], "correct": 1},
+        {"id": "gd_5", "level": "beginner", "question": "What is a logo?", "options": ["A website URL", "A visual symbol representing a brand", "A spreadsheet formula", "A video codec"], "correct": 1},
+        {"id": "gd_6", "level": "beginner", "question": "Which file type supports transparent backgrounds?", "options": ["JPEG", "PNG", "TXT", "CSV"], "correct": 1},
+        {"id": "gd_7", "level": "beginner", "question": "What is whitespace in design?", "options": ["Empty space that improves readability", "A white paint color only", "A coding error", "A type of animation"], "correct": 0},
+        {"id": "gd_8", "level": "beginner", "question": "What is alignment used for?", "options": ["Randomly placing elements", "Organizing elements consistently", "Deleting layers", "Increasing file size"], "correct": 1},
+        {"id": "gd_9", "level": "beginner", "question": "Which software is commonly used for graphic design?", "options": ["Adobe Photoshop / Illustrator", "Microsoft Word only", "Git", "MySQL"], "correct": 0},
+        {"id": "gd_10", "level": "beginner", "question": "What is a mockup?", "options": ["A rough visual preview of a design", "A finished website backend", "A database schema", "A video transition"], "correct": 0}
+      ]
+    },
+    "UI Design": {
+      "questions": [
+        {"id": "ui_1", "level": "beginner", "question": "What does UI stand for?", "options": ["User Interface", "Universal Integration", "Unified Internet", "User Instruction"], "correct": 0},
+        {"id": "ui_2", "level": "beginner", "question": "What is the primary goal of UI design?", "options": ["Write server code", "Create an easy-to-use visual interface", "Manage payroll", "Edit raw video footage"], "correct": 1},
+        {"id": "ui_3", "level": "beginner", "question": "What is a wireframe?", "options": ["A low-fidelity layout sketch", "A finished marketing video", "A database query", "A programming framework"], "correct": 0},
+        {"id": "ui_4", "level": "beginner", "question": "What is a button in UI design?", "options": ["A clickable element that triggers an action", "A background image only", "A server endpoint", "A font file"], "correct": 0},
+        {"id": "ui_5", "level": "beginner", "question": "Why is consistency important in UI?", "options": ["It makes the interface predictable and easier to learn", "It removes all colors", "It prevents mobile access", "It hides navigation"], "correct": 0},
+        {"id": "ui_6", "level": "beginner", "question": "What is a design system?", "options": ["A set of reusable UI standards and components", "A video editing timeline", "A cloud storage plan", "A CSS bug"], "correct": 0},
+        {"id": "ui_7", "level": "beginner", "question": "Which tool is popular for UI design?", "options": ["Figma", "Excel", "Docker", "Linux kernel"], "correct": 0},
+        {"id": "ui_8", "level": "beginner", "question": "What is visual hierarchy?", "options": ["Arranging elements to guide user attention", "Deleting all headings", "Using one color only", "Removing all icons"], "correct": 0},
+        {"id": "ui_9", "level": "beginner", "question": "What is a prototype in UI?", "options": ["An interactive preview of a design", "A production database", "A compiled app binary", "A marketing slogan"], "correct": 0},
+        {"id": "ui_10", "level": "beginner", "question": "What does 'mobile-first' design mean?", "options": ["Design for mobile screens first, then scale up", "Ignore desktop users", "Remove all buttons", "Use only desktop layouts"], "correct": 0}
+      ]
+    },
+    "UX Design": {
+      "questions": [
+        {"id": "ux_1", "level": "beginner", "question": "What does UX stand for?", "options": ["User Experience", "Universal Exchange", "Unified Extension", "User Execution"], "correct": 0},
+        {"id": "ux_2", "level": "beginner", "question": "What is the main focus of UX design?", "options": ["How users feel and interact with a product", "Server database indexing", "Video color grading", "Writing legal contracts"], "correct": 0},
+        {"id": "ux_3", "level": "beginner", "question": "What is usability testing?", "options": ["Observing real users using a product", "Compressing image files", "Deploying to production", "Writing HTML only"], "correct": 0},
+        {"id": "ux_4", "level": "beginner", "question": "What is a user persona?", "options": ["A fictional profile representing a target user", "A login password", "A CSS framework", "A video codec"], "correct": 0},
+        {"id": "ux_5", "level": "beginner", "question": "What is user flow?", "options": ["The path a user takes to complete a task", "A water cooling system", "A font family", "A server firewall"], "correct": 0},
+        {"id": "ux_6", "level": "beginner", "question": "Why collect user feedback in UX?", "options": ["To improve the product based on real needs", "To remove all features", "To avoid testing", "To increase page load time"], "correct": 0},
+        {"id": "ux_7", "level": "beginner", "question": "What is accessibility in UX?", "options": ["Designing so people with disabilities can use the product", "Blocking mobile users", "Removing text labels", "Using tiny fonts only"], "correct": 0},
+        {"id": "ux_8", "level": "beginner", "question": "What is an pain point in UX research?", "options": ["A problem users face when using a product", "A color swatch", "A successful deployment", "A marketing budget"], "correct": 0},
+        {"id": "ux_9", "level": "beginner", "question": "What is information architecture?", "options": ["Organizing and structuring content clearly", "Editing podcasts", "Managing cloud VMs", "Writing SQL queries only"], "correct": 0},
+        {"id": "ux_10", "level": "beginner", "question": "What does iterative design mean?", "options": ["Repeatedly improving designs based on feedback", "Finishing in one step only", "Never testing with users", "Copying competitors exactly"], "correct": 0}
+      ]
+    },
+    "Digital Marketing": {
+      "questions": [
+        {"id": "dm_1", "level": "beginner", "question": "What is digital marketing?", "options": ["Marketing using online channels and platforms", "Printing flyers only", "Repairing computers", "Writing backend APIs"], "correct": 0},
+        {"id": "dm_2", "level": "beginner", "question": "What does SEO stand for?", "options": ["Search Engine Optimization", "Social Email Outreach", "Secure Enterprise Operations", "Sales Event Organization"], "correct": 0},
+        {"id": "dm_3", "level": "beginner", "question": "What is a target audience?", "options": ["The specific group you want to reach", "All internet users always", "Only your coworkers", "Search engine bots only"], "correct": 0},
+        {"id": "dm_4", "level": "beginner", "question": "What is content marketing?", "options": ["Creating valuable content to attract customers", "Deleting social accounts", "Buying hardware", "Editing server logs"], "correct": 0},
+        {"id": "dm_5", "level": "beginner", "question": "What is a call-to-action (CTA)?", "options": ["A prompt encouraging users to take a specific action", "A type of camera", "A database backup", "A programming loop"], "correct": 0},
+        {"id": "dm_6", "level": "beginner", "question": "What is engagement in social media marketing?", "options": ["Interactions like likes, comments, and shares", "Server uptime", "Code compilation", "File compression ratio"], "correct": 0},
+        {"id": "dm_7", "level": "beginner", "question": "What is a landing page?", "options": ["A page designed for a specific campaign or offer", "The server error log", "An email inbox", "A video timeline"], "correct": 0},
+        {"id": "dm_8", "level": "beginner", "question": "What does CTR measure?", "options": ["Click-Through Rate", "Central Text Ratio", "Content Transfer Rate", "Customer Tax Record"], "correct": 0},
+        {"id": "dm_9", "level": "beginner", "question": "Why use analytics in digital marketing?", "options": ["To measure performance and improve campaigns", "To remove all ads", "To block website traffic", "To avoid customers"], "correct": 0},
+        {"id": "dm_10", "level": "beginner", "question": "What is email marketing?", "options": ["Sending promotional or informational emails to subscribers", "Deleting user accounts", "Designing hardware circuits", "Managing video codecs"], "correct": 0}
+      ]
+    },
+    "Python": {
+      "questions": [
+        {"id": "py_1", "level": "beginner", "question": "What type of language is Python?", "options": ["High-level programming language", "Markup language", "Database language only", "Hardware description language"], "correct": 0},
+        {"id": "py_2", "level": "beginner", "question": "Which symbol is used for comments in Python?", "options": ["//", "#", "--", "/*"], "correct": 1},
+        {"id": "py_3", "level": "beginner", "question": "How do you print text in Python 3?", "options": ["echo('hello')", "print('hello')", "console.log('hello')", "printf('hello')"], "correct": 1},
+        {"id": "py_4", "level": "beginner", "question": "Which data type holds True or False?", "options": ["int", "bool", "str", "list"], "correct": 1},
+        {"id": "py_5", "level": "beginner", "question": "What is a list in Python?", "options": ["An ordered, changeable collection", "A fixed database table", "A CSS selector", "A video format"], "correct": 0},
+        {"id": "py_6", "level": "beginner", "question": "Which keyword defines a function in Python?", "options": ["func", "def", "function", "fn"], "correct": 1},
+        {"id": "py_7", "level": "beginner", "question": "What is the correct file extension for Python files?", "options": [".py", ".pt", ".python", ".px"], "correct": 0},
+        {"id": "py_8", "level": "beginner", "question": "Which operator checks equality in Python?", "options": ["=", "==", "===", ":="], "correct": 1},
+        {"id": "py_9", "level": "beginner", "question": "What does len() do?", "options": ["Returns the length of an object", "Deletes a file", "Starts a server", "Formats a string"], "correct": 0},
+        {"id": "py_10", "level": "beginner", "question": "Which loop iterates over a sequence in Python?", "options": ["for loop", "switch loop", "do-until loop", "foreach PHP loop"], "correct": 0}
+      ]
+    },
+    "JavaScript": {
+      "questions": [
+        {"id": "js_1", "level": "beginner", "question": "Where does JavaScript primarily run in web development?", "options": ["In the browser and on servers (Node.js)", "Only in Photoshop", "Only in SQL databases", "Only in Excel"], "correct": 0},
+        {"id": "js_2", "level": "beginner", "question": "How do you declare a variable with block scope?", "options": ["var x", "let x", "int x", "define x"], "correct": 1},
+        {"id": "js_3", "level": "beginner", "question": "Which symbol is used for single-line comments?", "options": ["#", "//", "--", "<!--"], "correct": 1},
+        {"id": "js_4", "level": "beginner", "question": "What does DOM stand for?", "options": ["Document Object Model", "Data Output Method", "Digital Object Manager", "Dynamic Operation Module"], "correct": 0},
+        {"id": "js_5", "level": "beginner", "question": "Which method adds an element to the end of an array?", "options": ["push()", "pull()", "addEnd()", "appendChild() only"], "correct": 0},
+        {"id": "js_6", "level": "beginner", "question": "What is a function in JavaScript?", "options": ["A reusable block of code", "A CSS class", "A database index", "A video layer"], "correct": 0},
+        {"id": "js_7", "level": "beginner", "question": "Which value represents intentional absence of value?", "options": ["0", "null", "undefined only — both null and undefined", "false"], "correct": 2},
+        {"id": "js_8", "level": "beginner", "question": "What does === check?", "options": ["Value and type equality", "Assignment", "Reference only without value", "HTML validity"], "correct": 0},
+        {"id": "js_9", "level": "beginner", "question": "Which keyword handles errors in JavaScript?", "options": ["try/catch", "if/else only", "switch/case only", "for/in only"], "correct": 0},
+        {"id": "js_10", "level": "beginner", "question": "What is an event listener?", "options": ["Code that runs when an event occurs", "A database trigger only", "A video filter", "A font file"], "correct": 0}
+      ]
+    },
+    "React": {
+      "questions": [
+        {"id": "react_1", "level": "beginner", "question": "What is React?", "options": ["A JavaScript library for building UIs", "A database system", "A video editor", "A CSS preprocessor"], "correct": 0},
+        {"id": "react_2", "level": "beginner", "question": "What is a component in React?", "options": ["A reusable piece of UI", "A SQL table", "A server route only", "A video clip"], "correct": 0},
+        {"id": "react_3", "level": "beginner", "question": "Which syntax is used to write HTML in React?", "options": ["JSX", "SQL", "YAML", "Markdown only"], "correct": 0},
+        {"id": "react_4", "level": "beginner", "question": "What hook manages state in functional components?", "options": ["useState", "useDatabase", "useVideo", "useServer"], "correct": 0},
+        {"id": "react_5", "level": "beginner", "question": "What are props in React?", "options": ["Inputs passed to components", "CSS animations only", "Database columns", "Video transitions"], "correct": 0},
+        {"id": "react_6", "level": "beginner", "question": "Who maintains React?", "options": ["Meta (Facebook)", "Adobe only", "Microsoft only", "Google only"], "correct": 0},
+        {"id": "react_7", "level": "beginner", "question": "What is the virtual DOM?", "options": ["A lightweight copy of the DOM for efficient updates", "A cloud storage service", "A video codec", "A font renderer"], "correct": 0},
+        {"id": "react_8", "level": "beginner", "question": "Which command creates a new React app (CRA)?", "options": ["npx create-react-app my-app", "npm install react-only", "python create_react.py", "git clone react"], "correct": 0},
+        {"id": "react_9", "level": "beginner", "question": "What does rendering mean in React?", "options": ["Displaying components to the screen", "Deleting components", "Exporting video", "Compiling C++"], "correct": 0},
+        {"id": "react_10", "level": "beginner", "question": "What is a key prop used for in lists?", "options": ["Helping React identify which items changed", "Encrypting passwords", "Styling buttons", "Playing audio"], "correct": 0}
+      ]
+    }
+  },
+  "categories": {
+    "programming": {
+      "match": ["Python", "JavaScript", "Java", "C++", "C#", "PHP", "Ruby", "Go", "TypeScript", "HTML", "CSS", "Node.js", "Django", "Flask", "SQL", "Coding"],
+      "questions": [
+        {"id": "prog_1", "level": "beginner", "question": "What is source code?", "options": ["Human-readable instructions for a program", "A finished video file", "A printed brochure", "A network cable"], "correct": 0},
+        {"id": "prog_2", "level": "beginner", "question": "What is a bug in programming?", "options": ["An error or flaw in code", "A hardware fan", "A design font", "A marketing plan"], "correct": 0},
+        {"id": "prog_3", "level": "beginner", "question": "What is a variable?", "options": ["A named storage for data", "A CSS animation", "A database company", "A video transition"], "correct": 0},
+        {"id": "prog_4", "level": "beginner", "question": "What is a loop used for?", "options": ["Repeating a block of code", "Stopping the program always", "Editing images only", "Sending emails only"], "correct": 0},
+        {"id": "prog_5", "level": "beginner", "question": "What is debugging?", "options": ["Finding and fixing errors in code", "Deleting the project", "Designing logos", "Writing ad copy"], "correct": 0},
+        {"id": "prog_6", "level": "beginner", "question": "What is an IDE?", "options": ["Integrated Development Environment for coding", "Internet Data Encoder", "Image Design Engine", "Internal Drive Emulator"], "correct": 0},
+        {"id": "prog_7", "level": "beginner", "question": "What does compiling/interpreting do?", "options": ["Translates code into machine-executable form", "Creates social media posts", "Edits podcasts", "Registers domain names"], "correct": 0},
+        {"id": "prog_8", "level": "beginner", "question": "What is a function?", "options": ["A reusable block of code that performs a task", "A type of font", "A server rack", "A camera lens"], "correct": 0},
+        {"id": "prog_9", "level": "beginner", "question": "What is version control (e.g. Git)?", "options": ["Tracking changes in code over time", "Controlling video volume", "Managing office keys", "Printing documents"], "correct": 0},
+        {"id": "prog_10", "level": "beginner", "question": "What is an algorithm?", "options": ["A step-by-step procedure to solve a problem", "A color palette", "A social media hashtag", "A video export preset"], "correct": 0}
+      ]
+    },
+    "design": {
+      "match": ["Figma", "Adobe XD", "Sketch", "Prototyping", "Wireframing", "Visual Design", "Illustration", "Photography"],
+      "questions": [
+        {"id": "des_1", "level": "beginner", "question": "What is visual design?", "options": ["Creating appealing and functional visuals", "Writing server APIs", "Managing databases", "Editing spreadsheets only"], "correct": 0},
+        {"id": "des_2", "level": "beginner", "question": "What is balance in design?", "options": ["Distribution of visual weight in a layout", "Deleting all images", "Using one font everywhere", "Removing colors"], "correct": 0},
+        {"id": "des_3", "level": "beginner", "question": "What is a grid in design?", "options": ["A structure for aligning elements", "A video timeline", "A SQL table", "A Python package"], "correct": 0},
+        {"id": "des_4", "level": "beginner", "question": "Why use icons in interfaces?", "options": ["They communicate ideas quickly", "They replace all text always", "They slow down users", "They remove navigation"], "correct": 0},
+        {"id": "des_5", "level": "beginner", "question": "What is branding?", "options": ["The visual and emotional identity of a business", "A server configuration", "A coding convention", "A database backup"], "correct": 0},
+        {"id": "des_6", "level": "beginner", "question": "What is composition?", "options": ["How elements are arranged in a design", "A video codec", "A programming loop", "An email server"], "correct": 0},
+        {"id": "des_7", "level": "beginner", "question": "What are primary colors in traditional color theory?", "options": ["Red, blue, yellow", "Black, white, gray only", "Green, orange, purple only", "Pink, teal, brown only"], "correct": 0},
+        {"id": "des_8", "level": "beginner", "question": "What is a vector graphic?", "options": ["An image made of scalable paths/shapes", "A raw video file", "A SQL query result", "A Python dictionary"], "correct": 0},
+        {"id": "des_9", "level": "beginner", "question": "What is prototyping in design?", "options": ["Creating an early sample to test ideas", "Deploying production servers", "Writing legal contracts", "Compressing audio files"], "correct": 0},
+        {"id": "des_10", "level": "beginner", "question": "Why is feedback important in design?", "options": ["It helps improve the design for users", "It removes all creativity", "It blocks iteration", "It prevents testing"], "correct": 0}
+      ]
+    },
+    "marketing": {
+      "match": ["SEO", "SEM", "Content Marketing", "Social Media Marketing", "Email Marketing", "Copywriting", "Brand Management"],
+      "questions": [
+        {"id": "mkt_1", "level": "beginner", "question": "What is a brand?", "options": ["How people perceive a business or product", "A server hostname", "A CSS file", "A Python module"], "correct": 0},
+        {"id": "mkt_2", "level": "beginner", "question": "What is a marketing campaign?", "options": ["A coordinated set of promotional activities", "A single line of code", "A database index", "A video frame rate"], "correct": 0},
+        {"id": "mkt_3", "level": "beginner", "question": "What is organic traffic?", "options": ["Visitors from unpaid search/results", "Paid ad clicks only", "Internal employee logins", "Server bot traffic only"], "correct": 0},
+        {"id": "mkt_4", "level": "beginner", "question": "What is a value proposition?", "options": ["The benefit a product offers customers", "A programming variable", "A video codec", "A font license"], "correct": 0},
+        {"id": "mkt_5", "level": "beginner", "question": "What is social proof?", "options": ["Evidence that others trust/use a product", "A hidden CSS class", "A database password", "A server firewall rule"], "correct": 0},
+        {"id": "mkt_6", "level": "beginner", "question": "What is conversion in marketing?", "options": ["When a user completes a desired action", "Changing video format", "Compiling code", "Deleting cookies only"], "correct": 0},
+        {"id": "mkt_7", "level": "beginner", "question": "What is a keyword in SEO?", "options": ["A term users search for online", "A Python keyword like 'if'", "A video effect", "A printer setting"], "correct": 0},
+        {"id": "mkt_8", "level": "beginner", "question": "Why define a target market?", "options": ["To focus messages on the right audience", "To avoid all customers", "To remove analytics", "To skip testing"], "correct": 0},
+        {"id": "mkt_9", "level": "beginner", "question": "What is reach in social media?", "options": ["Number of people who see content", "Server memory usage", "Code line count", "Video bitrate only"], "correct": 0},
+        {"id": "mkt_10", "level": "beginner", "question": "What is A/B testing?", "options": ["Comparing two versions to see which performs better", "Deleting two campaigns", "Running two servers", "Editing two videos at once"], "correct": 0}
+      ]
+    }
+  },
+  "default": {
+    "questions": [
+      {"id": "def_1", "level": "beginner", "question": "What does having knowledge of {skill} generally mean?", "options": ["Understanding basic concepts and being able to apply them", "Owning expensive equipment only", "Having a social media account", "Reading one article once"], "correct": 0},
+      {"id": "def_2", "level": "beginner", "question": "Why is continuous learning important in {skill}?", "options": ["Skills evolve and practice improves ability", "Learning once is always enough", "It replaces all practice", "It removes the need for basics"], "correct": 0},
+      {"id": "def_3", "level": "beginner", "question": "What is a beginner in {skill} expected to know?", "options": ["Fundamental concepts and simple applications", "Every advanced technique", "Only marketing terms", "Nothing practical"], "correct": 0},
+      {"id": "def_4", "level": "beginner", "question": "What is practice in {skill}?", "options": ["Repeatedly applying skills to improve", "Avoiding all projects", "Only watching others work", "Memorizing without doing"], "correct": 0},
+      {"id": "def_5", "level": "beginner", "question": "What is a portfolio in skill sharing?", "options": ["Examples that demonstrate your ability", "A list of passwords", "A server log file", "A tax document"], "correct": 0},
+      {"id": "def_6", "level": "beginner", "question": "Why set learning goals in {skill}?", "options": ["They help track progress and stay motivated", "They prevent all improvement", "They replace practice", "They hide weaknesses"], "correct": 0},
+      {"id": "def_7", "level": "beginner", "question": "What does feedback help with in {skill}?", "options": ["Identifying areas to improve", "Removing all mistakes instantly", "Avoiding practice", "Replacing fundamentals"], "correct": 0},
+      {"id": "def_8", "level": "beginner", "question": "What is a fundamental concept?", "options": ["A basic building block of a subject", "An optional advanced topic only", "A marketing buzzword", "A deprecated technique"], "correct": 0},
+      {"id": "def_9", "level": "beginner", "question": "How should a beginner approach {skill}?", "options": ["Start with basics and build gradually", "Skip fundamentals entirely", "Only copy without understanding", "Avoid all exercises"], "correct": 0},
+      {"id": "def_10", "level": "beginner", "question": "What makes someone ready to teach basics in {skill}?", "options": ["Solid understanding of foundational topics", "Never practicing the skill", "Guessing answers always", "Avoiding all questions"], "correct": 0}
+    ]
+  }
+}

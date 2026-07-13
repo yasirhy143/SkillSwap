@@ -440,3 +440,106 @@ body {
   margin-top: 4px;
   display: block;
 }
+
+/* Email Verification Styles */
+.verify-card {
+  text-align: center;
+}
+
+.verify-icon-wrapper {
+  margin: 20px 0;
+}
+
+.verify-icon {
+  font-size: 64px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: pulse-envelope 2s ease-in-out infinite;
+}
+
+@keyframes pulse-envelope {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.verify-instructions {
+  color: var(--text-light);
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.verify-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+.btn-outline:hover {
+  background: var(--primary);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.resend-timer {
+  color: var(--text-light);
+  font-size: 14px;
+  padding: 10px;
+  background: var(--surface-dark);
+  border-radius: var(--radius);
+}
+
+.resend-timer i {
+  margin-right: 6px;
+}
+
+.verify-help {
+  background: var(--surface-dark);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.verify-help p {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.verify-help p i {
+  color: var(--warning);
+  margin-right: 8px;
+}
+
+.verify-help ul {
+  list-style: none;
+  padding: 0;
+}
+
+.verify-help ul li {
+  color: var(--text-light);
+  font-size: 13px;
+  padding: 4px 0;
+  padding-left: 24px;
+  position: relative;
+}
+
+.verify-help ul li::before {
+  content: '•';
+  position: absolute;
+  left: 8px;
+  color: var(--primary);
+  font-weight: bold;
+}

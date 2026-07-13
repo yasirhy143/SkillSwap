@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}About Us | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>About SkillSwap</h1>
+  <p>We believe everyone has something to teach and something to learn.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / About Us</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>What is SkillSwap?</h2>
+    <p>SkillSwap is a peer-to-peer skill exchange platform where you teach what you know and learn what you want — for free.</p>
+  </div>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-bullseye"></i></div>
+      <h3>Our Mission</h3>
+      <p>To make skill sharing accessible, free, and rewarding for everyone — breaking barriers between knowledge and curiosity.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-eye"></i></div>
+      <h3>Our Vision</h3>
+      <p>A world where anyone can learn any skill from someone nearby, building a global community of mutual growth.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-heart"></i></div>
+      <h3>Why SkillSwap?</h3>
+      <p>No expensive courses. No subscription fees. Just real people sharing real knowledge in a trusted, safe environment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="section-header">
+      <h2>Our Features</h2>
+      <p>Everything you need to start swapping skills today.</p>
+    </div>
+    <div class="card-grid">
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-exchange-alt"></i></div>
+        <h3>Skill Matching</h3>
+        <p>Our AI-powered system matches you with the perfect skill partner based on your interests and goals.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-robot"></i></div>
+        <h3>AI Assistant</h3>
+        <p>Get personalized recommendations and learning paths from our built-in AI chatbot assistant.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-comments"></i></div>
+        <h3>Real-time Chat</h3>
+        <p>Connect with your skill partners through our instant messaging system. Learn anytime, anywhere.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fas fa-certificate"></i></div>
+        <h3>Certificates</h3>
+        <p>Earn verified certificates for completed swaps. Showcase your skills on your portfolio and resume.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fas fa-trophy"></i></div>
+        <h3>Achievements</h3>
+        <p>Unlock badges and climb the leaderboard as you learn and teach. Gamify your learning journey.</p>
+      </div>
+      <div class="info-card">
+        <div class="card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626)"><i class="fas fa-wallet"></i></div>
+        <h3>Coin Wallet</h3>
+        <p>Earn coins for every swap. Use them to unlock premium features and boost your profile visibility.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>By the Numbers</h2>
+    <p>Our growing community speaks for itself.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><span class="stat-number">10,000+</span><span class="stat-label">Active Users</span></div>
+    <div class="stat-item"><span class="stat-number">500+</span><span class="stat-label">Skills Available</span></div>
+    <div class="stat-item"><span class="stat-number">25,000+</span><span class="stat-label">Swaps Completed</span></div>
+    <div class="stat-item"><span class="stat-number">4.8</span><span class="stat-label">Average Rating</span></div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="section-header">
+      <h2>Meet the Team</h2>
+      <p>The people building the future of skill sharing.</p>
+    </div>
+    <div class="card-grid">
+      <div class="info-card team-card">
+        <div class="team-avatar">YH</div>
+        <h4>Yasir Hussain</h4>
+        <div class="team-role">Lead Developer</div>
+        <p>Full-stack developer and project lead. Passionate about building tools that bring people together.</p>
+      </div>
+      <div class="info-card team-card">
+        <div class="team-avatar">TM</div>
+        <h4>Team Member</h4>
+        <div class="team-role">UI/UX Designer</div>
+        <p>Crafting beautiful, intuitive interfaces that make learning enjoyable and accessible for everyone.</p>
+      </div>
+      <div class="info-card team-card">
+        <div class="team-avatar">TM</div>
+        <h4>Team Member</h4>
+        <div class="team-role">Backend Engineer</div>
+        <p>Building robust systems and APIs that power the platform's real-time features and AI capabilities.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="cta-banner">
+    <h2>Ready to Start Learning?</h2>
+    <p>Join thousands of people exchanging skills every day. It's free, it's fun, and it works.</p>
+    <a href="{{ url_for('main.signup') }}" class="cta-btn"><i class="fas fa-rocket"></i> Get Started Free</a>
+  </div>
+</section>
+{% endblock %}

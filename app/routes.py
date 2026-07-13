@@ -1,13 +1,149 @@
-from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify
+from flask import Blueprint, render_template, request, redirect, url_for, session, jsonify, Response
 from firebase_admin import storage, firestore
 from .firebase_config import db, bucket
+from . import site_config as site_cfg
 from datetime import datetime, timedelta
+from functools import wraps
+import os
 import random
 from math import ceil
 import uuid
 import time
+import csv
+import io
+from .skill_verification import (
+    get_questions_for_skill,
+    strip_answers,
+    grade_test,
+    needs_skill_verification,
+    build_verification_status,
+    save_verification_result,
+    get_verified_offered_skills,
+    get_unverified_offered_skills,
+    get_skill_verifications,
+    is_skill_verified,
+    invalidate_skill_verification,
+    DEFAULT_LEVEL,
+    PASS_THRESHOLD,
+    QUESTIONS_PER_TEST,
+)
 
 main = Blueprint('main', __name__)
+
+def _create_notification(user_id, notif_type, title, message, data=None):
+    """Create a notification document in Firestore."""
+    try:
+        notif_id = str(uuid.uuid4())[:12].upper()
+        db.collection('notifications').document(notif_id).set({
+            'notificationId': notif_id,
+            'userId': user_id,
+            'type': notif_type,
+            'title': title,
+            'message': message,
+            'data': data or {},
+            'read': False,
+            'createdAt': firestore.SERVER_TIMESTAMP,
+        })
+        return notif_id
+    except Exception:
+        return None
+
+
+# ----------------------- Admin Helpers ------------------
+def is_admin():
+    """Check if the current logged-in user is an admin."""
+    user_id = session.get('user_id')
+    if not user_id:
+        return False
+    admin_ids = os.environ.get('ADMIN_USER_IDS', '')
+    if not admin_ids:
+        return False
+    return user_id in [uid.strip() for uid in admin_ids.split(',') if uid.strip()]
+
+
+def admin_required(f):
+    """Decorator that restricts access to admin users only."""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('user_id'):
+            return redirect(url_for('main.login'))
+        if not is_admin():
+            return redirect(url_for('main.app'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+def admin_api_required(f):
+    """Decorator for admin-only JSON API endpoints."""
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if not session.get('user_id'):
+            return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
+        if not is_admin():
+            return jsonify({'status': 'error', 'message': 'Admin access required'}), 403
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+def is_user_banned(user_id):
+    """Check if a user is banned."""
+    if not user_id:
+        return False
+    user_doc = db.collection('users').document(user_id).get()
+    if not user_doc.exists:
+        return False
+    return user_doc.to_dict().get('banned', False)
+
+
+def get_admin_stats():
+    """Aggregate platform statistics for the admin dashboard."""
+    users = list(db.collection('users').stream())
+    swaps = list(db.collection('swaps').stream())
+
+    swap_counts = {'pending': 0, 'accepted': 0, 'completed': 0, 'rejected': 0, 'cancelled': 0}
+    for doc in swaps:
+        status = doc.to_dict().get('status', 'pending').lower()
+        swap_counts[status] = swap_counts.get(status, 0) + 1
+
+    try:
+        messages_count = len(list(db.collection('messages').limit(500).stream()))
+    except Exception:
+        messages_count = 0
+
+    try:
+        announcements_count = len(list(db.collection('announcements').stream()))
+    except Exception:
+        announcements_count = 0
+
+    return {
+        'total_users': len(users),
+        'public_users': sum(1 for u in users if u.to_dict().get('profileVisibility', 'Public') == 'Public'),
+        'banned_users': sum(1 for u in users if u.to_dict().get('banned', False)),
+        'total_swaps': len(swaps),
+        'total_messages': messages_count,
+        'total_announcements': announcements_count,
+        **{f'swap_{k}': v for k, v in swap_counts.items()},
+    }
+
+
+def format_admin_swap(doc):
+    """Format a swap document for the admin dashboard."""
+    swap = doc.to_dict()
+    metadata = swap.get('metadata', {})
+    created_at = swap.get('createdAt')
+    return {
+        'firestore_id': doc.id,
+        'swapId': swap.get('swapId', doc.id),
+        'fromUserId': swap.get('fromUserId', ''),
+        'toUserId': swap.get('toUserId', ''),
+        'fromUserName': metadata.get('fromUserName', 'Unknown'),
+        'toUserName': metadata.get('toUserName', 'Unknown'),
+        'offeredSkill': swap.get('offeredSkill', ''),
+        'requestedSkill': swap.get('requestedSkill', ''),
+        'message': swap.get('message', ''),
+        'status': swap.get('status', 'pending'),
+        'createdAt_formatted': format_swap_timestamp(created_at),
+    }
 
 # ----------------------- Helper ------------------
 def generate_random_rating():
@@ -35,6 +171,18 @@ def app():
     user_id = session.get('user_id')
     if not user_id:
         return redirect(url_for('main.login'))
+
+    if is_user_banned(user_id):
+        session.clear()
+        return redirect(url_for('main.login'))
+
+    # Redirect to skill verification if offered skills are pending
+    current_user_data = {}
+    current_user_doc = db.collection('users').document(user_id).get()
+    if current_user_doc.exists:
+        current_user_data = current_user_doc.to_dict()
+        if needs_skill_verification(current_user_data):
+            return redirect(url_for('main.verify_skills_page'))
     
     query = request.args.get('q', '').strip().lower()
     page = int(request.args.get('page', 1))
@@ -72,8 +220,12 @@ def app():
         else:
             display_location = "Location not specified"
 
-        # Get skills
-        offered_skills = [skill.lower() for skill in user.get('offeredSkill', [])]
+        # Get skills — show all offered skills, mark verified ones
+        verified_offered = get_verified_offered_skills(user)
+        all_offered = user.get('offeredSkill', [])
+        
+        # Use all offered skills for display (not just verified)
+        offered_skills = [skill.lower() for skill in all_offered]
         requested_skills = [skill.lower() for skill in user.get('requestedSkill', [])]
         
         # Get user name
@@ -99,8 +251,9 @@ def app():
             user_data.append({
                 'name': user.get('name', 'Anonymous'),
                 'photo_url': user.get('photo_url', '/static/default-profile.png'),
-                'offeredSkill': user.get('offeredSkill', []),
+                'offeredSkill': all_offered,  # Show all offered skills
                 'requestedSkill': user.get('requestedSkill', []),
+                'skillVerifications': get_skill_verifications(user),
                 'rating': generate_random_rating(),
                 'user_id': doc.id,
                 'city': city,
@@ -118,10 +271,7 @@ def app():
     current_user_id = session.get('user_id')
     is_authenticated = bool(current_user_id)
     
-    if current_user_id:
-        current_user_doc = db.collection('users').document(current_user_id).get()
-        if current_user_doc.exists:
-            current_user_data = current_user_doc.to_dict()
+    if current_user_id and current_user_data:
             wanted_skills = current_user_data.get('requestedSkill', [])
             
             for skill in wanted_skills:
@@ -132,12 +282,15 @@ def app():
                 
                 for doc in skill_users:
                     user = doc.to_dict()
-                    user_id = doc.id
+                    rec_user_id = doc.id
                     
                     if (user.get('profileVisibility', 'Public') != 'Public' or 
-                        user_id == current_user_id or
-                        any(rec['user_id'] == user_id for rec in ai_recommendations)):
+                        rec_user_id == current_user_id or
+                        not is_skill_verified(user, skill.strip()) or
+                        any(rec['user_id'] == rec_user_id for rec in ai_recommendations)):
                         continue
+                    
+                    verified = get_verified_offered_skills(user)
                     
                     # Get location for recommendations too
                     city = user.get('city', '')
@@ -156,10 +309,11 @@ def app():
                     ai_recommendations.append({
                         'name': user.get('name', 'Anonymous'),
                         'photo_url': user.get('photo_url', '/static/default-profile.png'),
-                        'offeredSkill': user.get('offeredSkill', []),
+                        'offeredSkill': verified,
                         'requestedSkill': user.get('requestedSkill', []),
+                        'skillVerifications': get_skill_verifications(user),
                         'rating': generate_random_rating(),
-                        'user_id': user_id,
+                        'user_id': rec_user_id,
                         'display_location': display_location
                     })
                     
@@ -192,8 +346,429 @@ def app():
         total_users=total_users,
         ai_recommendations=ai_recommendations,
         is_authenticated=is_authenticated,
+        is_admin=is_admin(),
         search_results_count=total_filtered_users
     )
+
+# ------------------ Admin Dashboard ------------------
+@main.route('/admin')
+@admin_required
+def admin_dashboard():
+    """Admin dashboard with users, swaps, stats, and announcements."""
+    query = request.args.get('q', '').strip().lower()
+    swap_status = request.args.get('swap_status', 'all').strip().lower()
+    active_tab = request.args.get('tab', 'overview')
+
+    users_ref = db.collection('users').stream()
+    users = []
+
+    for doc in users_ref:
+        user = doc.to_dict()
+        user_id = doc.id
+
+        name = user.get('name', 'Anonymous').lower()
+        offered = [s.lower() for s in user.get('offeredSkill', [])]
+        requested = [s.lower() for s in user.get('requestedSkill', [])]
+
+        if query:
+            if query not in name and not any(query in s for s in offered) and not any(query in s for s in requested):
+                continue
+
+        city = user.get('city', '')
+        state = user.get('state', '')
+        if city and state:
+            display_location = f"{city}, {state}"
+        elif city:
+            display_location = city
+        else:
+            display_location = user.get('location', 'Not specified')
+
+        users.append({
+            'user_id': user_id,
+            'name': user.get('name', 'Anonymous'),
+            'email': user.get('email', ''),
+            'photo_url': user.get('photo_url', ''),
+            'headline': user.get('headline', ''),
+            'city': city,
+            'state': state,
+            'display_location': display_location,
+            'offeredSkill': user.get('offeredSkill', []),
+            'requestedSkill': user.get('requestedSkill', []),
+            'availability': user.get('availability', ''),
+            'languages': user.get('languages', []),
+            'profileVisibility': user.get('profileVisibility', 'Public'),
+            'about': user.get('about', ''),
+            'phone': user.get('phone', ''),
+            'banned': user.get('banned', False),
+            'bannedReason': user.get('bannedReason', ''),
+            'swapCount': user.get('swapCount', 0),
+            'completedSwapCount': user.get('completedSwapCount', 0),
+        })
+
+    users.sort(key=lambda u: u['name'])
+
+    swaps = []
+    for doc in db.collection('swaps').stream():
+        swap_row = format_admin_swap(doc)
+        if swap_status != 'all' and swap_row['status'].lower() != swap_status:
+            continue
+        swaps.append(swap_row)
+    swaps.sort(key=lambda s: s.get('createdAt_formatted', ''), reverse=True)
+
+    announcements = []
+    try:
+        ann_stream = db.collection('announcements').order_by('createdAt', direction=firestore.Query.DESCENDING).stream()
+    except Exception:
+        ann_stream = db.collection('announcements').stream()
+
+    for doc in ann_stream:
+        ann = doc.to_dict()
+        announcements.append({
+            'id': doc.id,
+            'title': ann.get('title', ''),
+            'message': ann.get('message', ''),
+            'type': ann.get('type', 'info'),
+            'active': ann.get('active', True),
+            'createdAt_formatted': format_swap_timestamp(ann.get('createdAt')),
+            'createdBy': ann.get('createdByName', 'Admin'),
+        })
+
+    stats = get_admin_stats()
+
+    return render_template(
+        'admin.html',
+        users=users,
+        swaps=swaps,
+        announcements=announcements,
+        stats=stats,
+        query=query,
+        swap_status=swap_status,
+        active_tab=active_tab,
+        total_count=len(users),
+    )
+
+
+@main.route('/api/admin/users/<user_id>/ban', methods=['POST'])
+@admin_api_required
+def admin_ban_user(user_id):
+    """Ban a user from the platform."""
+    try:
+        if user_id == session.get('user_id'):
+            return jsonify({'status': 'error', 'message': 'Cannot ban yourself'}), 400
+
+        data = request.get_json() or {}
+        reason = data.get('reason', 'Violated platform policies').strip()
+
+        user_ref = db.collection('users').document(user_id)
+        if not user_ref.get().exists:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
+
+        admin_doc = db.collection('users').document(session['user_id']).get()
+        admin_name = admin_doc.to_dict().get('name', 'Admin') if admin_doc.exists else 'Admin'
+
+        user_ref.update({
+            'banned': True,
+            'bannedReason': reason,
+            'bannedAt': firestore.SERVER_TIMESTAMP,
+            'bannedBy': session['user_id'],
+            'bannedByName': admin_name,
+            'profileVisibility': 'Private',
+            'updatedAt': firestore.SERVER_TIMESTAMP,
+        })
+
+        return jsonify({'status': 'success', 'message': 'User banned successfully'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/users/<user_id>/unban', methods=['POST'])
+@admin_api_required
+def admin_unban_user(user_id):
+    """Remove ban from a user."""
+    try:
+        user_ref = db.collection('users').document(user_id)
+        if not user_ref.get().exists:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
+
+        user_ref.update({
+            'banned': False,
+            'bannedReason': '',
+            'bannedAt': None,
+            'bannedBy': '',
+            'bannedByName': '',
+            'updatedAt': firestore.SERVER_TIMESTAMP,
+        })
+
+        return jsonify({'status': 'success', 'message': 'User unbanned successfully'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/users/<user_id>/visibility', methods=['POST'])
+@admin_api_required
+def admin_toggle_visibility(user_id):
+    """Toggle a user's profile visibility."""
+    try:
+        data = request.get_json() or {}
+        visibility = data.get('visibility', 'Public')
+
+        if visibility not in ('Public', 'Private'):
+            return jsonify({'status': 'error', 'message': 'Invalid visibility value'}), 400
+
+        user_ref = db.collection('users').document(user_id)
+        if not user_ref.get().exists:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
+
+        user_ref.update({
+            'profileVisibility': visibility,
+            'updatedAt': firestore.SERVER_TIMESTAMP,
+        })
+
+        return jsonify({'status': 'success', 'message': f'Visibility set to {visibility}'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/users/<user_id>/delete', methods=['DELETE'])
+@admin_api_required
+def admin_delete_user(user_id):
+    """Delete a user account."""
+    try:
+        if user_id == session.get('user_id'):
+            return jsonify({'status': 'error', 'message': 'Cannot delete yourself'}), 400
+
+        user_ref = db.collection('users').document(user_id)
+        if not user_ref.get().exists:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
+
+        user_ref.delete()
+        return jsonify({'status': 'success', 'message': 'User deleted successfully'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/swaps/<swap_id>/status', methods=['POST'])
+@admin_api_required
+def admin_update_swap_status(swap_id):
+    """Force-update a swap status."""
+    try:
+        data = request.get_json() or {}
+        new_status = data.get('status', '').lower()
+
+        allowed = ('pending', 'accepted', 'rejected', 'completed', 'cancelled')
+        if new_status not in allowed:
+            return jsonify({'status': 'error', 'message': 'Invalid status'}), 400
+
+        swap_ref = None
+        swap_query = db.collection('swaps').where('swapId', '==', swap_id).limit(1).stream()
+        for doc in swap_query:
+            swap_ref = doc.reference
+            break
+
+        if not swap_ref:
+            swap_ref = db.collection('swaps').document(swap_id)
+            if not swap_ref.get().exists:
+                return jsonify({'status': 'error', 'message': 'Swap not found'}), 404
+
+        swap_ref.update({
+            'status': new_status,
+            'updatedAt': firestore.SERVER_TIMESTAMP,
+            'adminOverride': True,
+            'adminOverrideBy': session.get('user_id'),
+        })
+
+        return jsonify({'status': 'success', 'message': f'Swap marked as {new_status}'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/swaps/<swap_id>/delete', methods=['DELETE'])
+@admin_api_required
+def admin_delete_swap(swap_id):
+    """Delete a swap request."""
+    try:
+        swap_ref = None
+        swap_query = db.collection('swaps').where('swapId', '==', swap_id).limit(1).stream()
+        for doc in swap_query:
+            swap_ref = doc.reference
+            break
+
+        if not swap_ref:
+            swap_ref = db.collection('swaps').document(swap_id)
+            if not swap_ref.get().exists:
+                return jsonify({'status': 'error', 'message': 'Swap not found'}), 404
+
+        swap_ref.delete()
+        return jsonify({'status': 'success', 'message': 'Swap deleted successfully'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/announcements', methods=['POST'])
+@admin_api_required
+def admin_create_announcement():
+    """Create a platform-wide announcement."""
+    try:
+        data = request.get_json() or {}
+        title = data.get('title', '').strip()
+        message = data.get('message', '').strip()
+        ann_type = data.get('type', 'info')
+        broadcast = data.get('broadcast', False)
+
+        if not title or not message:
+            return jsonify({'status': 'error', 'message': 'Title and message are required'}), 400
+
+        admin_doc = db.collection('users').document(session['user_id']).get()
+        admin_name = admin_doc.to_dict().get('name', 'Admin') if admin_doc.exists else 'Admin'
+
+        ann_ref = db.collection('announcements').document()
+        ann_ref.set({
+            'title': title,
+            'message': message,
+            'type': ann_type,
+            'active': True,
+            'createdAt': firestore.SERVER_TIMESTAMP,
+            'createdBy': session['user_id'],
+            'createdByName': admin_name,
+        })
+
+        if broadcast:
+            users = db.collection('users').stream()
+            batch = db.batch()
+            count = 0
+            for user_doc in users:
+                if user_doc.id == session['user_id']:
+                    continue
+                if user_doc.to_dict().get('banned', False):
+                    continue
+                msg_ref = db.collection('messages').document()
+                batch.set(msg_ref, {
+                    'senderId': session['user_id'],
+                    'receiverId': user_doc.id,
+                    'content': f"📢 {title}: {message}",
+                    'timestamp': firestore.SERVER_TIMESTAMP,
+                    'read': False,
+                    'type': 'announcement',
+                    'senderName': 'SkillSwap Admin',
+                    'receiverName': user_doc.to_dict().get('name', 'User'),
+                })
+                count += 1
+                if count >= 400:
+                    batch.commit()
+                    batch = db.batch()
+                    count = 0
+            if count > 0:
+                batch.commit()
+
+        return jsonify({'status': 'success', 'message': 'Announcement published', 'id': ann_ref.id})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/announcements/<ann_id>/toggle', methods=['POST'])
+@admin_api_required
+def admin_toggle_announcement(ann_id):
+    """Activate or deactivate an announcement."""
+    try:
+        ann_ref = db.collection('announcements').document(ann_id)
+        ann_doc = ann_ref.get()
+        if not ann_doc.exists:
+            return jsonify({'status': 'error', 'message': 'Announcement not found'}), 404
+
+        current = ann_doc.to_dict().get('active', True)
+        ann_ref.update({'active': not current})
+        return jsonify({'status': 'success', 'message': 'Announcement updated'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/announcements/<ann_id>/delete', methods=['DELETE'])
+@admin_api_required
+def admin_delete_announcement(ann_id):
+    """Delete an announcement."""
+    try:
+        ann_ref = db.collection('announcements').document(ann_id)
+        if not ann_ref.get().exists:
+            return jsonify({'status': 'error', 'message': 'Announcement not found'}), 404
+        ann_ref.delete()
+        return jsonify({'status': 'success', 'message': 'Announcement deleted'})
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/admin/export/<export_type>')
+@admin_api_required
+def admin_export(export_type):
+    """Export users or swaps as CSV."""
+    try:
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        if export_type == 'users':
+            writer.writerow([
+                'User ID', 'Name', 'Email', 'Location', 'Offered Skills',
+                'Requested Skills', 'Visibility', 'Banned', 'Swap Count', 'Completed Swaps'
+            ])
+            for doc in db.collection('users').stream():
+                u = doc.to_dict()
+                city = u.get('city', '')
+                state = u.get('state', '')
+                location = f"{city}, {state}" if city and state else (city or u.get('location', ''))
+                writer.writerow([
+                    doc.id,
+                    u.get('name', ''),
+                    u.get('email', ''),
+                    location,
+                    '; '.join(u.get('offeredSkill', [])),
+                    '; '.join(u.get('requestedSkill', [])),
+                    u.get('profileVisibility', 'Public'),
+                    u.get('banned', False),
+                    u.get('swapCount', 0),
+                    u.get('completedSwapCount', 0),
+                ])
+            filename = 'swapskills_users.csv'
+
+        elif export_type == 'swaps':
+            writer.writerow([
+                'Swap ID', 'From User', 'To User', 'Offered Skill',
+                'Requested Skill', 'Status', 'Message', 'Created'
+            ])
+            for doc in db.collection('swaps').stream():
+                s = format_admin_swap(doc)
+                writer.writerow([
+                    s['swapId'], s['fromUserName'], s['toUserName'],
+                    s['offeredSkill'], s['requestedSkill'], s['status'],
+                    s['message'], s['createdAt_formatted'],
+                ])
+            filename = 'swapskills_swaps.csv'
+        else:
+            return jsonify({'status': 'error', 'message': 'Invalid export type'}), 400
+
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': f'attachment; filename={filename}'}
+        )
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/announcements')
+def api_public_announcements():
+    """Get active platform announcements for all users."""
+    try:
+        announcements = []
+        for doc in db.collection('announcements').where('active', '==', True).stream():
+            ann = doc.to_dict()
+            announcements.append({
+                'id': doc.id,
+                'title': ann.get('title', ''),
+                'message': ann.get('message', ''),
+                'type': ann.get('type', 'info'),
+            })
+        return jsonify({'status': 'success', 'announcements': announcements[:5]})
+    except Exception as e:
+        return jsonify({'status': 'success', 'announcements': []})
 
 # ------------------ Enhanced Search API Endpoint ------------------
 @main.route('/api/search_users', methods=['GET'])
@@ -278,6 +853,18 @@ def signup():
         return redirect(url_for('main.app'))
     return render_template('signup.html')
 
+@main.route('/verify-email')
+def verify_email():
+    """Email verification page - prompts user to verify before accessing the app."""
+    if session.get('user_id'):
+        return redirect(url_for('main.app'))
+    return render_template('verify_email.html', email=request.args.get('email', ''))
+
+@main.route('/handle-verification')
+def handle_verification():
+    """Handle email verification via deep link (handleCodeInApp mode)."""
+    return render_template('handle_verification.html')
+
 @main.route('/logout')
 def logout():
     session.clear()
@@ -291,6 +878,11 @@ def set_session():
         
         if not user_id:
             return jsonify({'status': 'error', 'error': 'No user ID provided'}), 400
+
+        if is_user_banned(user_id):
+            user_doc = db.collection('users').document(user_id).get()
+            reason = user_doc.to_dict().get('bannedReason', 'Your account has been suspended.') if user_doc.exists else 'Your account has been suspended.'
+            return jsonify({'status': 'error', 'error': f'Account banned: {reason}', 'banned': True}), 403
         
         # Set session
         session['user_id'] = user_id
@@ -315,6 +907,7 @@ def profile():
     
     if user_doc.exists:
         user_data = user_doc.to_dict()
+        user_data['id'] = user_id
         # Initialize new fields if they don't exist
         default_fields = {
             'headline': '',
@@ -329,16 +922,26 @@ def profile():
             'certifications': [],
             'projects': [],
             'achievements': [],
-            'skills': []
+            'skills': [],
+            'skillVerifications': {}
         }
         
         # Add any missing default fields
         for field, default_value in default_fields.items():
             if field not in user_data:
                 user_data[field] = default_value
+        
+        # Add verification status
+        user_data['verificationStatus'] = build_verification_status(user_data)
+        
+        # Check if user has no skills - this might be a new user
+        has_skills = user_data.get('offeredSkill') and len(user_data['offeredSkill']) > 0
+        user_data['isNewUser'] = not has_skills
+        user_data['id'] = user_id
                 
     else:
         user_data = {
+            'id': user_id,
             'headline': '',
             'about': '',
             'country': 'India',
@@ -405,8 +1008,30 @@ def save_extended_profile():
             'updatedAt': firestore.SERVER_TIMESTAMP
         }
         
+        # Get current user data to check for skill changes
+        user_doc = db.collection('users').document(user_id).get()
+        current_offered_skills = []
+        if user_doc.exists:
+            current_data = user_doc.to_dict()
+            current_offered_skills = current_data.get('offeredSkill', [])
+        
+        new_offered_skills = data.get('offeredSkill', [])
+        
+        # Invalidate verification for removed or modified skills
+        skills_to_invalidate = set(current_offered_skills) - set(new_offered_skills)
+        for skill in skills_to_invalidate:
+            invalidate_skill_verification(db, user_id, skill)
+        
         # Update in Firestore
         db.collection('users').document(user_id).set(update_data, merge=True)
+        
+        # Check if this is a new user adding their first skills
+        if new_offered_skills and len(new_offered_skills) > 0 and len(current_offered_skills) == 0:
+            return jsonify({
+                'status': 'success', 
+                'message': 'Profile updated successfully',
+                'redirect_to_verification': True
+            })
         
         return jsonify({
             'status': 'success', 
@@ -443,6 +1068,130 @@ def api_user_data():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+# ------------------ Skill Verification Routes ------------------
+@main.route('/verify-skills')
+def verify_skills_page():
+    """Skill verification page for users to verify their offered skills"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    
+    # Get user data
+    user_doc = db.collection('users').document(user_id).get()
+    if not user_doc.exists:
+        return redirect(url_for('main.profile'))
+    
+    user_data = user_doc.to_dict()
+    
+    # Get verification status
+    verification_status = build_verification_status(user_data)
+    
+    # If no skills need verification, redirect to profile
+    if not verification_status['needsVerification']:
+        return redirect(url_for('main.profile'))
+    
+    return render_template('verify_skills.html', 
+                          user_data=user_data,
+                          verification_status=verification_status)
+
+
+@main.route('/api/verification/questions', methods=['GET'])
+def api_get_verification_questions():
+    """Get verification questions for a specific skill"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
+    
+    skill = request.args.get('skill')
+    if not skill:
+        return jsonify({'status': 'error', 'message': 'Skill parameter required'}), 400
+    
+    try:
+        questions = get_questions_for_skill(skill, level=DEFAULT_LEVEL, count=QUESTIONS_PER_TEST)
+        questions_without_answers = strip_answers(questions)
+        
+        return jsonify({
+            'status': 'success',
+            'skill': skill,
+            'questions': questions_without_answers,
+            'total_questions': len(questions_without_answers),
+            'pass_threshold': int(PASS_THRESHOLD * 100)
+        })
+    except Exception as e:
+        print(f"Error getting questions: {str(e)}")
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/verification/submit', methods=['POST'])
+def api_submit_verification():
+    """Submit skill verification test answers"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
+    
+    try:
+        data = request.get_json()
+        skill = data.get('skill')
+        answers = data.get('answers', {})
+        
+        if not skill or not answers:
+            return jsonify({'status': 'error', 'message': 'Skill and answers required'}), 400
+        
+        # Grade the test
+        grade_result = grade_test(skill, answers, level=DEFAULT_LEVEL)
+        
+        # Save result to Firestore
+        save_verification_result(db, user_id, skill, grade_result, level=DEFAULT_LEVEL)
+        
+        return jsonify({
+            'status': 'success',
+            'result': grade_result
+        })
+    except Exception as e:
+        print(f"Error submitting verification: {str(e)}")
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/verification/status')
+def api_verification_status():
+    """Get current user's verification status"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
+    
+    try:
+        user_doc = db.collection('users').document(user_id).get()
+        if not user_doc.exists:
+            return jsonify({'status': 'error', 'message': 'User not found'}), 404
+        
+        user_data = user_doc.to_dict()
+        verification_status = build_verification_status(user_data)
+        
+        return jsonify({
+            'status': 'success',
+            'verification': verification_status
+        })
+    except Exception as e:
+        print(f"Error getting verification status: {str(e)}")
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
+@main.route('/api/verification/skip', methods=['POST'])
+def api_skip_verification():
+    """Skip verification for now (allows user to proceed without verification)"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
+    
+    try:
+        return jsonify({
+            'status': 'success',
+            'message': 'Verification skipped. You can verify your skills later from your profile.'
+        })
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
 # Existing route - keep unchanged
 @main.route('/edit-profile', methods=['GET', 'POST'])
 def edit_profile():
@@ -465,6 +1214,18 @@ def edit_profile():
         # Clean up skills (remove empty strings and strip whitespace)
         offered_skills = [skill.strip() for skill in offered_skills if skill.strip()]
         requested_skills = [skill.strip() for skill in requested_skills if skill.strip()]
+        
+        # Get current user data to check for skill changes
+        user_doc = db.collection('users').document(user_id).get()
+        current_offered_skills = []
+        if user_doc.exists:
+            current_data = user_doc.to_dict()
+            current_offered_skills = current_data.get('offeredSkill', [])
+        
+        # Invalidate verification for removed skills
+        skills_to_invalidate = set(current_offered_skills) - set(offered_skills)
+        for skill in skills_to_invalidate:
+            invalidate_skill_verification(db, user_id, skill)
         
         update_data = {
             'name': name,
@@ -604,6 +1365,18 @@ def request_swap(target_user_id):
                     return jsonify({'status': 'error', 'message': 'Please select both skills'}), 400
                 return redirect(url_for('main.request_swap', target_user_id=target_user_id))
 
+            # Check for duplicate pending swap request between these users
+            existing_docs = list(db.collection('swaps')
+                .where('fromUserId', '==', current_user_id)
+                .where('toUserId', '==', target_user_id)
+                .stream())
+            has_pending = any(d.to_dict().get('status') == 'pending' for d in existing_docs)
+            if has_pending:
+                msg = 'You already have a pending swap request with this user.'
+                if request.is_json:
+                    return jsonify({'status': 'error', 'message': msg}), 409
+                return redirect(url_for('main.see_request', view='my_requests'))
+
             # Generate swap ID
             swap_id = generate_swap_id()
             
@@ -682,6 +1455,16 @@ def request_swap(target_user_id):
                 'updatedAt': firestore.SERVER_TIMESTAMP
             })
             
+            # Notify the target user about the new swap request
+            from_name = current_user_data.get('name', 'Someone')
+            _create_notification(
+                target_user_id,
+                'swap_request',
+                'New Swap Request',
+                f'{from_name} wants to swap {your_skill} for {their_skill}',
+                {'swapId': swap_id, 'fromUserId': current_user_id, 'fromUserName': from_name}
+            )
+            
             if request.is_json:
                 return jsonify({
                     'status': 'success',
@@ -692,10 +1475,13 @@ def request_swap(target_user_id):
             return redirect(url_for('main.see_request', view='my_requests'))
 
         # GET request - render form
+        current_skills = [s for s in current_user_data.get('offeredSkill', []) if s]
+        target_skills = [s for s in target_user_data.get('offeredSkill', []) if s]
+        
         return render_template(
             'swap_request.html',
-            current_user_skills=current_user_data.get('offeredSkill', []),
-            target_user_requested_skills=target_user_data.get('requestedSkill', []),
+            current_user_skills=current_skills,
+            target_user_offered_skills=target_skills,
             target_user_id=target_user_id,
             target_user_name=target_user_data.get('name', 'User'),
             current_user_data=current_user_data
@@ -706,6 +1492,109 @@ def request_swap(target_user_id):
         if request.is_json:
             return jsonify({'status': 'error', 'message': str(e)}), 500
         return redirect(url_for('main.app'))
+
+@main.route('/debug/add-skills', methods=['POST'])
+def debug_add_skills():
+    """Debug endpoint to add skills to current user"""
+    try:
+        user_id = session.get('user_id')
+        if not user_id:
+            return jsonify({'error': 'Not logged in'}), 401
+        
+        skills = request.get_json().get('skills', ['Python', 'JavaScript', 'Django', 'React', 'Web Development'])
+        
+        # Create or update user document with skills
+        db.collection('users').document(user_id).set({
+            'skills': skills,
+            'updatedAt': firestore.SERVER_TIMESTAMP
+        }, merge=True)
+        
+        return jsonify({
+            'status': 'success',
+            'message': f'Added {len(skills)} skills to user {user_id}',
+            'skills': skills
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@main.route('/debug/all-users')
+def debug_all_users():
+    """Debug endpoint to check all users and their skills"""
+    try:
+        users = db.collection('users').stream()
+        user_list = []
+        
+        for user_doc in users:
+            user_data = user_doc.to_dict()
+            user_list.append({
+                'id': user_doc.id,
+                'name': user_data.get('name'),
+                'email': user_data.get('email'),
+                'offeredSkills': user_data.get('offeredSkill', []),
+                'skills': user_data.get('offeredSkill', [])
+            })
+        
+        return jsonify({
+            'total_users': len(user_list),
+            'users': user_list
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@main.route('/debug/current-user')
+def debug_current_user():
+    """Debug endpoint to check current logged-in user"""
+    try:
+        user_id = session.get('user_id')
+        user_email = session.get('email')
+        
+        debug_info = {
+            'user_id': user_id,
+            'email': user_email,
+            'session_keys': list(session.keys())
+        }
+        
+        if user_id:
+            user_doc = db.collection('users').document(user_id).get()
+            user_data = user_doc.to_dict() if user_doc.exists else {}
+            debug_info['user_exists'] = user_doc.exists
+            debug_info['user_name'] = user_data.get('name')
+            debug_info['offered_skills'] = user_data.get('offeredSkill', [])
+        
+        return jsonify(debug_info)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@main.route('/debug/user-skills/<user_id>')
+def debug_user_skills(user_id):
+    """Debug endpoint to check user skills"""
+    try:
+        user_doc = db.collection('users').document(user_id).get()
+        user_data = user_doc.to_dict() if user_doc.exists else {}
+        
+        offered_skills = user_data.get('offeredSkill', [])
+        
+        # Debug info
+        debug_info = {
+            'userId': user_id,
+            'userData': {
+                'name': user_data.get('name'),
+                'offeredSkills_raw': offered_skills,
+                'offeredSkills_count': len(offered_skills),
+                'offeredSkills_type': str(type(offered_skills))
+            },
+            'extracted_skills': []
+        }
+        
+        for skill in offered_skills:
+            if isinstance(skill, dict):
+                debug_info['extracted_skills'].append(skill.get('skillName', str(skill)))
+            else:
+                debug_info['extracted_skills'].append(str(skill))
+        
+        return jsonify(debug_info)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @main.route('/swap/<user_id>')
 def view_swap_profile(user_id):
@@ -952,6 +1841,42 @@ def update_status(swap_id):
         }
         
         swap_ref.update(update_data)
+        
+        # Create notifications for status changes
+        swap_id_field = swap_data.get('swapId', swap_id)
+        sender_name = swap_data.get('metadata', {}).get('fromUserName', 'User')
+        receiver_name = swap_data.get('metadata', {}).get('toUserName', 'User')
+        
+        if action == 'accepted':
+            _create_notification(
+                swap_data['fromUserId'], 'swap_accepted', 'Swap Accepted!',
+                f'{receiver_name} accepted your swap request ({swap_data.get("offeredSkill", "")} ↔ {swap_data.get("requestedSkill", "")})',
+                {'swapId': swap_id_field, 'status': 'accepted'}
+            )
+        elif action == 'rejected':
+            _create_notification(
+                swap_data['fromUserId'], 'swap_rejected', 'Swap Declined',
+                f'{receiver_name} declined your swap request',
+                {'swapId': swap_id_field, 'status': 'rejected'}
+            )
+        elif action == 'cancelled':
+            _create_notification(
+                swap_data['toUserId'], 'swap_cancelled', 'Swap Cancelled',
+                f'{sender_name} cancelled the swap request',
+                {'swapId': swap_id_field, 'status': 'cancelled'}
+            )
+        elif action == 'completed':
+            # Notify both parties
+            _create_notification(
+                swap_data['fromUserId'], 'swap_completed', 'Swap Completed!',
+                f'Your swap with {receiver_name} has been marked as completed.',
+                {'swapId': swap_id_field, 'status': 'completed'}
+            )
+            _create_notification(
+                swap_data['toUserId'], 'swap_completed', 'Swap Completed!',
+                f'Your swap with {sender_name} has been marked as completed.',
+                {'swapId': swap_id_field, 'status': 'completed'}
+            )
         
         # Update user stats if needed
         if action == 'accepted':
@@ -1279,293 +2204,6 @@ def chat(user_id):
         current_user_id=current_user_id
     )
 
-@main.route('/api/conversations')
-def api_conversations_v2():
-    """Get all conversations for current user"""
-    current_user_id = session.get('user_id')
-    if not current_user_id:
-        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
-    
-    try:
-        # Get distinct conversations by querying messages
-        sent_messages_ref = db.collection('messages').where('senderId', '==', current_user_id)
-        received_messages_ref = db.collection('messages').where('receiverId', '==', current_user_id)
-        
-        sent_messages = sent_messages_ref.stream()
-        received_messages = received_messages_ref.stream()
-        
-        # Dictionary to store conversations with other users
-        conversations = {}
-        
-        # Process sent messages
-        for msg in sent_messages:
-            msg_data = msg.to_dict()
-            receiver_id = msg_data.get('receiverId')
-            
-            if not receiver_id or receiver_id == current_user_id:
-                continue
-            
-            # Get receiver info if not already fetched
-            if receiver_id not in conversations:
-                receiver_doc = db.collection('users').document(receiver_id).get()
-                if receiver_doc.exists:
-                    receiver_data = receiver_doc.to_dict()
-                    
-                    # Count unread messages
-                    unread_query = db.collection('messages').where('senderId', '==', receiver_id)\
-                                             .where('receiverId', '==', current_user_id)\
-                                             .where('read', '==', False)\
-                                             .stream()
-                    unread_count = len(list(unread_query))
-                    
-                    conversations[receiver_id] = {
-                        'user_id': receiver_id,
-                        'user_name': receiver_data.get('name', 'Unknown'),
-                        'user_photo': receiver_data.get('photo_url', '/static/default-profile.png'),
-                        'last_message': msg_data.get('content', ''),
-                        'timestamp': msg_data.get('timestamp'),
-                        'is_sent_by_me': True,
-                        'unread_count': unread_count
-                    }
-            else:
-                # Update if this message is newer
-                conv = conversations[receiver_id]
-                msg_time = msg_data.get('timestamp')
-                conv_time = conv.get('timestamp')
-                
-                if msg_time and conv_time:
-                    if hasattr(msg_time, 'seconds') and hasattr(conv_time, 'seconds'):
-                        if msg_time.seconds > conv_time.seconds:
-                            conv['last_message'] = msg_data.get('content', '')
-                            conv['timestamp'] = msg_time
-                            conv['is_sent_by_me'] = True
-        
-        # Process received messages
-        for msg in received_messages:
-            msg_data = msg.to_dict()
-            sender_id = msg_data.get('senderId')
-            
-            if not sender_id or sender_id == current_user_id:
-                continue
-            
-            # Get sender info if not already fetched
-            if sender_id not in conversations:
-                sender_doc = db.collection('users').document(sender_id).get()
-                if sender_doc.exists:
-                    sender_data = sender_doc.to_dict()
-                    
-                    # Count unread messages for this conversation
-                    unread_query = db.collection('messages').where('senderId', '==', sender_id)\
-                                             .where('receiverId', '==', current_user_id)\
-                                             .where('read', '==', False)\
-                                             .stream()
-                    unread_count = len(list(unread_query))
-                    
-                    conversations[sender_id] = {
-                        'user_id': sender_id,
-                        'user_name': sender_data.get('name', 'Unknown'),
-                        'user_photo': sender_data.get('photo_url', '/static/default-profile.png'),
-                        'last_message': msg_data.get('content', ''),
-                        'timestamp': msg_data.get('timestamp'),
-                        'is_sent_by_me': False,
-                        'unread_count': unread_count
-                    }
-            else:
-                # Update if this message is newer
-                conv = conversations[sender_id]
-                msg_time = msg_data.get('timestamp')
-                conv_time = conv.get('timestamp')
-                
-                if msg_time and conv_time:
-                    if hasattr(msg_time, 'seconds') and hasattr(conv_time, 'seconds'):
-                        if msg_time.seconds > conv_time.seconds:
-                            conv['last_message'] = msg_data.get('content', '')
-                            conv['timestamp'] = msg_time
-                            conv['is_sent_by_me'] = False
-        
-        # Convert to list and sort by timestamp
-        conversations_list = list(conversations.values())
-        
-        # Format timestamps and sort
-        for conv in conversations_list:
-            timestamp = conv.get('timestamp')
-            if timestamp:
-                if hasattr(timestamp, 'to_date'):
-                    dt = timestamp.to_date()
-                elif hasattr(timestamp, 'seconds'):
-                    dt = datetime.fromtimestamp(timestamp.seconds)
-                else:
-                    dt = datetime.now()
-                
-                # Store datetime for sorting
-                conv['raw_timestamp'] = dt
-                
-                # Format for display
-                now = datetime.now()
-                time_diff = now - dt
-                
-                if time_diff.days == 0:
-                    conv['timestamp_formatted'] = dt.strftime('%I:%M %p')
-                elif time_diff.days == 1:
-                    conv['timestamp_formatted'] = 'Yesterday'
-                elif time_diff.days < 7:
-                    conv['timestamp_formatted'] = dt.strftime('%A')
-                else:
-                    conv['timestamp_formatted'] = dt.strftime('%b %d')
-            else:
-                conv['raw_timestamp'] = datetime.now()
-                conv['timestamp_formatted'] = 'Recently'
-            
-            # Truncate last message
-            last_message = conv['last_message']
-            if len(last_message) > 40:
-                conv['last_message'] = last_message[:37] + '...'
-        
-        # Sort by timestamp (newest first)
-        conversations_list.sort(key=lambda x: x.get('raw_timestamp', datetime.now()), reverse=True)
-        
-        return jsonify({
-            'status': 'success',
-            'conversations': conversations_list
-        })
-        
-    except Exception as e:
-        print(f"Error fetching conversations: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({'status': 'error', 'message': str(e)}), 500
-
-@main.route('/api/messages/<user_id>')
-def api_messages_v2(user_id):
-    """Get messages between current user and target user"""
-    current_user_id = session.get('user_id')
-    if not current_user_id:
-        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
-    
-    try:
-        # Get messages where current user is sender and target is receiver OR vice versa
-        messages_query = db.collection('messages')\
-            .where('senderId', 'in', [current_user_id, user_id])\
-            .where('receiverId', 'in', [current_user_id, user_id])\
-            .order_by('timestamp', direction=firestore.Query.ASCENDING)\
-            .stream()
-        
-        messages = []
-        for doc in messages_query:
-            message_data = doc.to_dict()
-            message_data['id'] = doc.id
-            
-            # Convert timestamp for frontend
-            timestamp = message_data.get('timestamp')
-            if timestamp:
-                if hasattr(timestamp, 'to_date'):
-                    dt = timestamp.to_date()
-                elif hasattr(timestamp, 'seconds'):
-                    dt = datetime.fromtimestamp(timestamp.seconds)
-                else:
-                    dt = datetime.now()
-                
-                message_data['timestamp'] = dt.isoformat()
-                message_data['time_formatted'] = dt.strftime('%I:%M %p')
-                message_data['date_formatted'] = dt.strftime('%b %d, %Y')
-                message_data['datetime'] = dt
-            
-            messages.append(message_data)
-        
-        # Mark messages as read
-        unread_query = db.collection('messages')\
-            .where('senderId', '==', user_id)\
-            .where('receiverId', '==', current_user_id)\
-            .where('read', '==', False)\
-            .stream()
-        
-        batch = db.batch()
-        for doc in unread_query:
-            doc_ref = db.collection('messages').document(doc.id)
-            batch.update(doc_ref, {
-                'read': True,
-                'readAt': firestore.SERVER_TIMESTAMP
-            })
-        
-        if batch._write_pbs:  # Only commit if there are updates
-            batch.commit()
-        
-        # Get user info
-        user_doc = db.collection('users').document(user_id).get()
-        user_data = user_doc.to_dict() if user_doc.exists else {}
-        
-        return jsonify({
-            'status': 'success',
-            'messages': messages,
-            'user_info': {
-                'name': user_data.get('name', 'Unknown'),
-                'photo_url': user_data.get('photo_url', '/static/default-profile.png'),
-                'user_id': user_id
-            }
-        })
-        
-    except Exception as e:
-        print(f"Error fetching messages: {str(e)}")
-        return jsonify({'status': 'error', 'message': str(e)}), 500
-
-@main.route('/api/send-message', methods=['POST'])
-def api_send_message_v2():
-    """Send a new message"""
-    current_user_id = session.get('user_id')
-    if not current_user_id:
-        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
-    
-    try:
-        data = request.get_json()
-        receiver_id = data.get('receiverId')
-        content = data.get('content', '').strip()
-        
-        if not receiver_id:
-            return jsonify({'status': 'error', 'message': 'Receiver ID is required'}), 400
-        
-        if not content:
-            return jsonify({'status': 'error', 'message': 'Message content is required'}), 400
-        
-        # Get sender info
-        sender_doc = db.collection('users').document(current_user_id).get()
-        sender_data = sender_doc.to_dict() if sender_doc.exists else {}
-        
-        # Get receiver info
-        receiver_doc = db.collection('users').document(receiver_id).get()
-        receiver_data = receiver_doc.to_dict() if receiver_doc.exists else {}
-        
-        # Create message document
-        message_data = {
-            'senderId': current_user_id,
-            'receiverId': receiver_id,
-            'content': content,
-            'timestamp': firestore.SERVER_TIMESTAMP,
-            'read': False,
-            'type': 'text',
-            'senderName': sender_data.get('name', 'Unknown'),
-            'receiverName': receiver_data.get('name', 'Unknown')
-        }
-        
-        # Add to Firestore
-        message_ref = db.collection('messages').document()
-        message_ref.set(message_data)
-        
-        # Format timestamp for response
-        timestamp = datetime.now()
-        
-        return jsonify({
-            'status': 'success',
-            'message': 'Message sent successfully',
-            'messageId': message_ref.id,
-            'senderName': sender_data.get('name', 'You'),
-            'timestamp': timestamp.isoformat(),
-            'time_formatted': timestamp.strftime('%I:%M %p')
-        })
-        
-    except Exception as e:
-        print(f"Error sending message: {str(e)}")
-        return jsonify({'status': 'error', 'message': str(e)}), 500
-
 @main.route('/api/mark-read/<message_id>', methods=['POST'])
 def api_mark_read(message_id):
     """Mark a message as read"""
@@ -1622,92 +2260,6 @@ def api_delete_message(message_id):
         
     except Exception as e:
         print(f"Error deleting message: {str(e)}")
-        return jsonify({'status': 'error', 'message': str(e)}), 500
-
-@main.route('/api/search-users', methods=['GET'])
-def api_search_users_for_messages_v2():
-    """Search users for starting new conversations"""
-    current_user_id = session.get('user_id')
-    if not current_user_id:
-        return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
-    
-    try:
-        query = request.args.get('q', '').strip().lower()
-        
-        # Get all users
-        users_ref = db.collection('users')
-        all_users = users_ref.stream()
-        
-        search_results = []
-        
-        for doc in all_users:
-            user = doc.to_dict()
-            user_id = doc.id
-            
-            # Skip current user
-            if user_id == current_user_id:
-                continue
-            
-            # Skip private profiles
-            if user.get('profileVisibility', 'Public') != 'Public':
-                continue
-            
-            # Get user data for search
-            user_name = user.get('name', '').lower()
-            user_headline = user.get('headline', '').lower()
-            offered_skills = [skill.lower() for skill in user.get('offeredSkill', [])]
-            requested_skills = [skill.lower() for skill in user.get('requestedSkill', [])]
-            
-            # Check if matches search query
-            matches = False
-            if not query:
-                matches = True  # Show all users if no query
-            else:
-                # Search in name
-                if query in user_name:
-                    matches = True
-                # Search in headline
-                elif query in user_headline:
-                    matches = True
-                # Search in skills
-                elif any(query in skill for skill in offered_skills):
-                    matches = True
-                elif any(query in skill for skill in requested_skills):
-                    matches = True
-            
-            if matches:
-                # Get location
-                city = user.get('city', '')
-                state = user.get('state', '')
-                location = ''
-                if city and state:
-                    location = f"{city}, {state}"
-                elif city:
-                    location = city
-                elif state:
-                    location = state
-                
-                search_results.append({
-                    'user_id': user_id,
-                    'name': user.get('name', 'Anonymous'),
-                    'headline': user.get('headline', ''),
-                    'photo_url': user.get('photo_url', '/static/default-profile.png'),
-                    'location': location,
-                    'offeredSkills': user.get('offeredSkill', [])[:3],
-                    'requestedSkills': user.get('requestedSkill', [])[:3]
-                })
-        
-        # Sort by name
-        search_results.sort(key=lambda x: x['name'].lower())
-        
-        return jsonify({
-            'status': 'success',
-            'count': len(search_results),
-            'results': search_results[:50]
-        })
-        
-    except Exception as e:
-        print(f"Error searching users: {str(e)}")
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
 @main.route('/api/clear-chat/<user_id>', methods=['POST'])
@@ -1776,7 +2328,6 @@ def api_unread_count():
 
 
 
-# new 
 # ------------------ Message Routes - FIXED VERSION ------------------
 
 @main.route('/api/conversations')
@@ -2136,3 +2687,159 @@ def api_search_users_for_messages():
     except Exception as e:
         print(f"Error searching users: {str(e)}")
         return jsonify({'status': 'error', 'message': str(e)}), 500
+
+# ==================== NEW FEATURE PAGES ====================
+
+@main.route('/leaderboard')
+def leaderboard():
+    """Leaderboard page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('leaderboard.html', is_admin=is_admin())
+
+@main.route('/wallet')
+def wallet():
+    """Skill Wallet / Coins page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('wallet.html')
+
+@main.route('/achievements')
+def achievements_page():
+    """Achievements / Badges page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('achievements.html')
+
+@main.route('/notifications-page')
+def notifications_page():
+    """Notifications center page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('notifications.html')
+
+@main.route('/chatbot')
+def chatbot_page():
+    """AI Chatbot assistant page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('chatbot.html')
+
+@main.route('/roadmap')
+def roadmap_page():
+    """Learning Roadmap page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('roadmap.html')
+
+@main.route('/certificates')
+def certificates_page():
+    """My Certificates page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('certificates.html')
+
+@main.route('/resume')
+def resume_page():
+    """AI Resume Generator page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('resume.html')
+
+@main.route('/portfolio')
+def portfolio_page():
+    """AI Portfolio Generator page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('portfolio.html')
+
+@main.route('/booking/<target_user_id>')
+def booking_page(target_user_id):
+    """Booking calendar page for scheduling with a teacher"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    
+    target_user_doc = db.collection('users').document(target_user_id).get()
+    target_user_data = target_user_doc.to_dict() if target_user_doc.exists else None
+    
+    if not target_user_data:
+        return redirect(url_for('main.app'))
+    
+    return render_template('booking.html', 
+                         target_user_data=target_user_data,
+                         target_user_id=target_user_id)
+
+@main.route('/verify-certificate/<cert_id>')
+def verify_certificate_page(cert_id):
+    """Public certificate verification page"""
+    return render_template('verify_certificate.html', cert_id=cert_id)
+
+@main.route('/my-bookings')
+def my_bookings_page():
+    """My Bookings page"""
+    user_id = session.get('user_id')
+    if not user_id:
+        return redirect(url_for('main.login'))
+    return render_template('my_bookings.html')
+
+# ============================================================
+# INFORMATION PAGES
+# ============================================================
+
+@main.route('/about')
+def about_page():
+    return render_template('about.html', config=site_cfg)
+
+@main.route('/success-stories')
+def success_stories_page():
+    return render_template('success_stories.html', config=site_cfg)
+
+@main.route('/community-guidelines')
+def community_guidelines_page():
+    return render_template('community_guidelines.html', config=site_cfg)
+
+@main.route('/help-center')
+def help_center_page():
+    return render_template('help_center.html', config=site_cfg)
+
+@main.route('/contact', methods=['GET', 'POST'])
+def contact_page():
+    if request.method == 'POST':
+        name = request.form.get('name', '')
+        email = request.form.get('email', '')
+        subject = request.form.get('subject', '')
+        message = request.form.get('message', '')
+        try:
+            db.collection('contact_messages').add({
+                'name': name, 'email': email, 'subject': subject,
+                'message': message, 'createdAt': firestore.SERVER_TIMESTAMP,
+                'read': False,
+            })
+        except Exception:
+            pass
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'status': 'success', 'message': 'Message sent successfully!'})
+        return redirect(url_for('main.contact_page'))
+    return render_template('contact.html', config=site_cfg)
+
+@main.route('/safety-tips')
+def safety_tips_page():
+    return render_template('safety_tips.html', config=site_cfg)
+
+@main.route('/blog')
+def blog_page():
+    return render_template('blog.html', config=site_cfg)
+
+@main.route('/careers')
+def careers_page():
+    return render_template('careers.html', config=site_cfg)

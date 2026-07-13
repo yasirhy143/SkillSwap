@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.rm-wrapper{max-width:860px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.rm-header{text-align:center;padding:var(--space-xl) 0 var(--space-lg)}
+.rm-header h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-xs)}
+.rm-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm)}
+body.dark-mode .rm-header p{color:var(--color-text-secondary-dark)}
+.rm-search{display:flex;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-lg);flex-wrap:wrap}
+.rm-search input{padding:var(--space-md) var(--space-lg);border-radius:24px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-sm);width:320px;outline:none;color:var(--color-text-light)}
+body.dark-mode .rm-search input{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.rm-search input:focus{border-color:var(--color-primary)}
+.rm-search button{padding:var(--space-md) var(--space-xl);border-radius:24px;background:var(--color-primary);color:#fff;border:none;cursor:pointer;font-size:var(--font-size-sm);font-weight:600;transition:background .2s}
+.rm-search button:hover{background:var(--color-primary-dark)}
+.rm-quick{display:flex;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-2xl);flex-wrap:wrap}
+.rm-quick-btn{padding:var(--space-sm) var(--space-md);border-radius:20px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-xs);cursor:pointer;transition:all .2s;color:var(--color-text-light)}
+body.dark-mode .rm-quick-btn{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.rm-quick-btn:hover,.rm-quick-btn.active{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.rm-progress-section{margin-bottom:var(--space-2xl)}
+.rm-progress-bar{height:8px;background:var(--color-border-light);border-radius:4px;overflow:hidden;margin-bottom:var(--space-sm)}
+body.dark-mode .rm-progress-bar{background:#2a2a3a}
+.rm-progress-fill{height:100%;background:var(--color-primary);border-radius:4px;transition:width .6s ease}
+.rm-progress-info{display:flex;justify-content:space-between;font-size:var(--font-size-xs);color:var(--color-text-secondary-light)}
+body.dark-mode .rm-progress-info{color:var(--color-text-secondary-dark)}
+.rm-duration{text-align:center;padding:var(--space-md);background:var(--color-bg-secondary-light);border-radius:var(--radius-lg);margin-bottom:var(--space-2xl);font-size:var(--font-size-sm)}
+body.dark-mode .rm-duration{background:var(--color-bg-alt-dark)}
+.rm-duration strong{color:var(--color-primary)}
+.rm-roadmap{position:relative;padding-left:40px}
+.rm-line{position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--color-border-light)}
+body.dark-mode .rm-line{background:#2a2a3a}
+.rm-step{position:relative;margin-bottom:var(--space-xl);animation:stepIn .4s ease;animation-fill-mode:both}
+.rm-step:nth-child(1){animation-delay:.1s}
+.rm-step:nth-child(2){animation-delay:.2s}
+.rm-step:nth-child(3){animation-delay:.3s}
+.rm-step:nth-child(4){animation-delay:.4s}
+.rm-step:nth-child(5){animation-delay:.5s}
+@keyframes stepIn{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.rm-dot{position:absolute;left:-33px;top:12px;width:18px;height:18px;border-radius:50%;border:3px solid var(--color-border-light);background:var(--color-bg-light);z-index:1;transition:all .3s}
+body.dark-mode .rm-dot{background:var(--color-bg-alt-dark);border-color:#2a2a3a}
+.rm-step.completed .rm-dot{background:var(--color-success);border-color:var(--color-success);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.rm-step.current .rm-dot{background:var(--color-primary);border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(99,102,241,.3);animation:pulse-ring 2s infinite}
+.rm-step.locked .rm-dot{background:var(--color-text-tertiary-light)}
+@keyframes pulse-ring{0%{box-shadow:0 0 0 3px rgba(99,102,241,.3)}50%{box-shadow:0 0 0 8px rgba(99,102,241,.1)}100%{box-shadow:0 0 0 3px rgba(99,102,241,.3)}}
+.rm-card{background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-xl);padding:var(--space-lg);cursor:pointer;transition:all .2s}
+body.dark-mode .rm-card{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.rm-card:hover{box-shadow:var(--shadow-md);transform:translateX(4px)}
+.rm-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-sm)}
+.rm-card-header h3{margin:0;font-size:var(--font-size-base);display:flex;align-items:center;gap:var(--space-sm)}
+.rm-step-num{width:28px;height:28px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:var(--font-size-xs);font-weight:700;flex-shrink:0}
+.rm-step.completed .rm-step-num{background:var(--color-success)}
+.rm-step.locked .rm-step-num{background:var(--color-text-tertiary-light)}
+.rm-badge{font-size:var(--font-size-xs);padding:2px var(--space-sm);border-radius:12px;font-weight:600}
+.rm-badge.done{background:rgba(34,197,94,.12);color:var(--color-success)}
+.rm-badge.in-progress{background:rgba(99,102,241,.12);color:var(--color-primary)}
+.rm-badge.locked{background:var(--color-bg-secondary-light);color:var(--color-text-tertiary-light)}
+body.dark-mode .rm-badge.locked{background:#2a2a3a}
+.rm-meta{display:flex;gap:var(--space-md);font-size:var(--font-size-xs);color:var(--color-text-secondary-light);margin-bottom:var(--space-sm);flex-wrap:wrap}
+body.dark-mode .rm-meta{color:var(--color-text-secondary-dark)}
+.rm-meta span{display:flex;align-items:center;gap:4px}
+.rm-details{display:none;margin-top:var(--space-md);padding-top:var(--space-md);border-top:1px solid var(--color-border-light)}
+body.dark-mode .rm-details{border-color:var(--color-border-dark)}
+.rm-step.expanded .rm-details{display:block}
+.rm-projects{list-style:none;padding:0;margin:var(--space-sm) 0 0}
+.rm-projects li{padding:var(--space-xs) 0;font-size:var(--font-size-xs);display:flex;align-items:center;gap:var(--space-sm);color:var(--color-text-secondary-light)}
+body.dark-mode .rm-projects li{color:var(--color-text-secondary-dark)}
+.rm-projects li i{color:var(--color-primary);font-size:10px}
+.rm-empty{text-align:center;padding:var(--space-4xl) var(--space-xl);color:var(--color-text-tertiary-light)}
+.rm-empty i{font-size:48px;margin-bottom:var(--space-lg);color:var(--color-border-light)}
+body.dark-mode .rm-empty i{color:#2a2a3a}
+.rm-skeleton{display:flex;flex-direction:column;gap:var(--space-xl);padding-left:40px}
+@media(max-width:768px){.rm-wrapper{padding:var(--space-md)}.rm-search input{width:100%}.rm-roadmap{padding-left:30px}.rm-line{left:10px}.rm-dot{left:-24px;width:14px;height:14px}}
+</style>
+
+<div class="rm-wrapper">
+  <div class="rm-header">
+    <h2><i class="fas fa-route" style="color:var(--color-primary)"></i> Learning Roadmap</h2>
+    <p>Plan your journey from beginner to mastery</p>
+  </div>
+
+  <div class="rm-search">
+    <input type="text" id="skillInput" placeholder="Enter a skill (e.g., Full Stack Development)">
+    <button onclick="loadRoadmap()"><i class="fas fa-search"></i> Generate</button>
+  </div>
+
+  <div class="rm-quick">
+    <button class="rm-quick-btn" onclick="quickSelect(this,'Full Stack Development')">Full Stack</button>
+    <button class="rm-quick-btn" onclick="quickSelect(this,'Python Developer')">Python Dev</button>
+    <button class="rm-quick-btn" onclick="quickSelect(this,'React Developer')">React Dev</button>
+    <button class="rm-quick-btn" onclick="quickSelect(this,'Data Science')">Data Science</button>
+    <button class="rm-quick-btn" onclick="quickSelect(this,'UI/UX Design')">UI/UX</button>
+    <button class="rm-quick-btn" onclick="quickSelect(this,'DevOps')">DevOps</button>
+  </div>
+
+  <div id="roadmapContent">
+    <div class="rm-empty" id="rmEmpty">
+      <i class="fas fa-map-marked-alt"></i>
+      <h3>Select a skill to generate your roadmap</h3>
+      <p>Choose from the quick options above or type your own skill</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+const skillInput = document.getElementById('skillInput');
+const roadmapContent = document.getElementById('roadmapContent');
+
+skillInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadRoadmap(); });
+
+function quickSelect(btn, skill) {
+  document.querySelectorAll('.rm-quick-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  skillInput.value = skill;
+  loadRoadmap();
+}
+
+function loadRoadmap() {
+  const skill = skillInput.value.trim();
+  if (!skill) return;
+  roadmapContent.innerHTML = '<div class="rm-skeleton">'
+    + '<div class="skeleton-block" style="height:60px"></div>'
+    + '<div class="skeleton-block" style="height:80px"></div>'
+    + '<div class="skeleton-block" style="height:80px"></div>'
+    + '<div class="skeleton-block" style="height:80px"></div>'
+    + '<div class="skeleton-block" style="height:80px"></div>'
+    + '</div>';
+
+  fetch('/api/features/roadmap/' + encodeURIComponent(skill))
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) {
+        roadmapContent.innerHTML = '<div class="rm-empty"><i class="fas fa-exclamation-circle"></i><h3>' + data.error + '</h3></div>';
+        return;
+      }
+      renderRoadmap(data);
+    })
+    .catch(() => {
+      roadmapContent.innerHTML = '<div class="rm-empty"><i class="fas fa-exclamation-circle"></i><h3>Failed to load roadmap. Please try again.</h3></div>';
+    });
+}
+
+function renderRoadmap(data) {
+  const steps = data.steps || data.roadmap || [];
+  const totalDuration = data.total_duration || data.totalDuration || '';
+  const completedCount = steps.filter(s => s.status === 'completed').length;
+  const pct = steps.length ? Math.round((completedCount / steps.length) * 100) : 0;
+
+  let html = '<div class="rm-progress-section">'
+    + '<div class="rm-progress-bar"><div class="rm-progress-fill" style="width:' + pct + '%"></div></div>'
+    + '<div class="rm-progress-info"><span>' + completedCount + '/' + steps.length + ' steps completed</span><span>' + pct + '%</span></div>'
+    + '</div>';
+
+  if (totalDuration) {
+    html += '<div class="rm-duration"><i class="fas fa-clock"></i> Estimated total duration: <strong>' + totalDuration + '</strong></div>';
+  }
+
+  html += '<div class="rm-roadmap"><div class="rm-line"></div>';
+
+  steps.forEach((step, i) => {
+    const status = step.status || 'locked';
+    const icon = status === 'completed' ? 'fa-check' : (status === 'current' ? 'fa-play' : 'fa-lock');
+    const badgeClass = status === 'completed' ? 'done' : (status === 'current' ? 'in-progress' : 'locked');
+    const badgeText = status === 'completed' ? 'Completed' : (status === 'current' ? 'In Progress' : 'Locked');
+    const projects = step.projects || [];
+
+    html += '<div class="rm-step ' + status + '" onclick="this.classList.toggle(\'expanded\')">'
+      + '<div class="rm-dot"></div>'
+      + '<div class="rm-card">'
+      + '<div class="rm-card-header"><h3><span class="rm-step-num">' + (i + 1) + '</span> ' + (step.skill || step.name || '') + '</h3>'
+      + '<span class="rm-badge ' + badgeClass + '"><i class="fas ' + icon + '"></i> ' + badgeText + '</span></div>'
+      + '<div class="rm-meta">'
+      + '<span><i class="fas fa-clock"></i> ' + (step.duration || 'N/A') + '</span>'
+      + '<span><i class="fas fa-layer-group"></i> ' + (step.level || step.difficulty || '') + '</span>'
+      + '</div>'
+      + '<div class="rm-details">'
+      + (step.description ? '<p style="font-size:var(--font-size-xs);color:var(--color-text-secondary-light);margin-bottom:var(--space-sm)">' + step.description + '</p>' : '');
+
+    if (projects.length) {
+      html += '<p style="font-size:var(--font-size-xs);font-weight:600;margin-bottom:var(--space-xs)">Projects:</p><ul class="rm-projects">';
+      projects.forEach(p => { html += '<li><i class="fas fa-circle"></i> ' + p + '</li>'; });
+      html += '</ul>';
+    }
+
+    html += '</div></div></div>';
+  });
+
+  html += '</div>';
+  roadmapContent.innerHTML = html;
+}
+</script>
+{% endblock %}

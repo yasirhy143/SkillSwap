@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Your Skills - SkillSwap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/verify_skills.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <h1><i class="fas fa-check-circle"></i> Verify Your Skills</h1>
+        <p>Complete a quick test to verify your skills and build trust with other users</p>
+      </div>
+      <div class="header-actions">
+        <a href="{{ url_for('main.profile') }}" class="btn-skip">
+          <i class="fas fa-times"></i> Skip for Now
+        </a>
+        <a href="{{ url_for('main.app') }}" class="btn-home">
+          <i class="fas fa-home"></i> Home
+        </a>
+      </div>
+    </div>
+
+    <!-- Skills Overview -->
+    <div class="skills-overview">
+      <div class="card">
+        <div class="card-header">
+          <i class="fas fa-list-check"></i>
+          <h3>Skills Requiring Verification</h3>
+        </div>
+        <div class="card-body">
+          <div class="skills-grid" id="skillsGrid">
+            {% for skill in verification_status.unverifiedSkills %}
+            <div class="skill-card" data-skill="{{ skill }}">
+              <div class="skill-icon">
+                <i class="fas fa-code"></i>
+              </div>
+              <div class="skill-info">
+                <h4>{{ skill }}</h4>
+                <span class="status-badge pending">Pending Verification</span>
+              </div>
+              <button class="btn-verify" onclick="startVerification('{{ skill }}')">
+                <i class="fas fa-play"></i> Start Test
+              </button>
+            </div>
+            {% endfor %}
+          </div>
+          
+          {% if verification_status.verifiedSkills %}
+          <div class="verified-section">
+            <h4><i class="fas fa-check-circle"></i> Verified Skills</h4>
+            <div class="verified-skills-list">
+              {% for skill in verification_status.verifiedSkills %}
+              <div class="verified-skill-item">
+                <span class="skill-name">{{ skill }}</span>
+                <span class="verified-badge">
+                  <i class="fas fa-check"></i> Verified
+                </span>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Verification Test Modal -->
+    <div class="modal" id="verificationModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalSkillTitle">Skill Verification Test</h2>
+          <button class="close-btn" onclick="closeModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        
+        <div class="modal-body">
+          <!-- Test Info -->
+          <div class="test-info">
+            <div class="info-item">
+              <i class="fas fa-question-circle"></i>
+              <span>Questions: <strong id="questionCount">8</strong></span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-bullseye"></i>
+              <span>Pass Score: <strong>70%</strong></span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <span>Time: <strong>No Limit</strong></span>
+            </div>
+          </div>
+
+          <!-- Questions Container -->
+          <div class="questions-container" id="questionsContainer">
+            <div class="loading-spinner">
+              <div class="spinner"></div>
+              <p>Loading questions...</p>
+            </div>
+          </div>
+
+          <!-- Results Container -->
+          <div class="results-container" id="resultsContainer" style="display: none;">
+            <div class="result-icon" id="resultIcon">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 id="resultTitle">Test Completed!</h3>
+            <p id="resultMessage">Your results are ready.</p>
+            <div class="score-display">
+              <div class="score-circle">
+                <span id="scoreValue">0</span>
+                <span class="score-label">%</span>
+              </div>
+              <div class="score-details">
+                <span id="correctCount">0</span> / <span id="totalCount">0</span> correct
+              </div>
+            </div>
+            <div class="result-actions">
+              <button class="btn-primary" id="resultActionBtn" onclick="handleResultAction()">
+                Continue
+              </button>
+              <button class="btn-secondary" id="retryBtn" onclick="retryTest()" style="display: none;">
+                <i class="fas fa-redo"></i> Retry Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" id="modalFooter">
+          <button class="btn-submit" id="submitBtn" onclick="submitTest()" disabled>
+            <i class="fas fa-paper-plane"></i> Submit Test
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentSkill = null;
+    let questions = [];
+    let answers = {};
+
+    // Start verification for a skill
+    function startVerification(skill) {
+      currentSkill = skill;
+      questions = [];
+      answers = {};
+      
+      document.getElementById('modalSkillTitle').textContent = `${skill} Verification Test`;
+      document.getElementById('verificationModal').classList.add('active');
+      document.getElementById('questionsContainer').style.display = 'block';
+      document.getElementById('resultsContainer').style.display = 'none';
+      document.getElementById('modalFooter').style.display = 'block';
+      document.getElementById('submitBtn').disabled = true;
+      
+      loadQuestions(skill);
+    }
+
+    // Load questions from API
+    async function loadQuestions(skill) {
+      try {
+        const response = await fetch(`/api/verification/questions?skill=${encodeURIComponent(skill)}`);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+          questions = data.questions;
+          document.getElementById('questionCount').textContent = data.total_questions;
+          renderQuestions();
+        } else {
+          showError('Failed to load questions. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error loading questions:', error);
+        showError('An error occurred. Please try again.');
+      }
+    }
+
+    // Render questions
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+      
+      questions.forEach((q, index) => {
+        const questionEl = document.createElement('div');
+        questionEl.className = 'question-item';
+        questionEl.innerHTML = `
+          <div class="question-header">
+            <span class="question-number">Question ${index + 1}</span>
+          </div>
+          <div class="question-text">${q.question}</div>
+          <div class="options-container">
+            ${q.options.map((opt, optIndex) => `
+              <label class="option-label">
+                <input type="radio" 
+                       name="question_${q.id}" 
+                       value="${optIndex}" 
+                       onchange="selectAnswer('${q.id}', ${optIndex})">
+                <span class="option-text">${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(questionEl);
+      });
+    }
+
+    // Select answer
+    function selectAnswer(questionId, optionIndex) {
+      answers[questionId] = optionIndex;
+      
+      // Check if all questions are answered
+      const allAnswered = questions.every(q => answers[q.id] !== undefined);
+      document.getElementById('submitBtn').disabled = !allAnswered;
+    }
+
+    // Submit test
+    async function submitTest() {
+      if (!currentSkill || Object.keys(answers).length === 0) {
+        return;
+      }
+
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+      try {
+        const response = await fetch('/api/verification/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            skill: currentSkill,
+            answers: answers
+          })
+        });
+
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+          showResults(data.result);
+        } else {
+          showError('Failed to submit test. Please try again.');
+          document.getElementById('submitBtn').disabled = false;
+          document.getElementById('submitBtn').innerHTML = '<i class="fas fa-paper-plane"></i> Submit Test';
+        }
+      } catch (error) {
+        console.error('Error submitting test:', error);
+        showError('An error occurred. Please try again.');
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').innerHTML = '<i class="fas fa-paper-plane"></i> Submit Test';
+      }
+    }
+
+    // Show results
+    function showResults(result) {
+      document.getElementById('questionsContainer').style.display = 'none';
+      document.getElementById('modalFooter').style.display = 'none';
+      document.getElementById('resultsContainer').style.display = 'block';
+      
+      const score = result.score;
+      const passed = result.passed;
+      
+      document.getElementById('scoreValue').textContent = score;
+      document.getElementById('correctCount').textContent = result.correct_count;
+      document.getElementById('totalCount').textContent = result.total;
+      
+      const resultIcon = document.getElementById('resultIcon');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultMessage = document.getElementById('resultMessage');
+      const resultActionBtn = document.getElementById('resultActionBtn');
+      const retryBtn = document.getElementById('retryBtn');
+      
+      if (passed) {
+        resultIcon.innerHTML = '<i class="fas fa-check-circle"></i>';
+        resultIcon.className = 'result-icon success';
+        resultTitle.textContent = 'Congratulations!';
+        resultMessage.textContent = `You have successfully verified your knowledge of ${currentSkill}!`;
+        resultActionBtn.textContent = 'Continue';
+        resultActionBtn.onclick = () => {
+          closeModal();
+          location.reload();
+        };
+        retryBtn.style.display = 'none';
+      } else {
+        resultIcon.innerHTML = '<i class="fas fa-times-circle"></i>';
+        resultIcon.className = 'result-icon failure';
+        resultTitle.textContent = 'Keep Learning!';
+        resultMessage.textContent = `You scored ${score}%. You need at least 70% to pass. Review the material and try again!`;
+        resultActionBtn.textContent = 'Skip for Now';
+        resultActionBtn.onclick = () => {
+          closeModal();
+        };
+        retryBtn.style.display = 'inline-block';
+      }
+    }
+
+    // Retry test
+    function retryTest() {
+      document.getElementById('resultsContainer').style.display = 'none';
+      document.getElementById('questionsContainer').style.display = 'block';
+      document.getElementById('modalFooter').style.display = 'block';
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').innerHTML = '<i class="fas fa-paper-plane"></i> Submit Test';
+      
+      answers = {};
+      loadQuestions(currentSkill);
+    }
+
+    // Handle result action
+    function handleResultAction() {
+      closeModal();
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('verificationModal').classList.remove('active');
+      currentSkill = null;
+      questions = [];
+      answers = {};
+    }
+
+    // Show error
+    function showError(message) {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = `
+        <div class="error-message">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>${message}</p>
+          <button class="btn-retry" onclick="loadQuestions('${currentSkill}')">
+            <i class="fas fa-redo"></i> Try Again
+          </button>
+        </div>
+      `;
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('verificationModal').addEventListener('click', (e) => {
+      if (e.target.id === 'verificationModal') {
+        closeModal();
+      }
+    });
+  </script>
+</body>
+</html>

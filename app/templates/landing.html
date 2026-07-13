@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SkillSwap - Connect, Exchange & Learn Skills</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
@@ -18,9 +18,14 @@
         </div>
         <h1 class="logo">SkillSwap</h1>
       </div>
+      <button class="mobile-toggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
       <nav class="nav-links">
         <a href="#features" class="nav-link">Features</a>
         <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#skills-showcase" class="nav-link">Skills</a>
+        <a href="#testimonials" class="nav-link">Testimonials</a>
         <a href="{{ url_for('main.login') }}" class="nav-link login-btn">
           <i class="fas fa-sign-in-alt"></i>
           <span>Login</span>
@@ -31,14 +36,26 @@
 
   <!-- Hero Section -->
   <section class="hero">
+    <div class="hero-bg-shapes">
+      <div class="mesh-shape shape-1"></div>
+      <div class="mesh-shape shape-2"></div>
+      <div class="mesh-shape shape-3"></div>
+      <div class="mesh-shape shape-4"></div>
+      <div class="mesh-shape shape-5"></div>
+    </div>
+    <div class="hero-particles" id="heroParticles"></div>
     <div class="container">
       <div class="hero-content">
+        <div class="hero-badge">
+          <i class="fas fa-sparkles"></i>
+          <span>The Future of Peer Learning</span>
+        </div>
         <h1 class="hero-title">
           <span class="gradient-text">Connect, Exchange</span><br>
           & Learn Skills Together
         </h1>
         <p class="hero-subtitle">
-          Join a community-driven platform where you can share your skills, learn from others, 
+          Join a community-driven platform where you can share your skills, learn from others,
           and grow collaboratively. Swap expertise, build connections, and unlock new opportunities.
         </p>
         <div class="hero-actions">
@@ -51,35 +68,122 @@
             See How It Works
           </a>
         </div>
-        <div class="hero-stats">
-          <div class="stat">
-            <div class="stat-number" id="usersCount">500+</div>
-            <div class="stat-label">Active Users</div>
+        <div class="hero-social-proof">
+          <div class="avatar-stack">
+            <div class="avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">A</div>
+            <div class="avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">M</div>
+            <div class="avatar" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">S</div>
+            <div class="avatar" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">R</div>
+            <div class="avatar" style="background: linear-gradient(135deg, #fa709a, #fee140);">K</div>
           </div>
-          <div class="stat">
-            <div class="stat-number" id="swapsCount">1.2k+</div>
-            <div class="stat-label">Successful Swaps</div>
-          </div>
-          <div class="stat">
-            <div class="stat-number" id="skillsCount">150+</div>
-            <div class="stat-label">Skills Available</div>
-          </div>
+          <span class="social-proof-text">Joined by <strong>500+</strong> learners this month</span>
         </div>
       </div>
       <div class="hero-visual">
         <div class="floating-cards">
           <div class="floating-card card-1">
-            <i class="fas fa-code"></i>
-            <span>Web Development</span>
+            <div class="card-icon"><i class="fas fa-code"></i></div>
+            <div class="card-info">
+              <span class="card-title">Web Development</span>
+              <span class="card-sub">120+ learners</span>
+            </div>
           </div>
           <div class="floating-card card-2">
-            <i class="fas fa-paint-brush"></i>
-            <span>Graphic Design</span>
+            <div class="card-icon"><i class="fas fa-paint-brush"></i></div>
+            <div class="card-info">
+              <span class="card-title">Graphic Design</span>
+              <span class="card-sub">85+ learners</span>
+            </div>
           </div>
           <div class="floating-card card-3">
-            <i class="fas fa-language"></i>
-            <span>Language Learning</span>
+            <div class="card-icon"><i class="fas fa-language"></i></div>
+            <div class="card-info">
+              <span class="card-title">Language Learning</span>
+              <span class="card-sub">200+ learners</span>
+            </div>
           </div>
+          <div class="floating-card card-4">
+            <div class="card-icon"><i class="fas fa-music"></i></div>
+            <div class="card-info">
+              <span class="card-title">Music Production</span>
+              <span class="card-sub">60+ learners</span>
+            </div>
+          </div>
+          <div class="floating-card card-5">
+            <div class="card-icon"><i class="fas fa-dumbbell"></i></div>
+            <div class="card-info">
+              <span class="card-title">Fitness Training</span>
+              <span class="card-sub">95+ learners</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Counter Bar -->
+  <section class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fas fa-users"></i></div>
+          <div class="stat-number" data-target="500">0</div>
+          <div class="stat-suffix">+</div>
+          <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+          <div class="stat-number" data-target="1200">0</div>
+          <div class="stat-suffix">+</div>
+          <div class="stat-label">Successful Swaps</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fas fa-lightbulb"></i></div>
+          <div class="stat-number" data-target="150">0</div>
+          <div class="stat-suffix">+</div>
+          <div class="stat-label">Skills Available</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fas fa-star"></i></div>
+          <div class="stat-number" data-target="4.9" data-decimal="true">0</div>
+          <div class="stat-suffix"></div>
+          <div class="stat-label">Average Rating</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trusted By -->
+  <section class="trusted-by">
+    <div class="container">
+      <p class="trusted-label">Trusted by students from</p>
+      <div class="trusted-logos">
+        <div class="trusted-logo">
+          <i class="fas fa-university"></i>
+          <span>Stanford University</span>
+        </div>
+        <div class="trusted-logo">
+          <i class="fas fa-graduation-cap"></i>
+          <span>MIT</span>
+        </div>
+        <div class="trusted-logo">
+          <i class="fas fa-school"></i>
+          <span>Harvard</span>
+        </div>
+        <div class="trusted-logo">
+          <i class="fas fa-university"></i>
+          <span>Yale University</span>
+        </div>
+        <div class="trusted-logo">
+          <i class="fas fa-graduation-cap"></i>
+          <span>Oxford</span>
+        </div>
+        <div class="trusted-logo">
+          <i class="fas fa-school"></i>
+          <span>Cambridge</span>
         </div>
       </div>
     </div>
@@ -88,47 +192,48 @@
   <!-- Features Section -->
   <section id="features" class="features">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
+        <span class="section-tag">Features</span>
         <h2>Why Choose SkillSwap?</h2>
         <p>Discover the features that make skill sharing effortless and rewarding</p>
       </div>
       <div class="features-grid">
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #667eea; --accent-end: #764ba2;">
           <div class="feature-icon">
             <i class="fas fa-users"></i>
           </div>
           <h3>Community Driven</h3>
           <p>Join a vibrant community of learners and experts sharing knowledge across various domains.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #f093fb; --accent-end: #f5576c;">
           <div class="feature-icon">
             <i class="fas fa-handshake"></i>
           </div>
           <h3>Skill Exchange</h3>
           <p>Trade your expertise for new skills. No money involved - just pure knowledge sharing.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #4facfe; --accent-end: #00f2fe;">
           <div class="feature-icon">
             <i class="fas fa-star"></i>
           </div>
           <h3>Rating System</h3>
           <p>Build your reputation with our transparent rating and feedback system.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #43e97b; --accent-end: #38f9d7;">
           <div class="feature-icon">
             <i class="fas fa-shield-alt"></i>
           </div>
           <h3>Safe & Secure</h3>
           <p>Your privacy and security are our top priorities with end-to-end encryption.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #fa709a; --accent-end: #fee140;">
           <div class="feature-icon">
             <i class="fas fa-mobile-alt"></i>
           </div>
           <h3>Mobile Friendly</h3>
           <p>Access SkillSwap from any device, anywhere, at any time.</p>
         </div>
-        <div class="feature-card">
+        <div class="feature-card reveal" style="--accent: #a18cd1; --accent-end: #fbc2eb;">
           <div class="feature-icon">
             <i class="fas fa-bolt"></i>
           </div>
@@ -142,35 +247,49 @@
   <!-- How It Works -->
   <section id="how-it-works" class="how-it-works">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header reveal">
+        <span class="section-tag">Process</span>
         <h2>How SkillSwap Works</h2>
         <p>Get started in just a few simple steps</p>
       </div>
-      <div class="steps">
-        <div class="step">
-          <div class="step-number">1</div>
+      <div class="timeline">
+        <div class="timeline-line"></div>
+        <div class="step reveal">
+          <div class="step-marker">
+            <div class="step-number">1</div>
+          </div>
           <div class="step-content">
+            <div class="step-icon"><i class="fas fa-user-plus"></i></div>
             <h3>Create Your Profile</h3>
             <p>Sign up and list the skills you can offer and what you want to learn.</p>
           </div>
         </div>
-        <div class="step">
-          <div class="step-number">2</div>
+        <div class="step reveal">
+          <div class="step-marker">
+            <div class="step-number">2</div>
+          </div>
           <div class="step-content">
+            <div class="step-icon"><i class="fas fa-search"></i></div>
             <h3>Find Partners</h3>
             <p>Browse through skilled individuals or let our AI suggest perfect matches.</p>
           </div>
         </div>
-        <div class="step">
-          <div class="step-number">3</div>
+        <div class="step reveal">
+          <div class="step-marker">
+            <div class="step-number">3</div>
+          </div>
           <div class="step-content">
+            <div class="step-icon"><i class="fas fa-paper-plane"></i></div>
             <h3>Request Swaps</h3>
             <p>Send swap requests and coordinate learning sessions that work for both.</p>
           </div>
         </div>
-        <div class="step">
-          <div class="step-number">4</div>
+        <div class="step reveal">
+          <div class="step-marker">
+            <div class="step-number">4</div>
+          </div>
           <div class="step-content">
+            <div class="step-icon"><i class="fas fa-trophy"></i></div>
             <h3>Learn & Grow</h3>
             <p>Exchange skills, provide feedback, and build your learning network.</p>
           </div>
@@ -179,22 +298,144 @@
     </div>
   </section>
 
+  <!-- Skills Showcase -->
+  <section id="skills-showcase" class="skills-showcase">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Explore</span>
+        <h2>Popular Skill Categories</h2>
+        <p>Browse hundreds of skills shared by our community</p>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #667eea, #764ba2);">
+          <div class="skill-cat-icon"><i class="fas fa-code"></i></div>
+          <h3>Programming</h3>
+          <p>Python, JavaScript, React, and more</p>
+          <div class="skill-count">45+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #f093fb, #f5576c);">
+          <div class="skill-cat-icon"><i class="fas fa-paint-brush"></i></div>
+          <h3>Design</h3>
+          <p>UI/UX, Figma, Photoshop, Illustrator</p>
+          <div class="skill-count">30+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #4facfe, #00f2fe);">
+          <div class="skill-cat-icon"><i class="fas fa-language"></i></div>
+          <h3>Languages</h3>
+          <p>English, Spanish, French, Mandarin</p>
+          <div class="skill-count">25+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #43e97b, #38f9d7);">
+          <div class="skill-cat-icon"><i class="fas fa-music"></i></div>
+          <h3>Music</h3>
+          <p>Guitar, Piano, Production, Singing</p>
+          <div class="skill-count">20+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #fa709a, #fee140);">
+          <div class="skill-cat-icon"><i class="fas fa-dumbbell"></i></div>
+          <h3>Fitness</h3>
+          <p>Yoga, Weight Training, Nutrition</p>
+          <div class="skill-count">15+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #a18cd1, #fbc2eb);">
+          <div class="skill-cat-icon"><i class="fas fa-utensils"></i></div>
+          <h3>Cooking</h3>
+          <p>Baking, International Cuisine, Meal Prep</p>
+          <div class="skill-count">18+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #fccb90, #d57eeb);">
+          <div class="skill-cat-icon"><i class="fas fa-camera"></i></div>
+          <h3>Photography</h3>
+          <p>Portrait, Landscape, Video Editing</p>
+          <div class="skill-count">12+ Skills</div>
+        </div>
+        <div class="skill-category-card reveal" style="--cat-gradient: linear-gradient(135deg, #e0c3fc, #8ec5fc);">
+          <div class="skill-cat-icon"><i class="fas fa-chart-line"></i></div>
+          <h3>Business</h3>
+          <p>Marketing, Finance, Entrepreneurship</p>
+          <div class="skill-count">22+ Skills</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="testimonials">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-tag">Testimonials</span>
+        <h2>Loved by Learners</h2>
+        <p>Hear what our community has to say</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card reveal">
+          <div class="quote-mark"><i class="fas fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p class="testimonial-text">SkillSwap completely changed how I learn. I traded my Python skills for guitar lessons and it was the best decision ever. The community is incredibly supportive!</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background: linear-gradient(135deg, #667eea, #764ba2);">A</div>
+            <div class="author-info">
+              <strong>Alex Johnson</strong>
+              <span>Full-Stack Developer</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <div class="quote-mark"><i class="fas fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p class="testimonial-text">As a college student, I couldn't afford expensive courses. SkillSwap let me learn photography from a pro in exchange for teaching them Spanish. Pure magic!</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background: linear-gradient(135deg, #f093fb, #f5576c);">M</div>
+            <div class="author-info">
+              <strong>Maria Santos</strong>
+              <span>Photography Enthusiast</span>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <div class="quote-mark"><i class="fas fa-quote-left"></i></div>
+          <div class="stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          </div>
+          <p class="testimonial-text">The AI matching is spot-on. It paired me with someone who needed exactly what I could teach and had exactly what I wanted to learn. Highly recommend!</p>
+          <div class="testimonial-author">
+            <div class="author-avatar" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">R</div>
+            <div class="author-info">
+              <strong>Ryan Chen</strong>
+              <span>Data Science Student</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- CTA Section -->
   <section class="cta">
+    <div class="cta-bg-shapes">
+      <div class="cta-shape cta-shape-1"></div>
+      <div class="cta-shape cta-shape-2"></div>
+      <div class="cta-shape cta-shape-3"></div>
+    </div>
     <div class="container">
-      <div class="cta-content">
+      <div class="cta-content reveal">
         <h2>Ready to Start Your Skill Journey?</h2>
         <p>Join thousands of learners already exchanging skills on our platform</p>
         <div class="cta-actions">
-          <a href="{{ url_for('main.signup') }}" class="btn btn-primary btn-large">
+          <a href="{{ url_for('main.signup') }}" class="btn btn-cta-primary">
             <i class="fas fa-user-plus"></i>
             Sign Up Free
           </a>
-          <a href="{{ url_for('main.login') }}" class="btn btn-secondary btn-large">
+          <a href="{{ url_for('main.login') }}" class="btn btn-cta-secondary">
             <i class="fas fa-sign-in-alt"></i>
             Login
           </a>
         </div>
+        <p class="cta-note">No credit card required. Start learning in 2 minutes.</p>
       </div>
     </div>
   </section>
@@ -202,60 +443,302 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="container">
-      <div class="footer-content">
+      <div class="footer-grid">
         <div class="footer-brand">
-          <div class="logo-icon">
-            <i class="fas fa-exchange-alt"></i>
+          <div class="footer-logo">
+            <div class="logo-icon">
+              <i class="fas fa-exchange-alt"></i>
+            </div>
+            <h3>SkillSwap</h3>
           </div>
-          <h3>SkillSwap</h3>
-          <p>Connecting talents, building communities</p>
+          <p>Connecting talents, building communities. The platform where knowledge meets opportunity.</p>
+          <div class="footer-social">
+            <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/your-profile" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://instagram.com/your-profile" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          </div>
         </div>
-        
         <div class="footer-links">
           <div class="footer-column">
-            <h4>Platform</h4>
-            <a href="#how-it-works">How it works</a>
-            <a href="#">Success Stories</a>
-            <a href="#">Community Guidelines</a>
+            <h4>Quick Links</h4>
+            <a href="{{ url_for('main.landing') }}">Home</a>
+            <a href="{{ url_for('main.about_page') }}">About Us</a>
+            <a href="{{ url_for('main.success_stories_page') }}">Success Stories</a>
+            <a href="{{ url_for('main.blog_page') }}">Blog</a>
+            <a href="{{ url_for('main.careers_page') }}">Careers</a>
           </div>
           <div class="footer-column">
             <h4>Support</h4>
-            <a href="#">Help Center</a>
-            <a href="#">Contact Us</a>
-            <a href="#">Safety Tips</a>
+            <a href="{{ url_for('main.help_center_page') }}">Help Center</a>
+            <a href="{{ url_for('main.contact_page') }}">Contact Us</a>
+            <a href="{{ url_for('main.safety_tips_page') }}">Safety Tips</a>
+            <a href="{{ url_for('main.community_guidelines_page') }}">Community Guidelines</a>
           </div>
           <div class="footer-column">
-            <h4>Company</h4>
-            <a href="#">About Us</a>
-            <a href="#">Careers</a>
-            <a href="#">Blog</a>
+            <h4>Contact</h4>
+            <a href="mailto:support@swapskills.com"><i class="fas fa-envelope"></i> support@swapskills.com</a>
+            <a href="tel:+923001234567"><i class="fas fa-phone"></i> +92 300 1234567</a>
+            <a href="#"><i class="fas fa-map-marker-alt"></i> Lahore, Pakistan</a>
           </div>
         </div>
       </div>
-      
       <div class="footer-bottom">
-        <p>&copy; 2024 SkillSwap. All rights reserved. Developed by Nikhil Shimpy & Team</p>
-        <div class="social-links">
-          <a href="#"><i class="fab fa-twitter"></i></a>
-          <a href="#"><i class="fab fa-facebook"></i></a>
-          <a href="#"><i class="fab fa-instagram"></i></a>
-          <a href="#"><i class="fab fa-linkedin"></i></a>
+        <p>&copy; 2026 SkillSwap. All Rights Reserved. Developed by <strong>Yasir Hussain &amp; Team</strong></p>
+        <div class="footer-bottom-links">
+          <a href="#">Terms of Service</a>
+          <a href="#">Privacy Policy</a>
         </div>
       </div>
     </div>
   </footer>
 
   <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
-  <!-- Dograh Voice Widget -->
-<script>
-  (function(d, s, id) {
-    var js, fjs = d.getElementsByTagName(s)[0];
-    if (d.getElementById(id)) return;
-    js = d.createElement(s); js.id = id;
-    js.src = 'https://app.dograh.com/embed/dograh-widget.js?token=emb_1bg8_EAZinlhDHSY171k9ZY48d2_Qm_BjMcH2q5-F94&environment=production&apiEndpoint=api.dograh.com';
-    js.async = true;
-    fjs.parentNode.insertBefore(js, fjs);
-  }(document, 'script', 'dograh-widget'));
-</script>
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        var target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Intersection Observer for scroll reveal
+    var revealElements = document.querySelectorAll('.reveal');
+    var revealObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+    revealElements.forEach(function(el) { revealObserver.observe(el); });
+
+    // Animated counters
+    var counters = document.querySelectorAll('.stat-number[data-target]');
+    var counterObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          var el = entry.target;
+          var target = parseFloat(el.getAttribute('data-target'));
+          var isDecimal = el.getAttribute('data-decimal') === 'true';
+          var duration = 2000;
+          var start = 0;
+          var startTime = null;
+          function animate(time) {
+            if (!startTime) startTime = time;
+            var progress = Math.min((time - startTime) / duration, 1);
+            var eased = 1 - Math.pow(1 - progress, 3);
+            var current = eased * target;
+            el.textContent = isDecimal ? current.toFixed(1) : Math.floor(current).toLocaleString();
+            if (progress < 1) requestAnimationFrame(animate);
+          }
+          requestAnimationFrame(animate);
+          counterObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(function(c) { counterObserver.observe(c); });
+
+    // Hero particles
+    (function() {
+      var container = document.getElementById('heroParticles');
+      if (!container) return;
+      for (var i = 0; i < 30; i++) {
+        var particle = document.createElement('div');
+        particle.className = 'particle';
+        var size = Math.random() * 6 + 2;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 8 + 's';
+        particle.style.animationDuration = (Math.random() * 6 + 4) + 's';
+        container.appendChild(particle);
+      }
+    })();
+
+    // Mobile menu toggle
+    document.querySelector('.mobile-toggle').addEventListener('click', function() {
+      document.querySelector('.nav-links').classList.toggle('open');
+      this.classList.toggle('active');
+    });
+
+    // Header scroll effect
+    window.addEventListener('scroll', function() {
+      var header = document.querySelector('.landing-header');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+  </script>
+
+  <!-- Floating AI Assistant Widget -->
+  <div class="ai-assistant-widget" id="aiAssistantWidget">
+    <div class="ai-chat-panel" id="aiChatPanel">
+      <div class="ai-chat-header">
+        <div class="ai-chat-header-info">
+          <div class="ai-chat-avatar"><i class="fas fa-robot"></i></div>
+          <div>
+            <div class="ai-chat-title">AI Assistant</div>
+            <div class="ai-chat-status">Online</div>
+          </div>
+        </div>
+        <div class="ai-chat-header-actions">
+          <button class="ai-header-btn" onclick="toggleAiChat()" title="Minimize"><i class="fas fa-minus"></i></button>
+        </div>
+      </div>
+      <div class="ai-chat-messages" id="aiChatMessages">
+        <div class="ai-chat-empty" id="aiChatEmpty">
+          <div class="ai-chat-empty-icon"><i class="fas fa-robot"></i></div>
+          <h4>Hi! I'm your AI Assistant</h4>
+          <p>Ask me anything about skills, learning paths, or finding teachers.</p>
+          <div class="ai-chat-suggestions">
+            <button onclick="aiAskQuestion(this.textContent)">What is SkillSwap?</button>
+            <button onclick="aiAskQuestion(this.textContent)">How does it work?</button>
+            <button onclick="aiAskQuestion(this.textContent)">Show me popular skills</button>
+          </div>
+        </div>
+      </div>
+      <div class="ai-chat-input-area">
+        <div class="ai-chat-input-row">
+          <input type="text" id="aiChatInput" placeholder="Ask me anything..." autocomplete="off">
+          <button class="ai-chat-send" id="aiChatSend" onclick="aiSendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+    <button class="ai-fab" id="aiFab" onclick="toggleAiChat()" title="AI Assistant">
+      <i class="fas fa-robot"></i>
+    </button>
+  </div>
+  <style>
+  .ai-assistant-widget{position:fixed;bottom:24px;right:24px;z-index:9999;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  .ai-fab{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,.4);display:flex;align-items:center;justify-content:center;font-size:24px;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;z-index:10}
+  .ai-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(99,102,241,.55)}
+  .ai-fab.active{transform:rotate(90deg) scale(.9);opacity:0;pointer-events:none}
+  .ai-chat-panel{position:absolute;bottom:0;right:0;width:380px;height:520px;background:#fff;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(20px) scale(.95);transition:all .35s cubic-bezier(.4,0,.2,1)}
+  .ai-chat-panel.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+  .ai-chat-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;flex-shrink:0}
+  .ai-chat-header-info{display:flex;align-items:center;gap:10px}
+  .ai-chat-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .ai-chat-title{font-weight:600;font-size:14px}
+  .ai-chat-status{font-size:11px;opacity:.8}
+  .ai-chat-header-actions{display:flex;gap:4px}
+  .ai-header-btn{width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .ai-header-btn:hover{background:rgba(255,255,255,.3)}
+  .ai-chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .ai-chat-empty{text-align:center;padding:24px 16px}
+  .ai-chat-empty-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px}
+  .ai-chat-empty h4{margin:0 0 4px;font-size:16px;color:#1f2937}
+  .ai-chat-empty p{margin:0 0 14px;font-size:13px;color:#6b7280}
+  .ai-chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .ai-chat-suggestions button{padding:6px 12px;border-radius:16px;border:1px solid #e5e7eb;background:#f9fafb;font-size:12px;cursor:pointer;transition:all .2s;color:#1f2937}
+  .ai-chat-suggestions button:hover{background:#6366f1;color:#fff;border-color:#6366f1}
+  .ai-msg{display:flex;gap:8px;max-width:88%;animation:fadeInUp .25s ease-out}
+  .ai-msg-bot{align-self:flex-start}.ai-msg-user{align-self:flex-end;flex-direction:row-reverse}
+  .ai-msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+  .ai-msg-bot .ai-msg-avatar{background:#6366f1;color:#fff}
+  .ai-msg-user .ai-msg-avatar{background:#10b981;color:#fff}
+  .ai-msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5}
+  .ai-msg-bot .ai-msg-bubble{background:#f1f5f9;color:#1f2937;border-bottom-left-radius:4px}
+  .ai-msg-user .ai-msg-bubble{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border-bottom-right-radius:4px}
+  .ai-typing{display:flex;gap:4px;padding:4px 0}
+  .ai-typing span{width:7px;height:7px;border-radius:50%;background:#9ca3af;animation:aiTypingDot 1.4s infinite ease-in-out}
+  .ai-typing span:nth-child(2){animation-delay:.2s}.ai-typing span:nth-child(3){animation-delay:.4s}
+  @keyframes aiTypingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .ai-chat-input-area{padding:12px 14px;border-top:1px solid #e5e7eb;flex-shrink:0}
+  .ai-chat-input-row{display:flex;gap:8px;align-items:center}
+  .ai-chat-input-row input{flex:1;padding:10px 14px;border-radius:20px;border:1px solid #e5e7eb;background:#f9fafb;font-size:13px;outline:none;color:#1f2937;transition:border-color .2s;font-family:inherit}
+  .ai-chat-input-row input:focus{border-color:#6366f1}
+  .ai-chat-send{width:38px;height:38px;border-radius:50%;background:#6366f1;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+  .ai-chat-send:hover{background:#4f46e5;transform:scale(1.05)}
+  .ai-chat-send:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  @media(max-width:480px){.ai-chat-panel{width:calc(100vw - 32px);height:calc(100vh - 120px);right:-8px;bottom:-8px;border-radius:16px}.ai-fab{width:52px;height:52px;font-size:20px}}
+  </style>
+  <script>
+  (function(){
+    var isLoggedIn = false;
+    var panel=document.getElementById('aiChatPanel'),fab=document.getElementById('aiFab'),
+        input=document.getElementById('aiChatInput'),msgs=document.getElementById('aiChatMessages'),
+        empty=document.getElementById('aiChatEmpty'),sendBtn=document.getElementById('aiChatSend');
+    var isLoading=false;
+
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSendMessage();}});
+
+    window.toggleAiChat=function(){
+      var isOpen=panel.classList.toggle('open');
+      fab.classList.toggle('active',isOpen);
+      if(isOpen)input.focus();
+    };
+
+    // Auto-open chatbot on landing page after 1.5s
+    setTimeout(function(){ panel.classList.add('open'); fab.classList.add('active'); input.focus(); }, 1500);
+
+    window.aiAskQuestion=function(q){input.value=q;aiSendMessage();};
+
+    window.aiSendMessage=function(){
+      var text=input.value.trim();
+      if(!text||isLoading)return;
+
+      if(!isLoggedIn){
+        aiAppendMsg('bot','Please <a href="/login" style="color:#6366f1;font-weight:600;text-decoration:underline;">log in</a> or <a href="/signup" style="color:#6366f1;font-weight:600;text-decoration:underline;">sign up</a> to chat with the AI Assistant and find skill swap partners!');
+        input.value='';
+        return;
+      }
+
+      if(empty)empty.remove();
+      aiAppendMsg('user',text);
+      input.value='';
+      isLoading=true;sendBtn.disabled=true;
+      aiShowTyping();
+
+      fetch('/api/features/chatbot/ask',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text})
+      })
+      .then(function(r){return r.json();})
+      .then(function(data){
+        aiRemoveTyping();
+        aiAppendMsg('bot',data.reply||data.message||"Sorry, I couldn't process that.");
+      })
+      .catch(function(){
+        aiRemoveTyping();
+        aiAppendMsg('bot','Something went wrong. Please try again.');
+      })
+      .finally(function(){isLoading=false;sendBtn.disabled=false;input.focus();});
+    };
+
+    function aiAppendMsg(role,content){
+      var row=document.createElement('div');
+      row.className='ai-msg ai-msg-'+role;
+      var av=document.createElement('div');
+      av.className='ai-msg-avatar';
+      av.innerHTML=role==='bot'?'<i class="fas fa-robot"></i>':'<i class="fas fa-user"></i>';
+      var bub=document.createElement('div');
+      bub.className='ai-msg-bubble';
+      bub.innerHTML=content;
+      row.appendChild(av);row.appendChild(bub);
+      msgs.appendChild(row);
+      msgs.scrollTop=msgs.scrollHeight;
+    }
+
+    function aiShowTyping(){
+      var row=document.createElement('div');
+      row.className='ai-msg ai-msg-bot';row.id='aiTyping';
+      row.innerHTML='<div class="ai-msg-avatar"><i class="fas fa-robot"></i></div>'
+        +'<div class="ai-msg-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
+      msgs.appendChild(row);
+      msgs.scrollTop=msgs.scrollHeight;
+    }
+
+    function aiRemoveTyping(){var el=document.getElementById('aiTyping');if(el)el.remove();}
+  })();
+  </script>
 </body>
 </html>

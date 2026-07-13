@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - SkillSwap{% endblock %}
+
+{% block css %}
+<style>
+  .lb-header { text-align: center; margin-bottom: var(--space-2xl); }
+  .lb-header h2 { margin-bottom: var(--space-sm); }
+  .lb-header p { color: var(--color-text-secondary-light); font-size: var(--font-size-sm); }
+  .tab-bar { display: flex; gap: var(--space-xs); margin-bottom: var(--space-lg); overflow-x: auto; padding-bottom: var(--space-xs); }
+  .tab-bar::-webkit-scrollbar { height: 0; }
+  .lb-period-tabs { display: flex; gap: var(--space-xs); background: var(--color-bg-secondary-light); border-radius: var(--radius-lg); padding: var(--space-xs); margin-bottom: var(--space-xl); }
+  .lb-period-tab { padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-md); border: none; background: transparent; cursor: pointer; font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); color: var(--color-text-secondary-light); transition: all var(--transition-base); white-space: nowrap; }
+  .lb-period-tab.active { background: var(--color-bg-light); color: var(--color-primary); box-shadow: var(--shadow-sm); }
+  body.dark-mode .lb-period-tab.active { background: var(--color-bg-alt-dark); }
+  .lb-list { display: flex; flex-direction: column; gap: var(--space-sm); }
+  .lb-row-yourself { border: 2px solid var(--color-primary) !important; background: rgba(99, 102, 241, 0.04) !important; }
+  .leaderboard-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); margin-bottom: var(--space-2xl); }
+  @media (max-width: 640px) { .leaderboard-stats { grid-template-columns: 1fr; } }
+  .lb-top3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+  .lb-top3-card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-xl) var(--space-md); border-radius: var(--radius-xl); background: var(--color-bg-light); border: 1px solid var(--color-border-light); transition: transform var(--transition-base); }
+  .lb-top3-card:hover { transform: translateY(-4px); }
+  .lb-top3-card.rank-1 { border-color: #fbbf24; }
+  .lb-top3-card.rank-2 { border-color: #d1d5db; }
+  .lb-top3-card.rank-3 { border-color: #f97316; }
+  .lb-top3-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; margin-bottom: var(--space-md); border: 3px solid var(--color-border-light); }
+  .lb-top3-card.rank-1 .lb-top3-avatar { border-color: #fbbf24; }
+  .lb-top3-card.rank-2 .lb-top3-avatar { border-color: #d1d5db; }
+  .lb-top3-card.rank-3 .lb-top3-avatar { border-color: #f97316; }
+  .lb-top3-crown { font-size: var(--font-size-2xl); margin-bottom: var(--space-xs); }
+  .lb-top3-name { font-weight: var(--font-weight-semibold); margin-bottom: var(--space-xs); }
+  .lb-top3-score { color: var(--color-primary); font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); }
+  .lb-top3-sub { font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); }
+  @media (max-width: 768px) { .lb-top3 { grid-template-columns: 1fr; gap: var(--space-md); order: -1; } .lb-top3-card { flex-direction: row; text-align: left; gap: var(--space-md); padding: var(--space-md); } }
+  .leaderboard-list-header { display: flex; padding: var(--space-sm) var(--space-lg); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary-light); text-transform: uppercase; letter-spacing: 0.05em; }
+  .leaderboard-list-header span:first-child { width: 36px; flex-shrink: 0; }
+  .leaderboard-list-header span:nth-child(2) { flex: 1; margin-left: var(--space-md); }
+  .leaderboard-list-header span:last-child { text-align: right; }
+  .skeleton-row { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); margin-bottom: var(--space-sm); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); max-width: 800px;">
+
+  <div class="lb-header">
+    <h2><i class="fas fa-trophy" style="color: #fbbf24;"></i> Leaderboard</h2>
+    <p>See how you stack up against other SkillSwap members</p>
+  </div>
+
+  <div class="lb-period-tabs" id="periodTabs">
+    <button class="lb-period-tab active" data-period="weekly"><i class="fas fa-calendar-week"></i> Weekly</button>
+    <button class="lb-period-tab" data-period="monthly"><i class="fas fa-calendar-alt"></i> Monthly</button>
+    <button class="lb-period-tab" data-period="overall"><i class="fas fa-globe"></i> Overall</button>
+  </div>
+
+  <div class="tab-bar" id="categoryTabs">
+    <button class="filter-chip filter-active" data-category="teachers"><i class="fas fa-chalkboard-teacher"></i> Top Teachers</button>
+    <button class="filter-chip" data-category="learners"><i class="fas fa-user-graduate"></i> Top Learners</button>
+    <button class="filter-chip" data-category="helpers"><i class="fas fa-hands-helping"></i> Top Helpers</button>
+  </div>
+
+  <div id="skeletonLoader">
+    <div class="lb-top3" style="margin-bottom: var(--space-2xl);">
+      <div class="lb-top3-card" style="align-items:center;">
+        <div class="skeleton" style="width:64px;height:64px;border-radius:50%;"></div>
+        <div class="skeleton skeleton-text" style="width:80px;margin-top:var(--space-md);"></div>
+        <div class="skeleton skeleton-text" style="width:50px;"></div>
+      </div>
+      <div class="lb-top3-card" style="align-items:center;">
+        <div class="skeleton" style="width:64px;height:64px;border-radius:50%;"></div>
+        <div class="skeleton skeleton-text" style="width:80px;margin-top:var(--space-md);"></div>
+        <div class="skeleton skeleton-text" style="width:50px;"></div>
+      </div>
+      <div class="lb-top3-card" style="align-items:center;">
+        <div class="skeleton" style="width:64px;height:64px;border-radius:50%;"></div>
+        <div class="skeleton skeleton-text" style="width:80px;margin-top:var(--space-md);"></div>
+        <div class="skeleton skeleton-text" style="width:50px;"></div>
+      </div>
+    </div>
+    <div class="lb-list">
+      {% for i in range(5) %}
+      <div class="skeleton-row">
+        <div class="skeleton" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;"></div>
+        <div class="skeleton" style="width:40px;height:40px;border-radius:50%;flex-shrink:0;"></div>
+        <div style="flex:1;"><div class="skeleton skeleton-text" style="width:120px;margin-bottom:4px;"></div><div class="skeleton skeleton-text" style="width:60px;"></div></div>
+        <div class="skeleton skeleton-text" style="width:40px;"></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="leaderboardContent" style="display:none;">
+    <div id="top3Section" class="lb-top3"></div>
+    <div class="leaderboard-list-header">
+      <span>Rank</span>
+      <span>User</span>
+      <span>Score</span>
+    </div>
+    <div id="leaderboardList" class="lb-list"></div>
+  </div>
+
+  <div id="emptyState" class="empty-state" style="display:none;">
+    <div class="empty-state-icon"><i class="fas fa-trophy"></i></div>
+    <h4 class="empty-state-title">No Rankings Yet</h4>
+    <p class="empty-state-text">There are no rankings for this category yet. Start swapping skills to appear here!</p>
+  </div>
+
+  <div id="yourRankBar" class="leaderboard-row lb-row-yourself" style="display:none; margin-top: var(--space-lg);">
+    <div class="leaderboard-rank" id="yourRankNum"></div>
+    <img class="leaderboard-avatar" id="yourRankAvatar" src="" alt="You">
+    <div class="leaderboard-info">
+      <p class="leaderboard-name">You</p>
+    </div>
+    <div class="leaderboard-score" id="yourRankScore"></div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function() {
+  let currentPeriod = 'weekly';
+  let currentCategory = 'teachers';
+  let allData = [];
+
+  const periodTabs = document.getElementById('periodTabs');
+  const categoryTabs = document.getElementById('categoryTabs');
+  const skeletonLoader = document.getElementById('skeletonLoader');
+  const leaderboardContent = document.getElementById('leaderboardContent');
+  const top3Section = document.getElementById('top3Section');
+  const leaderboardList = document.getElementById('leaderboardList');
+  const emptyState = document.getElementById('emptyState');
+  const yourRankBar = document.getElementById('yourRankBar');
+
+  periodTabs.addEventListener('click', function(e) {
+    var tab = e.target.closest('.lb-period-tab');
+    if (!tab) return;
+    periodTabs.querySelectorAll('.lb-period-tab').forEach(function(t) { t.classList.remove('active'); });
+    tab.classList.add('active');
+    currentPeriod = tab.dataset.period;
+    loadLeaderboard();
+  });
+
+  categoryTabs.addEventListener('click', function(e) {
+    var chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    categoryTabs.querySelectorAll('.filter-chip').forEach(function(c) { c.classList.remove('filter-active'); });
+    chip.classList.add('filter-active');
+    currentCategory = chip.dataset.category;
+    loadLeaderboard();
+  });
+
+  function getRankClass(rank) {
+    if (rank === 1) return 'gold';
+    if (rank === 2) return 'silver';
+    if (rank === 3) return 'bronze';
+    return '';
+  }
+
+  function getCrown(rank) {
+    if (rank === 1) return '<div class="lb-top3-crown"><i class="fas fa-crown" style="color:#fbbf24;"></i></div>';
+    if (rank === 2) return '<div class="lb-top3-crown"><i class="fas fa-medal" style="color:#9ca3af;"></i></div>';
+    if (rank === 3) return '<div class="lb-top3-crown"><i class="fas fa-medal" style="color:#f97316;"></i></div>';
+    return '';
+  }
+
+  function renderLeaderboard(data) {
+    skeletonLoader.style.display = 'none';
+    leaderboardContent.style.display = 'none';
+    emptyState.style.display = 'none';
+    yourRankBar.style.display = 'none';
+
+    if (!data || data.length === 0) {
+      emptyState.style.display = 'flex';
+      return;
+    }
+
+    leaderboardContent.style.display = 'block';
+
+    var top3 = data.slice(0, 3);
+    var rest = data.slice(3);
+
+    var top3HTML = '';
+    var order = [1, 0, 2];
+    order.forEach(function(idx) {
+      if (!top3[idx]) return;
+      var u = top3[idx];
+      var rank = idx + 1;
+      var rankClass = getRankClass(rank);
+      top3HTML += '<div class="lb-top3-card rank-' + rank + '">'
+        + getCrown(rank)
+        + '<img class="lb-top3-avatar" src="' + (u.avatar || '/static/images/default-avatar.png') + '" alt="' + u.name + '">'
+        + '<div class="lb-top3-name">' + u.name + '</div>'
+        + '<div class="lb-top3-score">' + (u.score || 0) + ' pts</div>'
+        + '<div class="lb-top3-sub">' + (u.detail || '') + '</div>'
+        + '</div>';
+    });
+    top3Section.innerHTML = top3HTML;
+
+    var listHTML = '';
+    rest.forEach(function(u, i) {
+      var rank = i + 4;
+      var isSelf = u.is_self;
+      listHTML += '<div class="leaderboard-row' + (isSelf ? ' lb-row-yourself' : '') + '">'
+        + '<div class="leaderboard-rank">' + rank + '</div>'
+        + '<img class="leaderboard-avatar" src="' + (u.avatar || '/static/images/default-avatar.png') + '" alt="' + u.name + '">'
+        + '<div class="leaderboard-info"><p class="leaderboard-name">' + u.name + '</p></div>'
+        + '<div class="leaderboard-score">' + (u.score || 0) + '</div>'
+        + '</div>';
+    });
+    leaderboardList.innerHTML = listHTML;
+
+    var selfEntry = data.find(function(u) { return u.is_self; });
+    if (selfEntry && data.indexOf(selfEntry) >= 3) {
+      yourRankBar.style.display = 'flex';
+      document.getElementById('yourRankNum').textContent = data.indexOf(selfEntry) + 1;
+      document.getElementById('yourRankAvatar').src = selfEntry.avatar || '/static/images/default-avatar.png';
+      document.getElementById('yourRankScore').textContent = (selfEntry.score || 0) + ' pts';
+    }
+  }
+
+  function loadLeaderboard() {
+    skeletonLoader.style.display = 'block';
+    leaderboardContent.style.display = 'none';
+    emptyState.style.display = 'none';
+    yourRankBar.style.display = 'none';
+
+    fetch('/api/features/leaderboard?period=' + currentPeriod + '&category=' + currentCategory)
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        allData = data.leaderboard || data || [];
+        renderLeaderboard(allData);
+      })
+      .catch(function() {
+        skeletonLoader.style.display = 'none';
+        emptyState.style.display = 'flex';
+      });
+  }
+
+  loadLeaderboard();
+})();
+</script>
+{% endblock %}

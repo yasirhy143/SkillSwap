@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Email - SkillSwap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card verify-card">
+      <div class="auth-header">
+        <div class="logo">
+          <i class="fas fa-exchange-alt"></i>
+          <span>SkillSwap</span>
+        </div>
+        <div class="verify-icon-wrapper">
+          <i class="fas fa-envelope verify-icon"></i>
+        </div>
+        <h2>Verify Your Email</h2>
+        <p id="verifyMessage">We've sent a verification email to <strong id="userEmail">{{ email }}</strong>.</p>
+        <p class="verify-instructions">Click the link in the email to verify your account, then click the button below to continue.</p>
+      </div>
+
+      <div class="verify-actions">
+        <button type="button" class="btn btn-primary btn-full" id="checkVerificationBtn" onclick="checkEmailVerified()">
+          <i class="fas fa-check-circle"></i>
+          I've Verified My Email
+        </button>
+
+        <button type="button" class="btn btn-outline btn-full" onclick="sendVerificationEmail()" id="resendBtn">
+          <i class="fas fa-paper-plane"></i>
+          Resend Verification Email
+        </button>
+
+        <div id="resendTimer" class="resend-timer" style="display: none;">
+          <i class="fas fa-clock"></i>
+          Resend available in <span id="timerCountdown">60</span>s
+        </div>
+      </div>
+
+      <div class="verify-help">
+        <p><i class="fas fa-lightbulb"></i> Didn't receive the email?</p>
+        <ul>
+          <li>Check your spam/junk folder</li>
+          <li>Make sure you entered the correct email address</li>
+          <li>Try resending the verification email</li>
+        </ul>
+      </div>
+
+      <div class="auth-footer">
+        <p><a href="{{ url_for('main.logout') }}"><i class="fas fa-sign-out-alt"></i> Sign out and use a different account</a></p>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+      <div class="loading-spinner"></div>
+      <p id="loadingText">Checking verification status...</p>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="messageContainer"></div>
+  </div>
+
+  <!-- Firebase Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/9.8.4/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.8.4/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.8.4/firebase-firestore-compat.js"></script>
+  
+  <!-- Auth + Verify JS -->
+  <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+  <script>
+    // Override setSessionAndRedirect for the verify page
+    // to not auto-redirect to profile
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeFirebase();
+    });
+  </script>
+</body>
+</html>

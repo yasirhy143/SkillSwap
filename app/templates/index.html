@@ -15,13 +15,13 @@
     <script>
     // Firebase configuration
     const firebaseConfig = {
-      apiKey: "AIzaSyDS8tGustKzem7u8U5ntcLMimgLJC_fQWI",
-      authDomain: "skillswap-21922.firebaseapp.com",
-      projectId: "skillswap-21922",
-      storageBucket: "skillswap-21922.firebasestorage.app",
-      messagingSenderId: "942449711732",
-      appId: "1:942449711732:web:ed1ac7c996deb34b998f21",
-      measurementId: "G-DL61KXD2YR"
+      apiKey: "AIzaSyDj5O7dnwRoKWCFCc8FhG_7tQ-cWZGlyoc",
+      authDomain: "swapskills-84d7f.firebaseapp.com",
+      projectId: "swapskills-84d7f",
+      storageBucket: "swapskills-84d7f.firebasestorage.app",
+      messagingSenderId: "982074680905",
+      appId: "1:982074680905:web:34ea31707610bfce55c198",
+      measurementId: "G-92V3Y7NYZN"
     };
 
     // Initialize Firebase
@@ -50,10 +50,12 @@
   <header class="navbar">
     <div class="container">
       <div class="nav-brand">
-        <div class="logo-icon">
-          <i class="fas fa-exchange-alt"></i>
-        </div>
-        <h1 class="logo">SkillSwap</h1>
+        <a href="{{ url_for('main.app') }}" class="nav-brand-link">
+          <div class="logo-icon">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <h1 class="logo">SkillSwap</h1>
+        </a>
       </div>
       
       <nav class="nav-links">
@@ -61,26 +63,33 @@
           <i class="fas fa-home"></i>
           <span>Home</span>
         </a>
-        <!-- new message  -->
-         <a href="{{ url_for('main.messages') }}" class="nav-link">
-            <i class="fas fa-comments"></i>
-            <span>Messages</span>
+        <a href="{{ url_for('main.messages') }}" class="nav-link">
+          <i class="fas fa-comments"></i>
+          <span>Messages</span>
+          <span class="nav-badge" id="msgBadge"></span>
         </a>
-
-        <!-- end  -->
         <a href="{{ url_for('main.see_request') }}" class="nav-link">
           <i class="fas fa-handshake"></i>
           <span>Swap Requests</span>
+          <span class="nav-badge" id="reqBadge"></span>
         </a>
-        <a href="{{ url_for('main.profile') }}" class="nav-link">
-          <i class="fas fa-user"></i>
-          <span>Profile</span>
+        {% if is_admin %}
+        <a href="{{ url_for('main.admin_dashboard') }}" class="nav-link">
+          <i class="fas fa-shield-halved"></i>
+          <span>Admin</span>
         </a>
-        <a href="{{ url_for('main.logout') }}" class="nav-link login-btn">
-          <i class="fas fa-sign-out-alt"></i>
-          <span>Logout</span>
-        </a>
+        {% endif %}
       </nav>
+
+      <div class="nav-actions">
+        <a href="{{ url_for('main.profile') }}" class="nav-profile-btn">
+          <img src="{{ session.get('photo_url', '/static/default-profile.png') }}" alt="Profile" class="nav-avatar">
+          <span class="nav-profile-text">Profile</span>
+        </a>
+        <a href="{{ url_for('main.logout') }}" class="nav-logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+        </a>
+      </div>
 
       <!-- Mobile Menu Button -->
       <button class="mobile-menu-btn" id="mobileMenuBtn">
@@ -93,37 +102,128 @@
 
   <!-- Mobile Menu -->
   <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
     <div class="mobile-menu-content">
-      <a href="{{ url_for('main.app') }}" class="mobile-nav-link">
-        <i class="fas fa-home"></i>
-        <span>Home</span>
-      </a>
-
-      <!-- new message section  -->
-       <a href="{{ url_for('main.messages') }}" class="mobile-nav-link">
+      <div class="mobile-menu-header">
+        <div class="mobile-menu-brand">
+          <div class="logo-icon">
+            <i class="fas fa-exchange-alt"></i>
+          </div>
+          <span class="logo">SkillSwap</span>
+        </div>
+        <button class="mobile-menu-close" id="mobileMenuClose">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="mobile-menu-links">
+        <a href="{{ url_for('main.app') }}" class="mobile-nav-link active">
+          <i class="fas fa-home"></i>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('main.messages') }}" class="mobile-nav-link">
           <i class="fas fa-comments"></i>
           <span>Messages</span>
-      </a>
-
-      <!-- end  -->
-      <a href="{{ url_for('main.see_request') }}" class="mobile-nav-link">
-        <i class="fas fa-handshake"></i>
-        <span>Swap Requests</span>
-      </a>
-      <a href="{{ url_for('main.profile') }}" class="mobile-nav-link">
-        <i class="fas fa-user"></i>
-        <span>Profile</span>
-      </a>
-      <a href="{{ url_for('main.logout') }}" class="mobile-nav-link">
-        <i class="fas fa-sign-out-alt"></i>
-        <span>Logout</span>
-      </a>
+        </a>
+        <a href="{{ url_for('main.see_request') }}" class="mobile-nav-link">
+          <i class="fas fa-handshake"></i>
+          <span>Swap Requests</span>
+        </a>
+        {% if is_admin %}
+        <a href="{{ url_for('main.admin_dashboard') }}" class="mobile-nav-link">
+          <i class="fas fa-shield-halved"></i>
+          <span>Admin</span>
+        </a>
+        {% endif %}
+        <a href="{{ url_for('main.profile') }}" class="mobile-nav-link">
+          <i class="fas fa-user"></i>
+          <span>Profile</span>
+        </a>
+        <div class="mobile-menu-divider"></div>
+        <a href="{{ url_for('main.logout') }}" class="mobile-nav-link logout">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
     </div>
   </div>
 
   <main class="container">
-   
-    
+
+    <!-- Platform Announcements -->
+    <div id="announcementBanner" class="announcement-banner hidden"></div>
+
+    <!-- Stats / Hero Section -->
+    <section class="stats-section">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ total_users }}</span>
+            <span class="stat-label">Total Members</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-handshake"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ swaps|length }}</span>
+            <span class="stat-label">Available Swaps</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">
+            <i class="fas fa-star"></i>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ total_pages }}</span>
+            <span class="stat-label">Total Pages</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Recommendations -->
+    {% if ai_recommendations %}
+    <section class="recommendations-section">
+      <div class="section-header">
+        <h2><i class="fas fa-robot"></i> AI Recommendations</h2>
+        <p>Personalized matches based on your skills</p>
+      </div>
+      <div class="recommendations-scroll">
+        {% for rec in ai_recommendations %}
+        <div class="glass-card recommendation-card" data-user-id="{{ rec.user_id }}">
+          <div class="rec-avatar">
+            <img src="{{ rec.photo_url }}" alt="{{ rec.name }}" onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face'">
+            <div class="online-indicator"></div>
+          </div>
+          <div class="rec-info">
+            <h4>{{ rec.name }}</h4>
+            <div class="rec-location">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{{ rec.display_location if rec.display_location else "Location not specified" }}</span>
+            </div>
+          </div>
+          <div class="rec-skills">
+            {% for skill in rec.offeredSkill[:3] %}
+            <span class="badge">{{ skill }}</span>
+            {% endfor %}
+            {% if rec.offeredSkill|length > 3 %}
+            <span class="badge more">+{{ rec.offeredSkill|length - 3 }}</span>
+            {% endif %}
+          </div>
+          <div class="rec-match">
+            <span class="match-percentage">{{ rec.match_percentage if rec.match_percentage is defined else 85 }}%</span>
+            <span class="match-label">Match</span>
+          </div>
+          <a href="{{ url_for('main.request_swap', target_user_id=rec.user_id) }}" class="btn-gradient btn-sm">Connect</a>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
 
     <!-- Search & Filter -->
     <section class="search-section">
@@ -148,6 +248,17 @@
             <i class="fas fa-search"></i>
           </button>
         </form>
+
+        <!-- Filter Chips -->
+        <div class="filter-chips">
+          <span class="filter-chip active" data-filter="all">All</span>
+          <span class="filter-chip" data-filter="programming">Programming</span>
+          <span class="filter-chip" data-filter="design">Design</span>
+          <span class="filter-chip" data-filter="language">Languages</span>
+          <span class="filter-chip" data-filter="music">Music</span>
+          <span class="filter-chip" data-filter="business">Business</span>
+          <span class="filter-chip" data-filter="fitness">Fitness</span>
+        </div>
         
         <div class="search-tips">
           <span class="tip-icon"><i class="fas fa-lightbulb"></i></span>
@@ -168,7 +279,45 @@
     </div>
     {% endif %}
 
-   
+    <!-- Feature Quick-Access Grid -->
+    <section class="feature-grid-section">
+      <div class="section-header">
+        <h2>Quick Access</h2>
+        <p>Explore more features</p>
+      </div>
+      <div class="feature-grid">
+        <a href="{{ url_for('main.leaderboard') }}" class="card feature-card">
+          <i class="fas fa-trophy"></i>
+          <h4>Leaderboard</h4>
+          <p>Top swappers</p>
+        </a>
+        <a href="{{ url_for('main.chatbot_page') }}" class="card feature-card">
+          <i class="fas fa-brain"></i>
+          <h4>AI Assistant</h4>
+          <p>Get smart help</p>
+        </a>
+        <a href="{{ url_for('main.roadmap_page') }}" class="card feature-card">
+          <i class="fas fa-map"></i>
+          <h4>Roadmap</h4>
+          <p>Your learning path</p>
+        </a>
+        <a href="{{ url_for('main.wallet') }}" class="card feature-card">
+          <i class="fas fa-wallet"></i>
+          <h4>Wallet</h4>
+          <p>Manage credits</p>
+        </a>
+        <a href="{{ url_for('main.certificates_page') }}" class="card feature-card">
+          <i class="fas fa-certificate"></i>
+          <h4>Certificates</h4>
+          <p>Your achievements</p>
+        </a>
+        <a href="{{ url_for('main.my_bookings_page') }}" class="card feature-card">
+          <i class="fas fa-calendar-check"></i>
+          <h4>Bookings</h4>
+          <p>Scheduled sessions</p>
+        </a>
+      </div>
+    </section>
 
     <!-- Main User Grid -->
     <section class="user-grid-section">
@@ -185,7 +334,7 @@
           <div class="card-header">
             <div class="user-avatar">
               <img src="{{ swap.photo_url }}" alt="{{ swap.name }}" class="profile-img" onerror="this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&h=150&fit=crop&crop=face'">
-              <div class="online-indicator"></div>
+              <span class="online-indicator"></span>
             </div>
             
             <div class="user-meta">
@@ -196,9 +345,17 @@
               </div>
             </div>
             
-            <div class="rating-badge">
-              <i class="fas fa-star"></i>
-              <span>{{ swap.rating }}/5</span>
+            <div class="user-ratings">
+              <div class="rating-badge">
+                <i class="fas fa-star"></i>
+                <span>{{ swap.rating }}/5</span>
+              </div>
+              {% if swap.match_percentage is defined %}
+              <div class="match-badge">
+                <i class="fas fa-bolt"></i>
+                <span>{{ swap.match_percentage }}%</span>
+              </div>
+              {% endif %}
             </div>
           </div>
 
@@ -210,7 +367,14 @@
               </div>
               <div class="skill-tags">
                 {% for skill in swap.offeredSkill %}
-                <span class="skill-tag offered">{{ skill }}</span>
+                <span class="skill-tag offered">
+                  {{ skill }}
+                  {% if swap.skillVerifications and swap.skillVerifications.get(skill) and swap.skillVerifications[skill].get('skillVerified') %}
+                  <span class="verification-badge-small" title="Verified Skill">
+                    <i class="fas fa-check-circle"></i>
+                  </span>
+                  {% endif %}
+                </span>
                 {% endfor %}
               </div>
             </div>
@@ -233,8 +397,11 @@
               <i class="fas fa-handshake"></i>
               <span>Request Swap</span>
             </a>
-            <button class="bookmark-btn" data-user-id="{{ swap.user_id }}">
+            <button class="bookmark-btn" data-user-id="{{ swap.user_id }}" title="Bookmark">
               <i class="far fa-bookmark"></i>
+            </button>
+            <button class="connect-btn" data-user-id="{{ swap.user_id }}" title="Connect">
+              <i class="fas fa-user-plus"></i>
             </button>
           </div>
         </div>
@@ -257,26 +424,58 @@
     </div>
     {% endif %}
 
+    {% if swaps|length == 0 and not query %}
+    <div class="empty-state" id="emptyStateAll">
+      <div class="empty-icon">
+        <i class="fas fa-users-slash"></i>
+      </div>
+      <h3>No users found yet</h3>
+      <p>The community is growing. Check back soon for new skill swap partners!</p>
+      <a href="{{ url_for('main.profile') }}" class="btn-gradient">
+        <i class="fas fa-user-edit"></i>
+        Complete Your Profile
+      </a>
+    </div>
+    {% endif %}
+
     <!-- Pagination -->
     {% if total_pages > 1 %}
     <div class="pagination-container">
       <div class="pagination">
         {% if current_page > 1 %}
-          <a href="{{ url_for('main.app', page=current_page-1, q=query) }}" class="pagination-btn prev">
+          <a href="{{ url_for('main.app', page=current_page-1, q=query) }}" class="pagination-btn prev" title="Previous page">
             <i class="fas fa-chevron-left"></i>
-            <span>Previous</span>
           </a>
+        {% else %}
+          <span class="pagination-btn prev disabled">
+            <i class="fas fa-chevron-left"></i>
+          </span>
         {% endif %}
+
+        <div class="page-numbers">
+          {% for p in range(1, total_pages + 1) %}
+            {% if p == current_page %}
+              <span class="page-number active">{{ p }}</span>
+            {% elif p == 1 or p == total_pages or (p >= current_page - 1 and p <= current_page + 1) %}
+              <a href="{{ url_for('main.app', page=p, q=query) }}" class="page-number">{{ p }}</a>
+            {% elif p == current_page - 2 or p == current_page + 2 %}
+              <span class="page-ellipsis">...</span>
+            {% endif %}
+          {% endfor %}
+        </div>
 
         <div class="pagination-info">
           Page {{ current_page }} of {{ total_pages }}
         </div>
 
         {% if current_page < total_pages %}
-          <a href="{{ url_for('main.app', page=current_page+1, q=query) }}" class="pagination-btn next">
-            <span>Next</span>
+          <a href="{{ url_for('main.app', page=current_page+1, q=query) }}" class="pagination-btn next" title="Next page">
             <i class="fas fa-chevron-right"></i>
           </a>
+        {% else %}
+          <span class="pagination-btn next disabled">
+            <i class="fas fa-chevron-right"></i>
+          </span>
         {% endif %}
       </div>
     </div>
@@ -297,54 +496,38 @@
         
         <div class="footer-links">
           <div class="footer-column">
-            <h4>Platform</h4>
-            <a href="#">How it works</a>
-            <a href="#">Success Stories</a>
-            <a href="#">Community Guidelines</a>
+            <h4>Quick Links</h4>
+            <a href="{{ url_for('main.about_page') }}">About Us</a>
+            <a href="{{ url_for('main.success_stories_page') }}">Success Stories</a>
+            <a href="{{ url_for('main.community_guidelines_page') }}">Community Guidelines</a>
+            <a href="{{ url_for('main.blog_page') }}">Blog</a>
           </div>
           <div class="footer-column">
             <h4>Support</h4>
-            <a href="#">Help Center</a>
-            <a href="#">Contact Us</a>
-            <a href="#">Safety Tips</a>
+            <a href="{{ url_for('main.help_center_page') }}">Help Center</a>
+            <a href="{{ url_for('main.contact_page') }}">Contact Us</a>
+            <a href="{{ url_for('main.safety_tips_page') }}">Safety Tips</a>
           </div>
           <div class="footer-column">
             <h4>Company</h4>
-            <a href="#">About Us</a>
-            <a href="#">Careers</a>
-            <a href="#">Blog</a>
+            <a href="{{ url_for('main.about_page') }}">About Us</a>
+            <a href="{{ url_for('main.careers_page') }}">Careers</a>
+            <a href="{{ url_for('main.blog_page') }}">Blog</a>
           </div>
         </div>
       </div>
       
       <div class="footer-bottom">
-        <p>&copy; 2024 SkillSwap. All rights reserved. Developed by Nikhil Shimpy & Team</p>
+        <p>&copy; 2026 SkillSwap. All Rights Reserved. Developed by <strong>Yasir Hussain &amp; Team</strong></p>
         <div class="social-links">
-          <a href="https://www.linkedin.com/in/nikhilshimpy/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-          <a href="https://github.com/NikhilShimpy" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-          <a href="https://www.instagram.com/nikhilshimpyy/?hl=en" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
-          <a href="https://linktr.ee/nikhilshimpyy" target="_blank" title="LinkTree"><i class="fas fa-link"></i></a>
-          <a href="https://nikhilshimpyyportfolio.vercel.app/" target="_blank" title="Portfolio"><i class="fas fa-globe"></i></a>
+          <a href="https://linkedin.com/in/your-profile" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="https://github.com/your-profile" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+          <a href="https://instagram.com/your-profile" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
         </div>
       </div>
     </div>
   </footer>
 
-  <!-- Back to Top Button -->
-  <button class="back-to-top" id="backToTop">
-    <i class="fas fa-chevron-up"></i>
-  </button>
-
   <script src="{{ url_for('static', filename='js/index.js') }}"></script>
-  <script>
-  (function(d, s, id) {
-    var js, fjs = d.getElementsByTagName(s)[0];
-    if (d.getElementById(id)) return;
-    js = d.createElement(s); js.id = id;
-    js.src = 'https://app.dograh.com/embed/dograh-widget.js?token=emb_1bg8_EAZinlhDHSY171k9ZY48d2_Qm_BjMcH2q5-F94&environment=production&apiEndpoint=api.dograh.com';
-    js.async = true;
-    fjs.parentNode.insertBefore(js, fjs);
-  }(document, 'script', 'dograh-widget'));
-</script>
 </body>
 </html>

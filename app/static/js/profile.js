@@ -1,12 +1,12 @@
 // Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyDS8tGustKzem7u8U5ntcLMimgLJC_fQWI",
-  authDomain: "skillswap-21922.firebaseapp.com",
-  projectId: "skillswap-21922",
-  storageBucket: "skillswap-21922.firebasestorage.app",
-  messagingSenderId: "942449711732",
-  appId: "1:942449711732:web:ed1ac7c996deb34b998f21",
-  measurementId: "G-DL61KXD2YR"
+  apiKey: "AIzaSyDj5O7dnwRoKWCFCc8FhG_7tQ-cWZGlyoc",
+  authDomain: "swapskills-84d7f.firebaseapp.com",
+  projectId: "swapskills-84d7f",
+  storageBucket: "swapskills-84d7f.firebasestorage.app",
+  messagingSenderId: "982074680905",
+  appId: "1:982074680905:web:34ea31707610bfce55c198",
+  measurementId: "G-92V3Y7NYZN"
 };
 
 // Initialize Firebase
@@ -15,6 +15,21 @@ if (!firebase.apps.length) {
 }
 const db = firebase.firestore();
 const auth = firebase.auth();
+
+// Global function to enable edit mode from welcome banner
+window.enableEditMode = function() {
+  // Wait for profile manager to be initialized
+  if (window.profileManager) {
+    window.profileManager.toggleEditMode();
+  } else {
+    // If profile manager is not ready, wait for it
+    setTimeout(() => {
+      if (window.profileManager) {
+        window.profileManager.toggleEditMode();
+      }
+    }, 500);
+  }
+};
 
 // Indian cities and states data
 const indianCities = [
@@ -278,20 +293,34 @@ class ProfileManager {
 
     async initFirebaseAuth() {
         try {
-            // Wait for auth state to be determined
-            await new Promise((resolve, reject) => {
-                const unsubscribe = auth.onAuthStateChanged(user => {
-                    unsubscribe();
-                    this.currentUser = user;
-                    if (user) {
-                        resolve(user);
-                    } else {
-                        reject(new Error('No user logged in'));
-                    }
+            const userId = (typeof window.userId !== 'undefined' && window.userId) ? window.userId : null;
+
+            // Try Firebase JS Auth first
+            try {
+                await new Promise((resolve, reject) => {
+                    const unsubscribe = auth.onAuthStateChanged(user => {
+                        unsubscribe();
+                        this.currentUser = user;
+                        if (user) {
+                            resolve(user);
+                        } else {
+                            reject(new Error('No Firebase auth user'));
+                        }
+                    });
+                    // Timeout after 3 seconds to avoid hanging
+                    setTimeout(() => reject(new Error('Auth timeout')), 3000);
                 });
-            });
-            
-            await this.loadUserData();
+            } catch (fbError) {
+                // Fall back to Flask session (userId from template)
+                if (userId) {
+                    this.currentUser = { uid: userId };
+                } else {
+                    throw new Error('No user logged in');
+                }
+            }
+
+            // Load data from the template (already rendered by Flask)
+            this.loadUserDataFromTemplate();
             await this.loadDataSets();
             this.initEventListeners();
             this.initCloudinaryWidget();
@@ -661,19 +690,47 @@ class ProfileManager {
     async loadSwapRequests() {
         try {
             if (!this.currentUser) return;
-            
-            const swapRequests = await db.collection('swaps')
-                .where('toUserId', '==', this.currentUser.uid)
-                .where('status', '==', 'pending')
-                .get();
+
+            const resp = await fetch('/api/features/notifications');
+            const data = await resp.json();
+            const pendingCount = (data.notifications || []).filter(n => n.type === 'swap_request' && !n.read).length;
             
             const requestBadge = document.getElementById('requestBadge');
             if (requestBadge) {
-                requestBadge.textContent = swapRequests.size;
-                requestBadge.style.display = swapRequests.size > 0 ? 'inline-block' : 'none';
+                requestBadge.textContent = pendingCount;
+                requestBadge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
             }
         } catch (error) {
             console.error('Error loading swap requests:', error);
+        }
+    }
+
+    loadUserDataFromTemplate() {
+        // Load user data from template-rendered hidden inputs and form fields
+        try {
+            const form = document.querySelector('.profile-form, form');
+            if (!form) return;
+
+            this.userData = {};
+            const inputs = form.querySelectorAll('input[name], textarea[name], select[name]');
+            inputs.forEach(input => {
+                const name = input.name;
+                if (name) {
+                    this.userData[name] = input.value;
+                }
+            });
+
+            // Parse offeredSkill and requestedSkill from hidden inputs
+            const offeredHidden = document.getElementById('offeredSkillHidden');
+            const requestedHidden = document.getElementById('requestedSkillHidden');
+            if (offeredHidden && offeredHidden.value) {
+                this.userData.offeredSkill = offeredHidden.value.split(',').filter(s => s.trim());
+            }
+            if (requestedHidden && requestedHidden.value) {
+                this.userData.requestedSkill = requestedHidden.value.split(',').filter(s => s.trim());
+            }
+        } catch (error) {
+            console.error('Error loading data from template:', error);
         }
     }
 
@@ -683,18 +740,31 @@ class ProfileManager {
                 throw new Error('No user logged in');
             }
 
+            // Try loading via Flask API first
+            try {
+                const resp = await fetch('/save-extended-profile', { method: 'GET' });
+                if (resp.ok) {
+                    const result = await resp.json();
+                    if (result.status === 'success' && result.user_data) {
+                        this.userData = result.user_data;
+                        this.populateFormData();
+                        return;
+                    }
+                }
+            } catch (apiErr) {
+                // Fall through to Firestore
+            }
+
             const userDoc = await db.collection('users').doc(this.currentUser.uid).get();
             
             if (userDoc.exists) {
                 this.userData = userDoc.data();
                 this.populateFormData();
             } else {
-                // Create empty user document if it doesn't exist
                 await db.collection('users').doc(this.currentUser.uid).set({
                     name: this.currentUser.displayName || '',
                     email: this.currentUser.email || '',
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    // Initialize arrays for new sections
                     languages: [],
                     education: [],
                     experience: [],
@@ -2913,8 +2983,21 @@ class ProfileManager {
             });
             data.skills = skills;
             
-            // Save to Firebase
-            await db.collection('users').doc(this.currentUser.uid).set(data, { merge: true });
+            // Check if this is a new user adding their first skills
+            const hadNoSkillsBefore = !this.userData.offeredSkill || this.userData.offeredSkill.length === 0;
+            const hasSkillsNow = data.offeredSkill && data.offeredSkill.length > 0;
+            const isNewUserAddingSkills = hadNoSkillsBefore && hasSkillsNow;
+            
+            // Save via Flask backend (uses Admin SDK, no auth issues)
+            const saveResponse = await fetch('/save-extended-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const saveResult = await saveResponse.json();
+            if (saveResult.status === 'error') {
+                throw new Error(saveResult.message || 'Failed to save profile');
+            }
             
             // Update local user data
             this.userData = { ...this.userData, ...data };
@@ -2926,9 +3009,28 @@ class ProfileManager {
             this.showNotification('Profile updated successfully!', 'success');
             this.toggleEditMode();
             
+            // If new user just added skills, redirect to verification page
+            if (isNewUserAddingSkills) {
+                // Exit edit mode first, then redirect
+                this.isEditMode = false;
+                this.toggleEditBtn.innerHTML = '<i class="fas fa-edit"></i> Edit Profile';
+                this.formActions.style.display = 'none';
+                this.editModeIndicator.style.display = 'none';
+                this.profileTitle.textContent = 'Profile';
+                this.profileSubtitle.textContent = 'View and manage your profile information';
+                this.socialInputs.style.display = 'none';
+                this.socialIconsDisplay.style.display = 'block';
+                this.toggleEditControls(false);
+                this.updateSocialIcons();
+                
+                setTimeout(() => {
+                    window.location.href = '/verify-skills';
+                }, 1500);
+            }
+            
         } catch (error) {
-            // console.error('Error saving profile:', error);
-            // this.showNotification('Error saving profile. Please try again.', 'error');
+            console.error('Error saving profile:', error);
+            this.showNotification('Error saving profile. Please try again.', 'error');
             this.toggleEditMode();
         } finally {
             saveBtn.innerHTML = originalText;

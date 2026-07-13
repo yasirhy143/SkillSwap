@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.bk-wrapper{max-width:900px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.bk-header{text-align:center;padding:var(--space-2xl) 0}
+.bk-header h2{font-size:var(--font-size-3xl);margin-bottom:var(--space-sm)}
+.bk-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-base)}
+body.dark-mode .bk-header p{color:var(--color-text-secondary-dark)}
+.bk-tabs{display:flex;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-2xl);flex-wrap:wrap}
+.bk-tab{padding:var(--space-sm) var(--space-xl);border-radius:var(--radius-lg);border:1px solid var(--color-border-light);background:var(--color-bg-light);cursor:pointer;font-size:var(--font-size-sm);font-weight:500;transition:all .2s;color:var(--color-text-light)}
+body.dark-mode .bk-tab{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.bk-tab.active{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.bk-list{display:flex;flex-direction:column;gap:var(--space-lg)}
+.bk-card{display:flex;gap:var(--space-lg);padding:var(--space-xl);background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-xl);transition:transform .2s;align-items:flex-start}
+body.dark-mode .bk-card{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.bk-card:hover{transform:translateY(-2px)}
+.bk-avatar{width:52px;height:52px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--font-size-base);flex-shrink:0}
+.bk-info{flex:1;min-width:0}
+.bk-name{font-weight:600;font-size:var(--font-size-base);margin-bottom:var(--space-xs)}
+.bk-skill{font-size:var(--font-size-sm);color:var(--color-primary);font-weight:500;margin-bottom:var(--space-xs);display:flex;align-items:center;gap:var(--space-xs)}
+.bk-skill i{font-size:var(--font-size-xs)}
+.bk-datetime{font-size:var(--font-size-xs);color:var(--color-text-tertiary-light);display:flex;align-items:center;gap:var(--space-xs);margin-bottom:var(--space-sm)}
+body.dark-mode .bk-datetime{color:var(--color-text-tertiary-dark)}
+.bk-status{display:inline-flex;align-items:center;gap:var(--space-xs);padding:3px 10px;border-radius:20px;font-size:var(--font-size-xs);font-weight:600}
+.bk-status.pending{background:#fef3c7;color:#d97706}
+.bk-status.confirmed{background:#d1fae5;color:#059669}
+.bk-status.completed{background:#dbeafe;color:#2563eb}
+.bk-status.cancelled{background:#fee2e2;color:#dc2626}
+.bk-actions{display:flex;gap:var(--space-sm);margin-top:var(--space-md);flex-wrap:wrap}
+.bk-actions .btn{padding:var(--space-xs) var(--space-md);font-size:var(--font-size-xs)}
+.bk-empty{text-align:center;padding:var(--space-4xl)}
+.bk-empty i{font-size:48px;color:var(--color-border-light);display:block;margin-bottom:var(--space-md)}
+.bk-empty h3{margin-bottom:var(--space-sm)}
+.bk-empty p{color:var(--color-text-tertiary-light);font-size:var(--font-size-sm)}
+.bk-skeleton-list{display:flex;flex-direction:column;gap:var(--space-lg)}
+.bk-skel{display:flex;gap:var(--space-lg);padding:var(--space-xl)}
+.bk-skel .sk-av{width:52px;height:52px;border-radius:50%}
+.bk-skel .sk-info{flex:1;display:flex;flex-direction:column;gap:var(--space-sm)}
+@media(max-width:768px){.bk-card{flex-direction:column;align-items:center;text-align:center}.bk-skill,.bk-datetime{justify-content:center}.bk-actions{justify-content:center}}
+</style>
+
+<div class="bk-wrapper">
+  <div class="bk-header">
+    <h2><i class="fas fa-calendar-check" style="color:var(--color-primary)"></i> My Bookings</h2>
+    <p>Manage your skill exchange sessions</p>
+  </div>
+
+  <div class="bk-tabs" id="bkTabs">
+    <button class="bk-tab active" onclick="filterBookings('upcoming',this)"><i class="fas fa-clock"></i> Upcoming</button>
+    <button class="bk-tab" onclick="filterBookings('past',this)"><i class="fas fa-history"></i> Past</button>
+    <button class="bk-tab" onclick="filterBookings('all',this)"><i class="fas fa-list"></i> All</button>
+  </div>
+
+  <div class="bk-skeleton" id="bkSkeleton">
+    <div class="bk-skeleton-list">
+      <div class="bk-skel"><div class="skeleton-block sk-av"></div><div class="sk-info"><div class="skeleton-block sk-line" style="width:140px;height:14px"></div><div class="skeleton-block sk-line" style="width:200px;height:10px"></div><div class="skeleton-block sk-line" style="width:160px;height:10px"></div></div></div>
+      <div class="bk-skel"><div class="skeleton-block sk-av"></div><div class="sk-info"><div class="skeleton-block sk-line" style="width:120px;height:14px"></div><div class="skeleton-block sk-line" style="width:180px;height:10px"></div><div class="skeleton-block sk-line" style="width:140px;height:10px"></div></div></div>
+    </div>
+  </div>
+
+  <div class="bk-list" id="bookingList"></div>
+
+  <div class="bk-empty" id="bkEmpty" style="display:none">
+    <i class="fas fa-calendar-plus"></i>
+    <h3>No Bookings Yet</h3>
+    <p>Start by requesting a skill exchange session with someone!</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+let bookings = [];
+let currentFilter = 'upcoming';
+
+function loadBookings() {
+  document.getElementById('bkSkeleton').classList.add('active');
+  document.getElementById('bookingList').innerHTML = '';
+  document.getElementById('bkEmpty').style.display = 'none';
+
+  fetch('/api/features/bookings')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      document.getElementById('bkSkeleton').classList.remove('active');
+      bookings = data.bookings || data || [];
+      if (!Array.isArray(bookings)) bookings = [];
+      filterBookings(currentFilter, document.querySelector('.bk-tab.active'));
+    })
+    .catch(function() {
+      document.getElementById('bkSkeleton').classList.remove('active');
+      document.getElementById('bkEmpty').style.display = '';
+    });
+}
+
+function filterBookings(type, el) {
+  currentFilter = type;
+  document.querySelectorAll('.bk-tab').forEach(function(t) { t.classList.remove('active'); });
+  if (el) el.classList.add('active');
+  var now = new Date();
+  var filtered = bookings.filter(function(b) {
+    var bDate = new Date(b.date || b.datetime || b.session_date || 0);
+    if (type === 'upcoming') return bDate >= now && b.status !== 'cancelled';
+    if (type === 'past') return bDate < now || b.status === 'completed';
+    return true;
+  });
+  renderBookings(filtered);
+}
+
+function renderBookings(list) {
+  var container = document.getElementById('bookingList');
+  container.innerHTML = '';
+  if (!list.length) { document.getElementById('bkEmpty').style.display = ''; return; }
+  document.getElementById('bkEmpty').style.display = 'none';
+
+  list.forEach(function(b) {
+    var name = b.other_user || b.user_name || b.teacher_name || b.partner || 'User';
+    var initials = name.charAt(0).toUpperCase();
+    var skill = b.skill || b.skill_name || 'Skill Exchange';
+    var dateStr = b.date || b.datetime || b.session_date || '';
+    var timeStr = b.time || b.session_time || '';
+    if (dateStr) { try { dateStr = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }); } catch(e) {} }
+    var status = (b.status || 'pending').toLowerCase();
+    var statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+    var actions = '';
+    if (status === 'pending') actions += '<button class="btn" style="border:1px solid var(--color-danger);color:var(--color-danger)" onclick="cancelBooking(\'' + (b.id || b.booking_id || '') + '\')"><i class="fas fa-times"></i> Cancel</button>';
+    if (status === 'confirmed') actions += '<button class="btn btn-primary" onclick="completeBooking(\'' + (b.id || b.booking_id || '') + '\')"><i class="fas fa-check"></i> Mark Complete</button>';
+
+    container.innerHTML += '<div class="bk-card"><div class="bk-avatar">' + esc(initials) + '</div><div class="bk-info"><div class="bk-name">' + esc(name) + '</div><div class="bk-skill"><i class="fas fa-star"></i> ' + esc(skill) + '</div><div class="bk-datetime"><i class="fas fa-calendar-day"></i> ' + esc(dateStr) + (timeStr ? ' &middot; <i class="fas fa-clock"></i> ' + esc(timeStr) : '') + '</div><span class="bk-status ' + status + '">' + esc(statusLabel) + '</span>' + (actions ? '<div class="bk-actions">' + actions + '</div>' : '') + '</div></div>';
+  });
+}
+
+function cancelBooking(id) {
+  if (!confirm('Are you sure you want to cancel this booking?')) return;
+  fetch('/api/features/bookings/' + id + '/cancel', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+    .then(function(r) { return r.json(); })
+    .then(function(data) { showToast(data.message || 'Booking cancelled.', 'success'); loadBookings(); })
+    .catch(function() { showToast('Failed to cancel booking.', 'error'); });
+}
+
+function completeBooking(id) {
+  fetch('/api/features/bookings/' + id + '/complete', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+    .then(function(r) { return r.json(); })
+    .then(function(data) { showToast(data.message || 'Booking completed!', 'success'); loadBookings(); })
+    .catch(function() { showToast('Failed to mark as complete.', 'error'); });
+}
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+loadBookings();
+</script>
+{% endblock %}

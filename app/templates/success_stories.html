@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Success Stories | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Success Stories</h1>
+  <p>Real people, real transformations. See how SkillSwap changed their lives.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Success Stories</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>What Our Users Say</h2>
+    <p>From complete beginners to confident practitioners — hear their journeys.</p>
+  </div>
+  <div class="card-grid">
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"I learned Python from scratch through SkillSwap in just 3 months. My teacher was amazing — patient, skilled, and always available. I landed my first developer job last month!"</p>
+      <div class="story-user">
+        <div class="story-avatar">AK</div>
+        <div>
+          <div class="story-name">Ahmed Khan</div>
+          <div class="story-skill">Learned: Python</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"I taught graphic design to 5 different people and in return learned Spanish, guitar, and photography. SkillSwap gave me a whole new set of skills — for free!"</p>
+      <div class="story-user">
+        <div class="story-avatar">SR</div>
+        <div>
+          <div class="story-name">Sara Rodriguez</div>
+          <div class="story-skill">Taught: Graphic Design</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"As a freelancer, I needed to learn digital marketing fast. SkillSwap connected me with an expert in my city. We met weekly and my income doubled within 6 months."</p>
+      <div class="story-user">
+        <div class="story-avatar">FZ</div>
+        <div>
+          <div class="story-name">Fatima Zahid</div>
+          <div class="story-skill">Learned: Digital Marketing</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"The AI assistant recommended the perfect learning roadmap for me. I went from knowing nothing about web development to building full-stack apps in 4 months."</p>
+      <div class="story-user">
+        <div class="story-avatar">MH</div>
+        <div>
+          <div class="story-name">Mohammad Hassan</div>
+          <div class="story-skill">Learned: Full-Stack Development</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"I was hesitant at first but the community is so welcoming. I've made lifelong friends here while learning skills I never thought I could pick up at my age."</p>
+      <div class="story-user">
+        <div class="story-avatar">LN</div>
+        <div>
+          <div class="story-name">Linda Nguyen</div>
+          <div class="story-skill">Learned: Photography & Piano</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="story-card">
+      <div class="story-quote"><i class="fas fa-quote-left"></i></div>
+      <p class="story-text">"Teaching on SkillSwap helped me improve my own skills too. Explaining concepts to others solidified my knowledge. It's a win-win platform."</p>
+      <div class="story-user">
+        <div class="story-avatar">RJ</div>
+        <div>
+          <div class="story-name">Raj Patel</div>
+          <div class="story-skill">Taught: Machine Learning</div>
+          <div class="story-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="section-header">
+      <h2>Success by the Numbers</h2>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-number">92%</span><span class="stat-label">Satisfaction Rate</span></div>
+      <div class="stat-item"><span class="stat-number">78%</span><span class="stat-label">Landed New Jobs</span></div>
+      <div class="stat-item"><span class="stat-number">4.8/5</span><span class="stat-label">Average Rating</span></div>
+      <div class="stat-item"><span class="stat-number">85%</span><span class="stat-label">Would Recommend</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="cta-banner">
+    <h2>Have a Story to Share?</h2>
+    <p>Your journey could inspire someone else to start learning. Share your SkillSwap success story today.</p>
+    <a href="{{ url_for('main.contact_page') }}" class="cta-btn"><i class="fas fa-envelope"></i> Share Your Story</a>
+  </div>
+</section>
+{% endblock %}

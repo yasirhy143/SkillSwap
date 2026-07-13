@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Community Guidelines | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Community Guidelines</h1>
+  <p>Building a respectful, safe, and productive community together.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Community Guidelines</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Our Core Values</h2>
+    <p>Every member of SkillSwap agrees to follow these guidelines.</p>
+  </div>
+  <div style="max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-lg);">
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-handshake"></i></div>
+      <div>
+        <h3>Respect Everyone</h3>
+        <p>Treat every member with dignity and respect regardless of their skill level, background, or experience. We are all here to learn and grow together.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626)"><i class="fas fa-ban"></i></div>
+      <div>
+        <h3>No Spam or Self-Promotion</h3>
+        <p>Do not send unsolicited promotional messages, advertisements, or spam. SkillSwap is for genuine skill exchange — not marketing.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-check-circle"></i></div>
+      <div>
+        <h3>No Fake Skills</h3>
+        <p>Only list skills you genuinely possess and can teach. Misrepresenting your abilities wastes everyone's time and erodes trust in the community.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-comments"></i></div>
+      <div>
+        <h3>No Abusive Language</h3>
+        <p>Hate speech, bullying, harassment, and offensive language are strictly prohibited. Keep all interactions professional and friendly.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-shield-alt"></i></div>
+      <div>
+        <h3>Safe Communication</h3>
+        <p>Keep conversations within the platform. Do not share personal financial information. Use video calls only when comfortable and in public places.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fas fa-flag"></i></div>
+      <div>
+        <h3>Report Inappropriate Users</h3>
+        <p>If someone violates these guidelines, report them immediately using the in-app report feature. We investigate all reports within 24 hours.</p>
+      </div>
+    </div>
+    <div class="guideline-card">
+      <div class="gl-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fas fa-lock"></i></div>
+      <div>
+        <h3>Protect Your Privacy</h3>
+        <p>Do not share your password, home address, or financial details with anyone. SkillSwap staff will never ask for your password.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="cta-banner" style="background:linear-gradient(135deg,#10b981,#059669)">
+      <h2>Help Us Keep the Community Safe</h2>
+      <p>Your cooperation makes SkillSwap a better place for everyone. Thank you for being a responsible member.</p>
+      <a href="{{ url_for('main.safety_tips_page') }}" class="cta-btn"><i class="fas fa-shield-alt"></i> Read Safety Tips</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Help Center | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Help Center</h1>
+  <p>Find answers to the most commonly asked questions about SkillSwap.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Help Center</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Frequently Asked Questions</h2>
+    <p>Click any question to reveal the answer.</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-question">How do I create an account? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Click the "Get Started" button on the homepage. Fill in your name, email, and password. Verify your email address, and you're ready to go! You can also sign up using your Google account for faster access.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I add skills to my profile? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Go to your Profile page and click "Edit Profile". In the "Offered Skills" section, type the skills you can teach. In the "Wanted Skills" section, add the skills you want to learn. Save your changes and your skills will be visible to others.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I send a swap request? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Browse users on the dashboard or search for a specific skill. Click on a user's profile, then click "Request Swap". Choose which skill you'll offer and which skill you want to learn. Add a personal message and send the request!</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I accept a swap request? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Go to "Swap Requests" from the navigation menu. Click on "Invitations Received" to see incoming requests. Review the request details and click "Accept" to start the swap or "Reject" if you're not interested.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I reject a swap request? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>In the "Invitations Received" tab of Swap Requests, click "Reject" on any request you don't want to accept. The sender will be notified that their request was declined. You can also add a reason if you'd like.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I upload a profile picture? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Go to your Profile page and click on your current profile picture (or the default avatar). Select an image from your device. The image will be uploaded and set as your new profile photo automatically.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I chat with my swap partner? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Once a swap request is accepted, you'll see a "Message" button on the swap details. Click it to open the real-time chat. You can send text messages, share links, and coordinate your learning schedule.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I complete a swap? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>After your skill exchange is done, go to Swap Requests and find the swap. Click "Complete" to mark it as finished. Both you and your partner will earn coins and the swap will appear in your history.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-question">How do I contact support? <i class="fas fa-chevron-down"></i></button>
+      <div class="faq-answer"><p>Visit our <a href="{{ url_for('main.contact_page') }}">Contact Us</a> page and fill out the support form. You can also email us directly at support@swapskills.com. We typically respond within 24 hours.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="cta-banner" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)">
+      <h2>Still Have Questions?</h2>
+      <p>Our support team is here to help. Reach out and we'll get back to you within 24 hours.</p>
+      <a href="{{ url_for('main.contact_page') }}" class="cta-btn"><i class="fas fa-envelope"></i> Contact Support</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const item = btn.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+</script>
+{% endblock %}

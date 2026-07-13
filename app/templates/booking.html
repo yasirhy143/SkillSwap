@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}Book a Session - SkillSwap{% endblock %}
+
+{% block css %}
+<style>
+  .booking-page { padding: var(--space-2xl) 0; }
+  .booking-layout { display: grid; grid-template-columns: 320px 1fr; gap: var(--space-2xl); align-items: start; }
+
+  /* Teacher Info Card */
+  .teacher-card { background: var(--color-bg-light); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-md); position: sticky; top: 100px; }
+  body.dark-mode .teacher-card { background: var(--color-bg-alt-dark); }
+  .teacher-card .avatar { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid var(--color-primary); margin-bottom: var(--space-md); }
+  .teacher-card .name { font-size: var(--font-size-xl); font-weight: 700; margin-bottom: var(--space-xs); }
+  .teacher-card .rating { display: flex; align-items: center; gap: var(--space-xs); color: #f59e0b; font-weight: 600; margin-bottom: var(--space-md); }
+  .teacher-card .rating .count { color: var(--color-text-secondary-light); font-weight: 400; font-size: var(--font-size-sm); }
+  .teacher-card .skills { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+  .teacher-card .skill-tag { padding: 4px 12px; background: var(--color-bg-secondary-light); border-radius: 20px; font-size: var(--font-size-xs); font-weight: 500; color: var(--color-primary); }
+  body.dark-mode .teacher-card .skill-tag { background: rgba(99,102,241,0.15); }
+
+  /* Calendar */
+  .calendar-section { background: var(--color-bg-light); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-md); }
+  body.dark-mode .calendar-section { background: var(--color-bg-alt-dark); }
+  .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+  .calendar-header h3 { margin: 0; font-size: var(--font-size-lg); }
+  .calendar-nav { background: none; border: 1px solid var(--color-border-light); border-radius: var(--radius-md); padding: 6px 12px; cursor: pointer; color: var(--color-text-light); transition: all 0.2s; }
+  body.dark-mode .calendar-nav { border-color: var(--color-border-dark); color: var(--color-text-dark); }
+  .calendar-nav:hover { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calendar-grid .day-header { text-align: center; font-size: var(--font-size-xs); font-weight: 600; color: var(--color-text-tertiary-light); padding: var(--space-sm) 0; text-transform: uppercase; }
+  .calendar-day { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-md); cursor: pointer; font-size: var(--font-size-sm); font-weight: 500; transition: all 0.2s; position: relative; border: 2px solid transparent; }
+  .calendar-day:hover:not(.empty):not(.past) { background: var(--color-bg-secondary-light); }
+  .calendar-day.today { border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
+  .calendar-day.has-slots { color: var(--color-success); }
+  .calendar-day.has-slots::after { content: ''; width: 6px; height: 6px; background: var(--color-success); border-radius: 50%; position: absolute; bottom: 4px; }
+  .calendar-day.booked { color: var(--color-danger); background: rgba(239,68,68,0.08); }
+  .calendar-day.past { color: var(--color-text-tertiary-light); opacity: 0.4; cursor: not-allowed; }
+  .calendar-day.empty { cursor: default; }
+  .calendar-day.selected { background: var(--color-primary); color: #fff; }
+  .calendar-day.selected::after { background: #fff; }
+
+  /* Legend */
+  .calendar-legend { display: flex; gap: var(--space-lg); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-border-light); }
+  body.dark-mode .calendar-legend { border-color: var(--color-border-dark); }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-xs); color: var(--color-text-secondary-light); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .legend-dot.available { background: var(--color-success); }
+  .legend-dot.booked { background: var(--color-danger); }
+  .legend-dot.today { border: 2px solid var(--color-primary); background: transparent; }
+
+  /* Time Slots */
+  .slots-panel { background: var(--color-bg-light); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-md); margin-top: var(--space-lg); }
+  body.dark-mode .slots-panel { background: var(--color-bg-alt-dark); }
+  .slots-panel h4 { margin: 0 0 var(--space-md); font-size: var(--font-size-base); }
+  .slots-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: var(--space-sm); }
+  .slot-btn { padding: 10px; border: 1px solid var(--color-border-light); border-radius: var(--radius-md); background: var(--color-bg-light); cursor: pointer; font-size: var(--font-size-sm); font-weight: 500; text-align: center; transition: all 0.2s; }
+  body.dark-mode .slot-btn { background: var(--color-bg-alt-dark); border-color: var(--color-border-dark); }
+  .slot-btn:hover { border-color: var(--color-primary); color: var(--color-primary); }
+  .slot-btn.selected { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  .slots-empty { text-align: center; padding: var(--space-xl); color: var(--color-text-tertiary-light); font-size: var(--font-size-sm); }
+
+  /* Booking Form */
+  .booking-form { background: var(--color-bg-light); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-md); margin-top: var(--space-lg); display: none; }
+  body.dark-mode .booking-form { background: var(--color-bg-alt-dark); }
+  .booking-form.active { display: block; }
+  .booking-form h4 { margin: 0 0 var(--space-lg); }
+  .form-group { margin-bottom: var(--space-lg); }
+  .form-group label { display: block; font-weight: 600; margin-bottom: var(--space-xs); font-size: var(--font-size-sm); }
+  .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--color-border-light); border-radius: var(--radius-md); background: var(--color-bg-light); color: var(--color-text-light); font-family: inherit; font-size: var(--font-size-sm); }
+  body.dark-mode .form-group select, body.dark-mode .form-group textarea { background: var(--color-bg-alt-dark); border-color: var(--color-border-dark); color: var(--color-text-dark); }
+  .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+  .form-group textarea { min-height: 80px; resize: vertical; }
+  .booking-summary { padding: var(--space-md); background: var(--color-bg-secondary-light); border-radius: var(--radius-md); margin-bottom: var(--space-lg); font-size: var(--font-size-sm); }
+  body.dark-mode .booking-summary { background: rgba(99,102,241,0.08); }
+  .booking-summary p { margin: 4px 0; }
+  .form-actions { display: flex; gap: var(--space-md); }
+
+  /* Upcoming Bookings */
+  .upcoming-section { margin-top: var(--space-2xl); }
+  .upcoming-section h3 { margin-bottom: var(--space-lg); }
+  .booking-list { display: flex; flex-direction: column; gap: var(--space-md); }
+  .booking-item { display: flex; align-items: center; gap: var(--space-lg); padding: var(--space-lg); background: var(--color-bg-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+  body.dark-mode .booking-item { background: var(--color-bg-alt-dark); }
+  .booking-item .date-badge { min-width: 56px; text-align: center; padding: var(--space-sm); background: var(--color-primary); color: #fff; border-radius: var(--radius-md); }
+  .booking-item .date-badge .day { font-size: var(--font-size-xl); font-weight: 700; line-height: 1; }
+  .booking-item .date-badge .month { font-size: var(--font-size-xs); text-transform: uppercase; }
+  .booking-item .details { flex: 1; }
+  .booking-item .details .skill { font-weight: 600; margin-bottom: 2px; }
+  .booking-item .details .time { font-size: var(--font-size-sm); color: var(--color-text-secondary-light); }
+  .booking-item .status { padding: 4px 12px; border-radius: 20px; font-size: var(--font-size-xs); font-weight: 600; }
+  .booking-item .status.confirmed { background: rgba(34,197,94,0.12); color: var(--color-success); }
+  .booking-item .status.pending { background: rgba(245,158,11,0.12); color: #d97706; }
+  .empty-state { text-align: center; padding: var(--space-3xl); color: var(--color-text-tertiary-light); }
+  .empty-state i { font-size: 48px; margin-bottom: var(--space-md); opacity: 0.4; }
+
+  @media (max-width: 900px) {
+    .booking-layout { grid-template-columns: 1fr; }
+    .teacher-card { position: static; display: flex; flex-wrap: wrap; gap: var(--space-lg); align-items: center; }
+    .teacher-card .avatar { width: 60px; height: 60px; margin-bottom: 0; }
+  }
+  @media (max-width: 600px) {
+    .slots-grid { grid-template-columns: repeat(3, 1fr); }
+    .calendar-grid { gap: 2px; }
+    .calendar-day { font-size: var(--font-size-xs); }
+    .booking-item { flex-direction: column; text-align: center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="booking-page">
+  <div class="container">
+    <!-- Skeleton Loader -->
+    <div class="skeleton-loader active" id="skeletonLoader">
+      <div class="booking-layout">
+        <div>
+          <div class="skeleton-block" style="height: 260px; border-radius: var(--radius-xl);"></div>
+        </div>
+        <div>
+          <div class="skeleton-block" style="height: 360px; border-radius: var(--radius-xl); margin-bottom: var(--space-lg);"></div>
+          <div class="skeleton-block" style="height: 140px; border-radius: var(--radius-xl);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actual Content -->
+    <div id="bookingContent" style="display:none;">
+      <div class="booking-layout">
+        <!-- Teacher Info Card -->
+        <div class="teacher-card" id="teacherCard">
+          <img class="avatar" id="teacherAvatar" src="" alt="Teacher">
+          <div>
+            <div class="name" id="teacherName"></div>
+            <div class="rating">
+              <i class="fas fa-star"></i>
+              <span id="teacherRating">0</span>
+              <span class="count">(<span id="reviewCount">0</span> reviews)</span>
+            </div>
+            <div class="skills" id="teacherSkills"></div>
+          </div>
+        </div>
+
+        <!-- Right Side -->
+        <div>
+          <!-- Calendar -->
+          <div class="calendar-section">
+            <div class="calendar-header">
+              <button class="calendar-nav" id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+              <h3 id="calendarTitle"></h3>
+              <button class="calendar-nav" id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+            <div class="calendar-legend">
+              <div class="legend-item"><span class="legend-dot available"></span> Available</div>
+              <div class="legend-item"><span class="legend-dot booked"></span> Booked</div>
+              <div class="legend-item"><span class="legend-dot today"></span> Today</div>
+            </div>
+          </div>
+
+          <!-- Time Slots -->
+          <div class="slots-panel" id="slotsPanel" style="display:none;">
+            <h4><i class="fas fa-clock"></i> Available Slots for <span id="selectedDateLabel"></span></h4>
+            <div class="slots-grid" id="slotsGrid"></div>
+          </div>
+
+          <!-- Booking Form -->
+          <div class="booking-form" id="bookingForm">
+            <h4><i class="fas fa-calendar-check"></i> Confirm Booking</h4>
+            <div class="booking-summary" id="bookingSummary"></div>
+            <div class="form-group">
+              <label>Select Skill</label>
+              <select id="skillSelect"><option value="">Choose a skill...</option></select>
+            </div>
+            <div class="form-group">
+              <label>Message (optional)</label>
+              <textarea id="bookingMessage" placeholder="What would you like to learn?"></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="confirmBooking"><i class="fas fa-check"></i> Confirm Booking</button>
+              <button class="btn" id="cancelBooking" style="background: var(--color-bg-secondary-light);">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Upcoming Bookings -->
+          <div class="upcoming-section">
+            <h3><i class="fas fa-calendar-alt"></i> My Upcoming Sessions</h3>
+            <div class="booking-list" id="upcomingBookings"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function() {
+  const TARGET_USER_ID = {{ target_user_id | tojson }};
+  const TARGET_USER_DATA = {{ target_user_data | tojson }};
+
+  let currentDate = new Date();
+  let selectedDate = null;
+  let selectedSlot = null;
+  let availability = {};
+
+  // Init
+  document.addEventListener('DOMContentLoaded', () => {
+    renderTeacherCard();
+    loadAvailability();
+    loadUpcomingBookings();
+    renderCalendar();
+  });
+
+  function renderTeacherCard() {
+    const u = TARGET_USER_DATA;
+    document.getElementById('teacherAvatar').src = u.photo || '/static/img/default-avatar.png';
+    document.getElementById('teacherName').textContent = u.full_name || u.username || 'Teacher';
+    document.getElementById('teacherRating').textContent = (u.rating || 0).toFixed(1);
+    document.getElementById('reviewCount').textContent = u.review_count || 0;
+    const skillsEl = document.getElementById('teacherSkills');
+    (u.skills || []).forEach(s => {
+      const tag = document.createElement('span');
+      tag.className = 'skill-tag';
+      tag.textContent = typeof s === 'string' ? s : s.name || s;
+      skillsEl.appendChild(tag);
+    });
+    const skillSelect = document.getElementById('skillSelect');
+    (u.skills || []).forEach(s => {
+      const name = typeof s === 'string' ? s : s.name || s;
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      skillSelect.appendChild(opt);
+    });
+  }
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calendarTitle').textContent = months[month] + ' ' + year;
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => {
+      const hdr = document.createElement('div');
+      hdr.className = 'day-header';
+      hdr.textContent = d;
+      grid.appendChild(hdr);
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'calendar-day empty';
+      grid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dayEl = document.createElement('div');
+      dayEl.className = 'calendar-day';
+      dayEl.textContent = d;
+      const dateKey = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      const dayDate = new Date(year, month, d);
+
+      if (dayDate < new Date(today.getFullYear(), today.getMonth(), today.getDate())) {
+        dayEl.classList.add('past');
+      } else {
+        if (dayDate.toDateString() === today.toDateString()) dayEl.classList.add('today');
+        if (availability[dateKey] && availability[dateKey].length > 0) dayEl.classList.add('has-slots');
+        if (selectedDate === dateKey) dayEl.classList.add('selected');
+        dayEl.addEventListener('click', () => selectDate(dateKey));
+      }
+      grid.appendChild(dayEl);
+    }
+  }
+
+  function selectDate(dateKey) {
+    selectedDate = dateKey;
+    selectedSlot = null;
+    renderCalendar();
+    const panel = document.getElementById('slotsPanel');
+    panel.style.display = 'block';
+    document.getElementById('bookingForm').classList.remove('active');
+
+    const d = new Date(dateKey + 'T00:00:00');
+    document.getElementById('selectedDateLabel').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    const grid = document.getElementById('slotsGrid');
+    grid.innerHTML = '';
+    const slots = availability[dateKey] || [];
+    if (slots.length === 0) {
+      grid.innerHTML = '<div class="slots-empty"><i class="fas fa-calendar-times"></i><br>No available slots on this day.</div>';
+      return;
+    }
+    slots.forEach(slot => {
+      const btn = document.createElement('button');
+      btn.className = 'slot-btn';
+      btn.textContent = slot;
+      btn.addEventListener('click', () => selectSlot(slot, btn));
+      grid.appendChild(btn);
+    });
+  }
+
+  function selectSlot(slot, btn) {
+    selectedSlot = slot;
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+
+    const form = document.getElementById('bookingForm');
+    form.classList.add('active');
+    const d = new Date(selectedDate + 'T00:00:00');
+    document.getElementById('bookingSummary').innerHTML =
+      '<p><strong><i class="fas fa-user"></i> Teacher:</strong> ' + (TARGET_USER_DATA.full_name || TARGET_USER_DATA.username) + '</p>' +
+      '<p><strong><i class="fas fa-calendar"></i> Date:</strong> ' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + '</p>' +
+      '<p><strong><i class="fas fa-clock"></i> Time:</strong> ' + slot + '</p>';
+  }
+
+  document.getElementById('cancelBooking').addEventListener('click', () => {
+    document.getElementById('bookingForm').classList.remove('active');
+    selectedSlot = null;
+    document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  });
+
+  document.getElementById('confirmBooking').addEventListener('click', () => {
+    const skill = document.getElementById('skillSelect').value;
+    if (!skill) { showToast('Please select a skill.', 'warning'); return; }
+    const btn = document.getElementById('confirmBooking');
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+
+    fetch('/api/features/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        teacher_id: TARGET_USER_ID,
+        date: selectedDate,
+        time: selectedSlot,
+        skill: skill,
+        message: document.getElementById('bookingMessage').value
+      })
+    }).then(r => r.json()).then(data => {
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+      if (data.error) { showToast(data.error, 'error'); return; }
+      showToast('Session booked successfully!', 'success');
+      document.getElementById('bookingForm').classList.remove('active');
+      selectedSlot = null;
+      if (availability[selectedDate]) {
+        availability[selectedDate] = availability[selectedDate].filter(s => s !== selectedSlot);
+      }
+      renderCalendar();
+      selectDate(selectedDate);
+      loadUpcomingBookings();
+    }).catch(() => {
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Confirm Booking';
+      showToast('Failed to book session. Please try again.', 'error');
+    });
+  });
+
+  function loadAvailability() {
+    fetch('/api/features/availability/' + TARGET_USER_ID)
+      .then(r => r.json())
+      .then(data => {
+        availability = data.availability || data.slots || data || {};
+        renderCalendar();
+        document.getElementById('skeletonLoader').classList.remove('active');
+        document.getElementById('bookingContent').style.display = 'block';
+      })
+      .catch(() => {
+        availability = {};
+        renderCalendar();
+        document.getElementById('skeletonLoader').classList.remove('active');
+        document.getElementById('bookingContent').style.display = 'block';
+      });
+  }
+
+  function loadUpcomingBookings() {
+    fetch('/api/features/bookings?user_id=' + TARGET_USER_ID)
+      .then(r => r.json())
+      .then(data => {
+        const container = document.getElementById('upcomingBookings');
+        const bookings = data.bookings || data || [];
+        if (!Array.isArray(bookings) || bookings.length === 0) {
+          container.innerHTML = '<div class="empty-state"><i class="fas fa-calendar-plus"></i><p>No upcoming sessions</p></div>';
+          return;
+        }
+        container.innerHTML = bookings.map(b => {
+          const d = new Date(b.date + 'T00:00:00');
+          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          return '<div class="booking-item">' +
+            '<div class="date-badge"><div class="day">' + d.getDate() + '</div><div class="month">' + months[d.getMonth()] + '</div></div>' +
+            '<div class="details"><div class="skill">' + (b.skill || 'Session') + '</div><div class="time"><i class="fas fa-clock"></i> ' + (b.time || '') + '</div></div>' +
+            '<span class="status ' + (b.status || 'confirmed') + '">' + (b.status || 'Confirmed') + '</span></div>';
+        }).join('');
+      })
+      .catch(() => {
+        document.getElementById('upcomingBookings').innerHTML = '<div class="empty-state"><i class="fas fa-calendar-plus"></i><p>No upcoming sessions</p></div>';
+      });
+  }
+
+  document.getElementById('prevMonth').addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() - 1); renderCalendar(); });
+  document.getElementById('nextMonth').addEventListener('click', () => { currentDate.setMonth(currentDate.getMonth() + 1); renderCalendar(); });
+})();
+</script>
+{% endblock %}

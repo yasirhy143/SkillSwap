@@ -1,12 +1,12 @@
 // Firebase configuration
 const firebaseConfig = {
-    apiKey: "AIzaSyDS8tGustKzem7u8U5ntcLMimgLJC_fQWI",
-    authDomain: "skillswap-21922.firebaseapp.com",
-    projectId: "skillswap-21922",
-    storageBucket: "skillswap-21922.firebasestorage.app",
-    messagingSenderId: "942449711732",
-    appId: "1:942449711732:web:ed1ac7c996deb34b998f21",
-    measurementId: "G-DL61KXD2YR"
+    apiKey: "AIzaSyDj5O7dnwRoKWCFCc8FhG_7tQ-cWZGlyoc",
+    authDomain: "swapskills-84d7f.firebaseapp.com",
+    projectId: "swapskills-84d7f",
+    storageBucket: "swapskills-84d7f.firebasestorage.app",
+    messagingSenderId: "982074680905",
+    appId: "1:982074680905:web:34ea31707610bfce55c198",
+    measurementId: "G-92V3Y7NYZN"
 };
 
 console.log("🚀 Initializing Firebase...");
@@ -134,7 +134,7 @@ async function handleEmailSignIn() {
         return;
     }
 
-    showLoading(true);
+    showLoading(true, 'Signing in...');
 
     try {
         console.log("🔄 Signing in with email:", email);
@@ -142,7 +142,15 @@ async function handleEmailSignIn() {
         const user = userCredential.user;
         console.log("✅ Sign in successful:", user.uid);
         
-        await setSessionAndRedirect(user);
+        // Check if email is verified
+        if (user.emailVerified) {
+            await setSessionAndRedirect(user);
+        } else {
+            // Email not verified - redirect to verification page
+            showLoading(false);
+            await sendVerificationEmailInternal(user);
+            window.location.href = '/verify-email';
+        }
         
     } catch (error) {
         console.error("❌ Sign in error:", error);
@@ -179,7 +187,7 @@ async function handleEmailSignUp() {
         return;
     }
 
-    showLoading(true);
+    showLoading(true, 'Creating your account...');
 
     try {
         console.log("🔄 Creating user with email:", email);
@@ -196,6 +204,7 @@ async function handleEmailSignUp() {
                     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                     profileVisibility: 'Public',
                     photo_url: '/static/default-profile.png',
+                    emailVerified: false,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
                 console.log("✅ User profile created in Firestore");
@@ -205,7 +214,16 @@ async function handleEmailSignUp() {
             }
         }
 
-        await setSessionAndRedirect(user);
+        // Send verification email
+        await sendVerificationEmailInternal(user);
+        
+        showLoading(false);
+        showMessage('Account created! Please verify your email before logging in.', 'success');
+        
+        // Redirect to verification page
+        setTimeout(() => {
+            window.location.href = '/verify-email';
+        }, 1500);
         
     } catch (error) {
         console.error("❌ Sign up error:", error);
@@ -214,7 +232,198 @@ async function handleEmailSignUp() {
     }
 }
 
-// Google Sign In - UPDATED with proper implementation
+// ---------- EMAIL VERIFICATION ----------
+
+async function sendVerificationEmailInternal(user) {
+    try {
+        console.log("📧 Sending verification email to:", user.email);
+        await user.sendEmailVerification({
+            url: window.location.origin + '/handle-verification',
+            handleCodeInApp: true
+        });
+        console.log("✅ Verification email sent!");
+        return true;
+    } catch (error) {
+        console.error("❌ Error sending verification email:", error);
+        throw error;
+    }
+}
+
+// Public function called from verify_email.html
+async function sendVerificationEmail() {
+    console.log("📧 Sending verification email (from verify page)...");
+    
+    if (!isFirebaseInitialized || !firebaseAuth) {
+        showMessage("Authentication service not available. Please refresh the page.", "error");
+        return;
+    }
+
+    const resendBtn = document.getElementById('resendBtn');
+    const timerDiv = document.getElementById('resendTimer');
+    
+    // Disable button and start timer
+    if (resendBtn) resendBtn.disabled = true;
+    
+    showLoading(true, 'Sending verification email...');
+
+    try {
+        const user = firebaseAuth.currentUser;
+        if (!user) {
+            showMessage('You must be logged in to resend verification.', 'error');
+            showLoading(false);
+            if (resendBtn) resendBtn.disabled = false;
+            return;
+        }
+
+        await user.sendEmailVerification({
+            url: window.location.origin + '/handle-verification',
+            handleCodeInApp: true
+        });
+        
+        showLoading(false);
+        showMessage('Verification email sent! Check your inbox.', 'success');
+        
+        // Start 60-second cooldown timer
+        startResendTimer(60);
+        
+    } catch (error) {
+        console.error("❌ Error resending verification:", error);
+        showLoading(false);
+        if (resendBtn) resendBtn.disabled = false;
+        handleAuthError(error);
+    }
+}
+
+function startResendTimer(seconds) {
+    const resendBtn = document.getElementById('resendBtn');
+    const timerDiv = document.getElementById('resendTimer');
+    const countdownSpan = document.getElementById('timerCountdown');
+    
+    if (timerDiv) timerDiv.style.display = 'block';
+    if (resendBtn) resendBtn.style.display = 'none';
+    
+    let remaining = seconds;
+    if (countdownSpan) countdownSpan.textContent = remaining;
+    
+    const interval = setInterval(() => {
+        remaining--;
+        if (countdownSpan) countdownSpan.textContent = remaining;
+        
+        if (remaining <= 0) {
+            clearInterval(interval);
+            if (timerDiv) timerDiv.style.display = 'none';
+            if (resendBtn) {
+                resendBtn.style.display = 'block';
+                resendBtn.disabled = false;
+            }
+        }
+    }, 1000);
+}
+
+// Public function called from verify_email.html
+async function checkEmailVerified() {
+    console.log("🔍 Checking email verification status...");
+    
+    if (!isFirebaseInitialized || !firebaseAuth) {
+        showMessage("Authentication service not available. Please refresh the page.", "error");
+        return;
+    }
+
+    showLoading(true, 'Checking verification status...');
+
+    try {
+        // Force refresh the user's token to get latest emailVerified status
+        const user = firebaseAuth.currentUser;
+        if (!user) {
+            showLoading(false);
+            showMessage('Session expired. Please log in again.', 'error');
+            setTimeout(() => { window.location.href = '/login'; }, 2000);
+            return;
+        }
+
+        await user.reload();  // Force refresh from server
+        const isVerified = user.emailVerified;
+        console.log("📧 Email verified:", isVerified);
+
+        if (isVerified) {
+            showLoading(true, 'Email verified! Setting up your session...');
+            
+            // Update Firestore with verification status
+            if (firebaseDb) {
+                try {
+                    await firebaseDb.collection('users').doc(user.uid).update({
+                        emailVerified: true,
+                        emailVerifiedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                } catch (e) {
+                    console.error("Firestore update error (non-critical):", e);
+                }
+            }
+            
+            // Set session and redirect
+            await setSessionAndRedirect(user);
+        } else {
+            showLoading(false);
+            showMessage('Email not yet verified. Please check your inbox and click the verification link.', 'warning');
+        }
+    } catch (error) {
+        console.error("❌ Error checking verification:", error);
+        showLoading(false);
+        showMessage('Error checking verification status. Please try again.', 'error');
+    }
+}
+
+// Auto-poll verification status on the verify page
+function startVerificationPolling() {
+    let pollCount = 0;
+    const maxPolls = 30;  // Check for 5 minutes (30 * 10s)
+    
+    const pollInterval = setInterval(async () => {
+        pollCount++;
+        console.log(`🔄 Verification poll #${pollCount}...`);
+        
+        try {
+            const user = firebaseAuth.currentUser;
+            if (!user) {
+                clearInterval(pollInterval);
+                return;
+            }
+            
+            await user.reload();
+            
+            if (user.emailVerified) {
+                clearInterval(pollInterval);
+                showMessage('✅ Email verified! Redirecting...', 'success');
+                showLoading(true, 'Email verified! Setting up your session...');
+                
+                // Update Firestore
+                if (firebaseDb) {
+                    try {
+                        await firebaseDb.collection('users').doc(user.uid).update({
+                            emailVerified: true,
+                            emailVerifiedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    } catch (e) {}
+                }
+                
+                await setSessionAndRedirect(user);
+            }
+        } catch (e) {
+            console.error("Poll error:", e);
+        }
+        
+        if (pollCount >= maxPolls) {
+            clearInterval(pollInterval);
+            console.log("⏹️ Verification polling stopped (max polls reached)");
+        }
+    }, 10000);  // Check every 10 seconds
+}
+
+// ---------- END EMAIL VERIFICATION ----------
+
+// Google Sign In
 async function signInWithGoogle() {
     console.log("🔵 Starting Google sign in...");
     
@@ -234,18 +443,13 @@ async function signInWithGoogle() {
         'prompt': 'select_account'
     });
 
-    showLoading(true);
+    showLoading(true, 'Signing in with Google...');
 
     try {
         console.log("🔄 Opening Google sign in popup...");
         const result = await firebaseAuth.signInWithPopup(provider);
         const user = result.user;
         console.log("✅ Google sign in successful:", user.uid);
-        
-        // Get the Google access token (useful for Google APIs)
-        const credential = result.credential;
-        const token = credential.accessToken;
-        console.log("🔑 Google access token obtained");
         
         // Create user profile if needed
         if (firebaseDb) {
@@ -258,6 +462,7 @@ async function signInWithGoogle() {
                         photo_url: user.photoURL || '/static/default-profile.png',
                         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                         profileVisibility: 'Public',
+                        emailVerified: user.emailVerified || true,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         authProvider: 'google'
                     });
@@ -267,7 +472,6 @@ async function signInWithGoogle() {
                 }
             } catch (firestoreError) {
                 console.error("❌ Firestore error (non-critical):", firestoreError);
-                // Continue even if Firestore fails
             }
         }
 
@@ -318,7 +522,7 @@ async function resetPassword() {
         return;
     }
 
-    showLoading(true);
+    showLoading(true, 'Sending reset link...');
 
     try {
         console.log("🔄 Sending password reset email...");
@@ -351,7 +555,8 @@ async function setSessionAndRedirect(user) {
             body: JSON.stringify({ 
                 user_id: user.uid,
                 email: user.email,
-                id_token: idToken
+                id_token: idToken,
+                email_verified: user.emailVerified
             })
         });
 
@@ -360,10 +565,15 @@ async function setSessionAndRedirect(user) {
 
         if (response.ok && data.status === 'success') {
             console.log("✅ Session set successfully, redirecting...");
-            showMessage('Welcome! Redirecting to SkillSwap...', 'success');
+            showMessage('Welcome! Redirecting...', 'success');
             setTimeout(() => {
-                window.location.href = '/app';
+                window.location.href = '/profile';
             }, 1500);
+        } else if (data.banned) {
+            showMessage(data.error || 'Your account has been suspended.', 'error');
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                firebase.auth().signOut();
+            }
         } else {
             throw new Error(data.error || 'Failed to set session');
         }
@@ -460,10 +670,14 @@ function handleAuthError(error) {
     showMessage(message, 'error');
 }
 
-function showLoading(show) {
+function showLoading(show, text) {
     const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingText = document.getElementById('loadingText');
     if (loadingOverlay) {
         loadingOverlay.style.display = show ? 'flex' : 'none';
+    }
+    if (loadingText && text) {
+        loadingText.textContent = text;
     }
 }
 
@@ -505,8 +719,8 @@ function showMessage(message, type = 'info') {
         messageElement.style.borderLeftColor = '#ef4444';
         messageElement.style.color = '#ef4444';
     } else {
-        messageElement.style.borderLeftColor = '#6366f1';
-        messageElement.style.color = '#6366f1';
+        messageElement.style.borderLeftColor = '#f59e0b';
+        messageElement.style.color = '#f59e0b';
     }
 
     messageContainer.appendChild(messageElement);
@@ -545,5 +759,16 @@ window.signInWithGoogle = signInWithGoogle;
 window.showForgotPassword = showForgotPassword;
 window.hideForgotPassword = hideForgotPassword;
 window.resetPassword = resetPassword;
+window.sendVerificationEmail = sendVerificationEmail;
+window.checkEmailVerified = checkEmailVerified;
+window.startVerificationPolling = startVerificationPolling;
+
+// Auto-start polling if we're on the verify email page
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.pathname === '/verify-email') {
+        // Small delay to let Firebase initialize, then start polling
+        setTimeout(startVerificationPolling, 3000);
+    }
+});
 
 console.log("🎉 Auth module loaded!");

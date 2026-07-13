@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Careers | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Careers at SkillSwap</h1>
+  <p>Join our team and help build the future of peer-to-peer learning.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Careers</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Why Join Us?</h2>
+    <p>We're building something meaningful. Here's why you should be part of it.</p>
+  </div>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-icon"><i class="fas fa-lightbulb"></i></div>
+      <h3>Meaningful Impact</h3>
+      <p>Your work directly helps thousands of people learn new skills and change their lives. Every line of code matters.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-users"></i></div>
+      <h3>Amazing Team</h3>
+      <p>Work with passionate, talented people who care about building a great product and supporting each other.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-rocket"></i></div>
+      <h3>Growth Opportunities</h3>
+      <p>We believe in growing our people. Access learning resources, mentorship, and clear career progression paths.</p>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="section-header">
+      <h2>Open Positions</h2>
+      <p>We're always looking for talented people to join our team.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:var(--space-lg);max-width:800px;margin:0 auto;">
+      <div class="job-card">
+        <div class="job-info">
+          <h3>Frontend Developer</h3>
+          <p>Build beautiful, responsive user interfaces using modern web technologies.</p>
+          <div class="job-tags">
+            <span class="job-tag">React</span>
+            <span class="job-tag">JavaScript</span>
+            <span class="job-tag">CSS</span>
+            <span class="job-tag">Remote</span>
+          </div>
+        </div>
+        <a href="{{ url_for('main.contact_page') }}" style="padding:10px 24px;background:linear-gradient(135deg,var(--color-primary),#8b5cf6);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.875rem;white-space:nowrap;transition:transform 0.2s">Apply Now</a>
+      </div>
+      <div class="job-card">
+        <div class="job-info">
+          <h3>Backend Developer</h3>
+          <p>Design and implement scalable APIs and services that power our platform.</p>
+          <div class="job-tags">
+            <span class="job-tag">Python</span>
+            <span class="job-tag">Flask</span>
+            <span class="job-tag">Firebase</span>
+            <span class="job-tag">Remote</span>
+          </div>
+        </div>
+        <a href="{{ url_for('main.contact_page') }}" style="padding:10px 24px;background:linear-gradient(135deg,var(--color-primary),#8b5cf6);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.875rem;white-space:nowrap;transition:transform 0.2s">Apply Now</a>
+      </div>
+      <div class="job-card">
+        <div class="job-info">
+          <h3>UI/UX Designer</h3>
+          <p>Create intuitive, delightful experiences that make learning enjoyable for everyone.</p>
+          <div class="job-tags">
+            <span class="job-tag">Figma</span>
+            <span class="job-tag">Design</span>
+            <span class="job-tag">Prototyping</span>
+            <span class="job-tag">Remote</span>
+          </div>
+        </div>
+        <a href="{{ url_for('main.contact_page') }}" style="padding:10px 24px;background:linear-gradient(135deg,var(--color-primary),#8b5cf6);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.875rem;white-space:nowrap;transition:transform 0.2s">Apply Now</a>
+      </div>
+      <div class="job-card">
+        <div class="job-info">
+          <h3>Marketing Intern</h3>
+          <p>Help us grow our community through creative marketing campaigns and social media.</p>
+          <div class="job-tags">
+            <span class="job-tag">Marketing</span>
+            <span class="job-tag">Social Media</span>
+            <span class="job-tag">Content</span>
+            <span class="job-tag">Internship</span>
+          </div>
+        </div>
+        <a href="{{ url_for('main.contact_page') }}" style="padding:10px 24px;background:linear-gradient(135deg,var(--color-primary),#8b5cf6);color:#fff;border-radius:10px;text-decoration:none;font-weight:700;font-size:0.875rem;white-space:nowrap;transition:transform 0.2s">Apply Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Our Hiring Process</h2>
+    <p>A transparent, respectful process designed to find the right fit.</p>
+  </div>
+  <div class="stats-row">
+    <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">1</span><span class="stat-label">Apply Online</span></div>
+    <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">2</span><span class="stat-label">Phone Screen</span></div>
+    <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">3</span><span class="stat-label">Technical Interview</span></div>
+    <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">4</span><span class="stat-label">Welcome Aboard!</span></div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="cta-banner" style="background:linear-gradient(135deg,#10b981,#059669)">
+      <h2>Don't See Your Role?</h2>
+      <p>We're always interested in hearing from talented people. Send us your resume!</p>
+      <a href="{{ url_for('main.contact_page') }}" class="cta-btn"><i class="fas fa-envelope"></i> Send Your Resume</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

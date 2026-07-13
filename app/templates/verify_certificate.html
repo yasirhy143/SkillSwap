@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Certificate - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.cv-wrapper{max-width:640px;margin:0 auto;padding:var(--space-xl) var(--space-lg);min-height:calc(100vh - 200px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cv-header{text-align:center;margin-bottom:var(--space-2xl)}
+.cv-header h2{font-size:var(--font-size-3xl);margin-bottom:var(--space-sm)}
+.cv-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-base)}
+body.dark-mode .cv-header p{color:var(--color-text-secondary-dark)}
+.cv-input-group{display:flex;gap:var(--space-sm);width:100%;max-width:480px;margin-bottom:var(--space-2xl)}
+.cv-input-group input{flex:1;padding:var(--space-md) var(--space-lg);border:2px solid var(--color-border-light);border-radius:var(--radius-lg);font-size:var(--font-size-sm);background:var(--color-bg-light);color:var(--color-text-light);outline:none;transition:border-color .2s}
+body.dark-mode .cv-input-group input{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.cv-input-group input:focus{border-color:var(--color-primary)}
+.cv-card{width:100%;background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-2xl);overflow:hidden;box-shadow:var(--shadow-lg);animation:fadeUp .4s ease}
+body.dark-mode .cv-card{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.cv-card-header{padding:var(--space-xl) var(--space-2xl);text-align:center;position:relative}
+.cv-status-icon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto var(--space-md)}
+.cv-status-icon.valid{background:#d1fae5;color:#059669}
+.cv-status-icon.invalid{background:#fee2e2;color:#dc2626}
+.cv-card-header h3{font-size:var(--font-size-xl);margin-bottom:var(--space-xs)}
+.cv-card-header .status-text{font-size:var(--font-size-sm);font-weight:600}
+.cv-card-header .status-text.valid{color:#059669}
+.cv-card-header .status-text.invalid{color:#dc2626}
+.cv-details{padding:0 var(--space-2xl) var(--space-2xl)}
+.cv-detail-row{display:flex;justify-content:space-between;align-items:center;padding:var(--space-md) 0;border-bottom:1px solid var(--color-border-light)}
+body.dark-mode .cv-detail-row{border-color:var(--color-border-dark)}
+.cv-detail-row:last-child{border-bottom:none}
+.cv-detail-label{font-size:var(--font-size-sm);color:var(--color-text-secondary-light);display:flex;align-items:center;gap:var(--space-sm)}
+body.dark-mode .cv-detail-label{color:var(--color-text-secondary-dark)}
+.cv-detail-label i{color:var(--color-primary);width:16px;text-align:center}
+.cv-detail-value{font-size:var(--font-size-sm);font-weight:600;text-align:right;max-width:60%;word-break:break-word}
+.cv-qr{text-align:center;padding:var(--space-xl) var(--space-2xl) var(--space-2xl);border-top:1px solid var(--color-border-light)}
+body.dark-mode .cv-qr{border-color:var(--color-border-dark)}
+.cv-qr-placeholder{width:120px;height:120px;margin:0 auto var(--space-md);border:2px dashed var(--color-border-light);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;color:var(--color-text-tertiary-light);font-size:var(--font-size-xs)}
+body.dark-mode .cv-qr-placeholder{border-color:var(--color-border-dark)}
+.cv-qr-text{font-size:var(--font-size-xs);color:var(--color-text-tertiary-light)}
+.cv-skeleton{width:100%;max-width:480px}
+.cv-skel-header{display:flex;flex-direction:column;align-items:center;gap:var(--space-md);margin-bottom:var(--space-xl)}
+.cv-skel-row{display:flex;justify-content:space-between;width:100%;padding:var(--space-md) 0}
+.cv-skel-row .sk-label{width:100px;height:12px}
+.cv-skel-row .sk-value{width:140px;height:12px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="cv-wrapper">
+  <div class="cv-header">
+    <h2><i class="fas fa-certificate" style="color:var(--color-primary)"></i> Verify Certificate</h2>
+    <p>Enter a certificate ID to verify its authenticity</p>
+  </div>
+
+  <div class="cv-input-group">
+    <input type="text" id="certInput" placeholder="Enter Certificate ID..." autocomplete="off">
+    <button class="btn btn-primary" id="verifyBtn" onclick="verifyCert()"><i class="fas fa-search"></i> Verify</button>
+  </div>
+
+  <div class="cv-skeleton" id="cvSkeleton" style="display:none">
+    <div class="skeleton-block" style="width:100%;border-radius:var(--radius-2xl);overflow:hidden">
+      <div class="cv-skel-header" style="padding:var(--space-xl)">
+        <div class="skeleton-block sk-circle" style="width:64px;height:64px;border-radius:50%"></div>
+        <div class="skeleton-block sk-line" style="width:160px;height:18px"></div>
+        <div class="skeleton-block sk-line" style="width:100px;height:12px"></div>
+      </div>
+      <div style="padding:0 var(--space-2xl) var(--space-xl)">
+        <div class="cv-skel-row"><div class="skeleton-block sk-label"></div><div class="skeleton-block sk-value"></div></div>
+        <div class="cv-skel-row"><div class="skeleton-block sk-label"></div><div class="skeleton-block sk-value"></div></div>
+        <div class="cv-skel-row"><div class="skeleton-block sk-label"></div><div class="skeleton-block sk-value"></div></div>
+        <div class="cv-skel-row"><div class="skeleton-block sk-label"></div><div class="skeleton-block sk-value"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="certResult" style="display:none"></div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+var certInput = document.getElementById('certInput');
+certInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') verifyCert(); });
+
+function verifyCert() {
+  var id = certInput.value.trim();
+  if (!id) { showToast('Please enter a certificate ID.', 'warning'); return; }
+  var btn = document.getElementById('verifyBtn');
+  var skeleton = document.getElementById('cvSkeleton');
+  var result = document.getElementById('certResult');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+  skeleton.style.display = '';
+  result.style.display = 'none';
+
+  fetch('/api/features/certificates/' + encodeURIComponent(id) + '/verify')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      skeleton.style.display = 'none';
+      var valid = data.valid === true || data.status === 'valid' || data.verified === true;
+      var cert = data.certificate || data;
+      var skill = cert.skill || cert.skill_name || 'N/A';
+      var teacher = cert.teacher || cert.teacher_name || cert.issued_by || 'N/A';
+      var student = cert.student || cert.student_name || cert.issued_to || 'N/A';
+      var issueDate = cert.issue_date || cert.issued_at || cert.date || '';
+      if (issueDate) { try { issueDate = new Date(issueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); } catch(e) {} }
+      var statusLabel = valid ? 'Valid' : 'Invalid';
+      var icon = valid ? 'fa-check' : 'fa-times';
+      var iconClass = valid ? 'valid' : 'invalid';
+      var qrHtml = '';
+      if (cert.qr_code) {
+        qrHtml = '<div class="cv-qr"><img src="' + esc(cert.qr_code) + '" alt="QR Code" style="max-width:120px;border-radius:var(--radius-md)"><div class="cv-qr-text">Scan to verify</div></div>';
+      } else {
+        qrHtml = '<div class="cv-qr"><div class="cv-qr-placeholder"><i class="fas fa-qrcode" style="font-size:32px"></i></div><div class="cv-qr-text">QR code unavailable</div></div>';
+      }
+
+      result.innerHTML = '<div class="cv-card"><div class="cv-card-header"><div class="cv-status-icon ' + iconClass + '"><i class="fas ' + icon + '"></i></div><h3>Certificate ' + statusLabel + '</h3><span class="status-text ' + iconClass + '">' + (valid ? 'This certificate is authentic and valid.' : 'This certificate could not be verified.') + '</span></div><div class="cv-details"><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-hashtag"></i> Certificate ID</span><span class="cv-detail-value">' + esc(cert.id || cert.cert_id || id) + '</span></div><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-star"></i> Skill</span><span class="cv-detail-value">' + esc(skill) + '</span></div><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-chalkboard-teacher"></i> Teacher</span><span class="cv-detail-value">' + esc(teacher) + '</span></div><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-user-graduate"></i> Student</span><span class="cv-detail-value">' + esc(student) + '</span></div><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-calendar-day"></i> Issue Date</span><span class="cv-detail-value">' + esc(issueDate || 'N/A') + '</span></div><div class="cv-detail-row"><span class="cv-detail-label"><i class="fas fa-shield-halved"></i> Status</span><span class="cv-detail-value"><span class="bk-status ' + iconClass + '">' + esc(statusLabel) + '</span></span></div></div>' + qrHtml + '</div>';
+      result.style.display = '';
+    })
+    .catch(function() {
+      skeleton.style.display = 'none';
+      result.innerHTML = '<div class="cv-card"><div class="cv-card-header"><div class="cv-status-icon invalid"><i class="fas fa-exclamation-triangle"></i></div><h3>Verification Failed</h3><span class="status-text invalid">Unable to verify this certificate. Please check the ID and try again.</span></div></div>';
+      result.style.display = '';
+    })
+    .finally(function() { btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> Verify'; });
+}
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+{% endblock %}

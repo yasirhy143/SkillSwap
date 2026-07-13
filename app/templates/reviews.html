@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Reviews - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.rv-wrapper{max-width:900px;margin:0 auto;padding:var(--space-xl) var(--space-lg)}
+.rv-header{text-align:center;padding:var(--space-2xl) 0}
+.rv-header h2{font-size:var(--font-size-3xl);margin-bottom:var(--space-sm)}
+.rv-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-base)}
+body.dark-mode .rv-header p{color:var(--color-text-secondary-dark)}
+.rv-summary{display:flex;gap:var(--space-3xl);align-items:center;justify-content:center;padding:var(--space-2xl);background:var(--color-bg-secondary-light);border-radius:var(--radius-2xl);margin-bottom:var(--space-2xl)}
+body.dark-mode .rv-summary{background:var(--color-bg-alt-dark)}
+.rv-avg{text-align:center;min-width:140px}
+.rv-avg .big-star{font-size:48px;color:#f59e0b}
+.rv-avg .big-number{font-size:var(--font-size-4xl);font-weight:800;line-height:1}
+.rv-avg .total-count{font-size:var(--font-size-sm);color:var(--color-text-secondary-light);margin-top:var(--space-xs)}
+body.dark-mode .rv-avg .total-count{color:var(--color-text-secondary-dark)}
+.rv-bars{flex:1;max-width:300px}
+.rv-bar-row{display:flex;align-items:center;gap:var(--space-sm);margin-bottom:var(--space-xs)}
+.rv-bar-label{font-size:var(--font-size-xs);min-width:45px;text-align:right}
+.rv-bar-track{flex:1;height:8px;background:var(--color-border-light);border-radius:4px;overflow:hidden}
+body.dark-mode .r-bar-track{background:#2a2a3a}
+.rv-bar-fill{height:100%;background:#f59e0b;border-radius:4px;transition:width .6s ease}
+.rv-bar-count{font-size:var(--font-size-xs);color:var(--color-text-tertiary-light);min-width:24px}
+.rv-controls{display:flex;gap:var(--space-md);justify-content:space-between;align-items:center;margin-bottom:var(--space-xl);flex-wrap:wrap}
+.rv-sort select{padding:var(--space-sm) var(--space-md);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);background:var(--color-bg-light);font-size:var(--font-size-sm);color:var(--color-text-light);cursor:pointer}
+body.dark-mode .rv-sort select{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.rv-list{display:flex;flex-direction:column;gap:var(--space-lg)}
+.rv-card{display:flex;gap:var(--space-lg);padding:var(--space-xl);background:var(--color-bg-light);border:1px solid var(--color-border-light);border-radius:var(--radius-xl);transition:transform .2s}
+body.dark-mode .rv-card{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark)}
+.rv-card:hover{transform:translateY(-2px)}
+.rv-avatar{width:48px;height:48px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:var(--font-size-base);flex-shrink:0}
+.rv-body{flex:1;min-width:0}
+.rv-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm);flex-wrap:wrap;gap:var(--space-sm)}
+.rv-name{font-weight:600;font-size:var(--font-size-sm)}
+.rv-date{font-size:var(--font-size-xs);color:var(--color-text-tertiary-light)}
+.rv-stars{display:flex;gap:2px;margin-bottom:var(--space-sm)}
+.rv-stars i{color:#f59e0b;font-size:var(--font-size-xs)}
+.rv-stars i.empty{color:var(--color-border-light)}
+body.dark-mode .rv-stars i.empty{color:var(--color-border-dark)}
+.rv-comment{font-size:var(--font-size-sm);color:var(--color-text-secondary-light);line-height:1.6}
+body.dark-mode .rv-comment{color:var(--color-text-secondary-dark)}
+.rv-empty{text-align:center;padding:var(--space-4xl)}
+.rv-empty i{font-size:48px;color:var(--color-border-light);display:block;margin-bottom:var(--space-md)}
+.rv-empty h3{margin-bottom:var(--space-sm)}
+.rv-empty p{color:var(--color-text-tertiary-light);font-size:var(--font-size-sm)}
+.rv-skeleton-list{display:flex;flex-direction:column;gap:var(--space-lg)}
+.rv-skel-card{display:flex;gap:var(--space-lg);padding:var(--space-xl)}
+.rv-skel-card .sk-avatar{width:48px;height:48px;border-radius:50%}
+.rv-skel-card .sk-lines{flex:1;display:flex;flex-direction:column;gap:var(--space-sm)}
+.rv-modal-stars{display:flex;gap:var(--space-sm);margin-bottom:var(--space-md);justify-content:center}
+.rv-modal-stars i{font-size:28px;cursor:pointer;color:var(--color-border-light);transition:color .15s}
+.rv-modal-stars i.active{color:#f59e0b}
+.rv-modal-stars i:hover{color:#f59e0b}
+@media(max-width:768px){.rv-summary{flex-direction:column;gap:var(--space-xl)}.rv-card{flex-direction:column;gap:var(--space-md)}}
+</style>
+
+<div class="rv-wrapper">
+  <div class="rv-header">
+    <h2><i class="fas fa-star" style="color:#f59e0b"></i> Reviews & Ratings</h2>
+    <p>See what others are saying about their skill exchange experience</p>
+  </div>
+
+  <div class="rv-skeleton" id="rvSkeleton">
+    <div class="rv-skeleton-list">
+      <div class="rv-skel-card"><div class="skeleton-block sk-avatar"></div><div class="sk-lines"><div class="skeleton-block sk-line" style="width:120px;height:14px"></div><div class="skeleton-block sk-line" style="width:100%;height:10px"></div><div class="skeleton-block sk-line" style="width:80%;height:10px"></div></div></div>
+      <div class="rv-skel-card"><div class="skeleton-block sk-avatar"></div><div class="sk-lines"><div class="skeleton-block sk-line" style="width:100px;height:14px"></div><div class="skeleton-block sk-line" style="width:90%;height:10px"></div><div class="skeleton-block sk-line" style="width:70%;height:10px"></div></div></div>
+      <div class="rv-skel-card"><div class="skeleton-block sk-avatar"></div><div class="sk-lines"><div class="skeleton-block sk-line" style="width:140px;height:14px"></div><div class="skeleton-block sk-line" style="width:95%;height:10px"></div><div class="skeleton-block sk-line" style="width:60%;height:10px"></div></div></div>
+    </div>
+  </div>
+
+  <div id="rvSummarySection" style="display:none">
+    <div class="rv-summary">
+      <div class="rv-avg">
+        <i class="fas fa-star big-star"></i>
+        <div class="big-number" id="avgRating">0.0</div>
+        <div class="total-count" id="totalCount">0 reviews</div>
+      </div>
+      <div class="rv-bars" id="ratingBars">
+        <div class="rv-bar-row"><span class="rv-bar-label">5 star</span><div class="rv-bar-track"><div class="rv-bar-fill" id="bar5" style="width:0%"></div></div><span class="rv-bar-count" id="count5">0</span></div>
+        <div class="rv-bar-row"><span class="rv-bar-label">4 star</span><div class="rv-bar-track"><div class="rv-bar-fill" id="bar4" style="width:0%"></div></div><span class="rv-bar-count" id="count4">0</span></div>
+        <div class="rv-bar-row"><span class="rv-bar-label">3 star</span><div class="rv-bar-track"><div class="rv-bar-fill" id="bar3" style="width:0%"></div></div><span class="rv-bar-count" id="count3">0</span></div>
+        <div class="rv-bar-row"><span class="rv-bar-label">2 star</span><div class="rv-bar-track"><div class="rv-bar-fill" id="bar2" style="width:0%"></div></div><span class="rv-bar-count" id="count2">0</span></div>
+        <div class="rv-bar-row"><span class="rv-bar-label">1 star</span><div class="rv-bar-track"><div class="rv-bar-fill" id="bar1" style="width:0%"></div></div><span class="rv-bar-count" id="count1">0</span></div>
+      </div>
+    </div>
+
+    <div class="rv-controls">
+      <div class="rv-sort">
+        <select id="sortSelect" onchange="sortReviews(this.value)">
+          <option value="recent">Most Recent</option>
+          <option value="highest">Highest Rated</option>
+          <option value="lowest">Lowest Rated</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="openReviewModal()"><i class="fas fa-pen"></i> Write Review</button>
+    </div>
+  </div>
+
+  <div class="rv-list" id="reviewList"></div>
+
+  <div class="rv-empty" id="rvEmpty" style="display:none">
+    <i class="fas fa-comments"></i>
+    <h3>No Reviews Yet</h3>
+    <p>Be the first to leave a review!</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reviewModalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h4>Write a Review</h4>
+      <button class="toast-close" onclick="closeReviewModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="rv-modal-stars" id="modalStars">
+        <i class="fas fa-star" data-val="1" onclick="setModalStar(1)"></i>
+        <i class="fas fa-star" data-val="2" onclick="setModalStar(2)"></i>
+        <i class="fas fa-star" data-val="3" onclick="setModalStar(3)"></i>
+        <i class="fas fa-star" data-val="4" onclick="setModalStar(4)"></i>
+        <i class="fas fa-star" data-val="5" onclick="setModalStar(5)"></i>
+      </div>
+      <textarea id="reviewComment" rows="4" placeholder="Share your experience..." style="width:100%;padding:var(--space-md);border:1px solid var(--color-border-light);border-radius:var(--radius-lg);font-size:var(--font-size-sm);resize:vertical;background:var(--color-bg-light);color:var(--color-text-light);outline:none"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeReviewModal()" style="border:1px solid var(--color-border-light)">Cancel</button>
+      <button class="btn btn-primary" id="submitReviewBtn" onclick="submitReview()"><i class="fas fa-paper-plane"></i> Submit</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+let reviews = [];
+let modalRating = 0;
+const userId = new URLSearchParams(window.location.search).get('user_id') || '';
+
+function loadReviews() {
+  document.getElementById('rvSkeleton').classList.add('active');
+  var url = '/api/features/reviews' + (userId ? '/' + userId : '');
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      document.getElementById('rvSkeleton').classList.remove('active');
+      reviews = data.reviews || data || [];
+      if (Array.isArray(reviews) && reviews.length) { renderSummary(reviews); renderReviews(reviews); }
+      else { document.getElementById('rvEmpty').style.display = ''; }
+    })
+    .catch(function() {
+      document.getElementById('rvSkeleton').classList.remove('active');
+      document.getElementById('rvEmpty').style.display = '';
+    });
+}
+
+function renderSummary(list) {
+  document.getElementById('rvSummarySection').style.display = '';
+  var total = list.length;
+  var sum = list.reduce(function(a, r) { return a + (r.rating || 0); }, 0);
+  var avg = total ? (sum / total).toFixed(1) : '0.0';
+  document.getElementById('avgRating').textContent = avg;
+  document.getElementById('totalCount').textContent = total + ' review' + (total !== 1 ? 's' : '');
+  for (var i = 1; i <= 5; i++) {
+    var count = list.filter(function(r) { return r.rating === i; }).length;
+    var pct = total ? Math.round((count / total) * 100) : 0;
+    document.getElementById('bar' + i).style.width = pct + '%';
+    document.getElementById('count' + i).textContent = count;
+  }
+}
+
+function renderReviews(list) {
+  var container = document.getElementById('reviewList');
+  container.innerHTML = '';
+  list.forEach(function(r) {
+    var stars = '';
+    for (var i = 1; i <= 5; i++) stars += '<i class="fas fa-star' + (i <= (r.rating || 0) ? '' : ' empty') + '"></i>';
+    var name = r.reviewer_name || r.user_name || r.username || 'Anonymous';
+    var initials = name.charAt(0).toUpperCase();
+    var date = r.date || r.created_at || '';
+    if (date) { try { date = new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }); } catch(e) {} }
+    container.innerHTML += '<div class="rv-card"><div class="rv-avatar">' + esc(initials) + '</div><div class="rv-body"><div class="rv-meta"><span class="rv-name">' + esc(name) + '</span><span class="rv-date">' + esc(date) + '</span></div><div class="rv-stars">' + stars + '</div><p class="rv-comment">' + esc(r.comment || r.text || '') + '</p></div></div>';
+  });
+}
+
+function sortReviews(type) {
+  var sorted = reviews.slice();
+  if (type === 'highest') sorted.sort(function(a, b) { return (b.rating || 0) - (a.rating || 0); });
+  else if (type === 'lowest') sorted.sort(function(a, b) { return (a.rating || 0) - (b.rating || 0); });
+  else sorted.sort(function(a, b) { return new Date(b.date || b.created_at || 0) - new Date(a.date || a.created_at || 0); });
+  renderReviews(sorted);
+}
+
+function openReviewModal() {
+  modalRating = 0;
+  document.getElementById('reviewComment').value = '';
+  updateModalStars(0);
+  document.getElementById('reviewModalOverlay').classList.add('active');
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModalOverlay').classList.remove('active');
+}
+
+function setModalStar(val) {
+  modalRating = val;
+  updateModalStars(val);
+}
+
+function updateModalStars(val) {
+  document.querySelectorAll('#modalStars i').forEach(function(star) {
+    star.classList.toggle('active', parseInt(star.dataset.val) <= val);
+  });
+}
+
+function submitReview() {
+  if (!modalRating) { showToast('Please select a rating.', 'warning'); return; }
+  var comment = document.getElementById('reviewComment').value.trim();
+  if (!comment) { showToast('Please write a comment.', 'warning'); return; }
+  var btn = document.getElementById('submitReviewBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+  fetch('/api/features/reviews', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rating: modalRating, comment: comment, user_id: userId })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      closeReviewModal();
+      showToast(data.message || 'Review submitted!', 'success');
+      loadReviews();
+    })
+    .catch(function() { showToast('Failed to submit review.', 'error'); })
+    .finally(function() { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit'; });
+}
+
+function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+loadReviews();
+</script>
+{% endblock %}

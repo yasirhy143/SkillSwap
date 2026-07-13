@@ -19,6 +19,9 @@ function initializeApp() {
         
         // Initialize enhanced search
         initializeEnhancedSearch();
+
+        // Load platform announcements
+        loadAnnouncements();
         
     } catch (error) {
         console.error('Error initializing app:', error);
@@ -39,7 +42,6 @@ function initializeDOMElements() {
         searchForm: document.getElementById('searchForm'),
         searchSuggestions: document.getElementById('searchSuggestions'),
         clearFiltersBtn: document.getElementById('clearFiltersBtn'),
-        backToTop: document.getElementById('backToTop'),
         emptyState: document.getElementById('emptyState'),
         userGrid: document.getElementById('userGrid'),
         resultsCount: document.querySelector('.results-count')
@@ -211,14 +213,18 @@ function initializeEventListeners() {
     if (mobileMenuBtn) {
         mobileMenuBtn.addEventListener('click', toggleMobileMenu);
     }
-    
-    // Back to top button
-    const backToTop = document.getElementById('backToTop');
-    if (backToTop) {
-        backToTop.addEventListener('click', scrollToTop);
+
+    // Mobile menu close button
+    const mobileMenuClose = document.getElementById('mobileMenuClose');
+    if (mobileMenuClose) {
+        mobileMenuClose.addEventListener('click', toggleMobileMenu);
     }
-    
-    window.addEventListener('scroll', toggleBackToTop);
+
+    // Mobile menu overlay click to close
+    const mobileMenuOverlay = document.getElementById('mobileMenuOverlay');
+    if (mobileMenuOverlay) {
+        mobileMenuOverlay.addEventListener('click', toggleMobileMenu);
+    }
     
     // Bookmark buttons
     document.addEventListener('click', function(e) {
@@ -246,7 +252,7 @@ function initializeEventListeners() {
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         
         if (mobileMenu && mobileMenu.classList.contains('active') && 
-            !mobileMenu.contains(e.target) && 
+            !mobileMenu.querySelector('.mobile-menu-content').contains(e.target) && 
             !mobileMenuBtn.contains(e.target)) {
             toggleMobileMenu();
         }
@@ -298,23 +304,9 @@ function handleBookmarkClick(button) {
 }
 
 // Utility Functions
-function toggleBackToTop() {
-    const backToTop = document.getElementById('backToTop');
-    if (!backToTop) return;
-    
-    if (window.pageYOffset > 300) {
-        backToTop.classList.add('visible');
-    } else {
-        backToTop.classList.remove('visible');
-    }
-}
+function toggleBackToTop() {}
 
-function scrollToTop() {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
-}
+function scrollToTop() {}
 
 function showToast(message, type = 'info') {
     // Create toast element
@@ -468,6 +460,30 @@ if (!document.querySelector('#app-animations')) {
         }
     `;
     document.head.appendChild(style);
+}
+
+async function loadAnnouncements() {
+    const banner = document.getElementById('announcementBanner');
+    if (!banner) return;
+
+    try {
+        const res = await fetch('/api/announcements');
+        const data = await res.json();
+        if (data.status !== 'success' || !data.announcements?.length) return;
+
+        banner.innerHTML = data.announcements.map(ann => `
+            <div class="announcement-item ${ann.type}">
+                <i class="fas fa-bullhorn"></i>
+                <div>
+                    <strong>${ann.title}</strong>
+                    <span>${ann.message}</span>
+                </div>
+            </div>
+        `).join('');
+        banner.classList.remove('hidden');
+    } catch (e) {
+        console.log('No announcements to show');
+    }
 }
 
 console.log("🎉 Enhanced SkillSwap module loaded!");

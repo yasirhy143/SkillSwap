@@ -1,0 +1,147 @@
+<!-- dashboard_stats.html - Dashboard Widget showing coins, achievements, trust score -->
+
+<div class="dashboard-stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl);">
+  
+  <!-- Coins Card -->
+  <div class="stat-card card" id="coinsCard" style="position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(251, 158, 11, 0.1); border-radius: 50%;"></div>
+    <div style="position: relative; z-index: 1;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md);">
+        <h3 style="margin: 0; font-size: var(--font-size-lg);">Skill Coins</h3>
+        <i class="fas fa-coins" style="font-size: 24px; color: var(--color-warning);"></i>
+      </div>
+      <div style="font-size: var(--font-size-4xl); font-weight: 800; color: var(--color-warning); margin-bottom: var(--space-sm);" id="coinsCount">0</div>
+      <div style="font-size: var(--font-size-sm); color: var(--color-text-secondary-light);" id="coinsLevel">New Member</div>
+      <div style="margin-top: var(--space-md); font-size: var(--font-size-xs); color: var(--color-text-tertiary-light);">
+        Earn coins by completing swaps and gaining ratings
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Card -->
+  <div class="stat-card card" id="achievementsCard" style="position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(168, 85, 247, 0.1); border-radius: 50%;"></div>
+    <div style="position: relative; z-index: 1;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md);">
+        <h3 style="margin: 0; font-size: var(--font-size-lg);">Achievements</h3>
+        <i class="fas fa-trophy" style="font-size: 24px; color: #a855f7;"></i>
+      </div>
+      <div style="font-size: var(--font-size-4xl); font-weight: 800; color: #a855f7; margin-bottom: var(--space-sm);" id="achievementCount">0</div>
+      <div style="display: flex; gap: var(--space-sm); margin-top: var(--space-md);" id="achievementsList">
+        <span style="font-size: 20px;">🎯</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust Score Card -->
+  <div class="stat-card card" id="trustScoreCard" style="position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(59, 130, 246, 0.1); border-radius: 50%;"></div>
+    <div style="position: relative; z-index: 1;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-md);">
+        <h3 style="margin: 0; font-size: var(--font-size-lg);">Trust Score</h3>
+        <i class="fas fa-shield-alt" style="font-size: 24px; color: #3b82f6;"></i>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+        <div style="font-size: var(--font-size-4xl); font-weight: 800; color: #3b82f6;" id="trustScoreValue">0</div>
+        <span style="color: var(--color-text-secondary-light);">/100</span>
+      </div>
+      <div style="width: 100%; height: 4px; background: var(--color-border-light); border-radius: 2px; overflow: hidden;">
+        <div style="height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); width: 0%;" id="trustScoreBar"></div>
+      </div>
+      <div style="margin-top: var(--space-sm); font-size: var(--font-size-xs); color: var(--color-text-tertiary-light);" id="trustScoreLevel">New Member</div>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="stat-card card" id="quickStatsCard" style="position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(16, 185, 129, 0.1); border-radius: 50%;"></div>
+    <div style="position: relative; z-index: 1;">
+      <h3 style="margin: 0 0 var(--space-md) 0; font-size: var(--font-size-lg);">Quick Stats</h3>
+      <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--color-text-secondary-light);">Completed Swaps</span>
+          <span style="font-weight: 700; color: var(--color-primary);" id="completedSwaps">0</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--color-text-secondary-light);">Average Rating</span>
+          <span style="font-weight: 700; color: var(--color-success);" id="avgRating">0.0 ⭐</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: var(--color-text-secondary-light);">Teaching Hours</span>
+          <span style="font-weight: 700; color: #f59e0b;" id="teachingHours">0h</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Fetch and display dashboard stats
+async function loadDashboardStats() {
+  try {
+    // Fetch coins
+    const coinsRes = await fetch('/api/features/coins/balance');
+    if (coinsRes.ok) {
+      const coinsData = await coinsRes.json();
+      if (coinsData.status === 'success') {
+        document.getElementById('coinsCount').textContent = coinsData.data.coins.toLocaleString();
+        document.getElementById('coinsLevel').textContent = coinsData.data.level;
+      }
+    }
+
+    // Fetch achievements
+    const achievementsRes = await fetch('/api/features/achievements');
+    if (achievementsRes.ok) {
+      const achievementsData = await achievementsRes.json();
+      if (achievementsData.status === 'success') {
+        const achievements = achievementsData.data.achievements;
+        document.getElementById('achievementCount').textContent = achievements.length;
+        
+        if (achievements.length > 0) {
+          const icons = achievements.map(a => a.icon).join('');
+          document.getElementById('achievementsList').innerHTML = icons;
+        }
+      }
+    }
+
+    // Fetch trust score
+    const trustRes = await fetch('/api/features/trust-score');
+    if (trustRes.ok) {
+      const trustData = await trustRes.json();
+      if (trustData.status === 'success') {
+        const score = trustData.data.trust_score;
+        document.getElementById('trustScoreValue').textContent = Math.round(score);
+        document.getElementById('trustScoreLevel').textContent = trustData.data.level;
+        document.getElementById('trustScoreBar').style.width = score + '%';
+      }
+    }
+  } catch (error) {
+    console.error('Error loading dashboard stats:', error);
+  }
+}
+
+// Load stats when page is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', loadDashboardStats);
+} else {
+  loadDashboardStats();
+}
+</script>
+
+<style>
+  .stat-card {
+    transition: all var(--transition-base);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-stats-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

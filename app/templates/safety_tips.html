@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Safety Tips | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Safety Tips</h1>
+  <p>Your safety is our top priority. Follow these tips for a secure experience.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Safety Tips</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Stay Safe on SkillSwap</h2>
+    <p>Follow these guidelines to protect yourself and others in our community.</p>
+  </div>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fas fa-user-check"></i></div>
+      <h3>Verify Users</h3>
+      <p>Check user profiles, reviews, and ratings before accepting swap requests. Look for verified badges and completed swaps in their history.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-map-pin"></i></div>
+      <h3>Meet Safely</h3>
+      <p>If meeting in person, always choose a public place. Tell a friend or family member where you're going. Consider video calls first to build trust.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#ef4444,#dc2626)"><i class="fas fa-key"></i></div>
+      <h3>Never Share Passwords</h3>
+      <p>Never share your SkillSwap password, banking details, or personal identification documents with anyone — including other users.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-exclamation-triangle"></i></div>
+      <h3>Report Suspicious Activity</h3>
+      <p>If a user behaves suspiciously, asks for money, or makes you uncomfortable, report them immediately. We take all reports seriously.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fas fa-user-secret"></i></div>
+      <h3>Protect Personal Information</h3>
+      <p>Don't share your home address, workplace, or financial details in chat. Keep conversations focused on learning and skill exchange.</p>
+    </div>
+    <div class="info-card">
+      <div class="card-icon" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-book"></i></div>
+      <h3>Follow Community Rules</h3>
+      <p>Read and follow our Community Guidelines. They exist to protect you and ensure a positive experience for everyone on the platform.</p>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="section-header">
+      <h2>Emergency Contacts</h2>
+      <p>If you're in immediate danger, contact local authorities first.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">15</span><span class="stat-label">Police (Pakistan)</span></div>
+      <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">1122</span><span class="stat-label">Rescue (Pakistan)</span></div>
+      <div class="stat-item"><span class="stat-number" style="font-size:1.5rem">+92 300 1234567</span><span class="stat-label">SkillSwap Support</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="cta-banner" style="background:linear-gradient(135deg,#10b981,#059669)">
+    <h2>Report a Safety Concern</h2>
+    <p>If you've experienced or witnessed unsafe behavior, please let us know immediately.</p>
+    <a href="{{ url_for('main.contact_page') }}" class="cta-btn"><i class="fas fa-flag"></i> Report Now</a>
+  </div>
+</section>
+{% endblock %}

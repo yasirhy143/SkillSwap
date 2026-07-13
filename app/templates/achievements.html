@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements - SkillSwap{% endblock %}
+
+{% block css %}
+<style>
+  .ach-header { text-align: center; margin-bottom: var(--space-2xl); }
+  .ach-header h2 { margin-bottom: var(--space-sm); }
+  .ach-header p { color: var(--color-text-secondary-light); font-size: var(--font-size-sm); }
+  .ach-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+  .ach-badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+  .ach-badge-item { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--space-lg); border-radius: var(--radius-xl); background: var(--color-bg-light); border: 1px solid var(--color-border-light); transition: all var(--transition-base); cursor: default; }
+  .ach-badge-item:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .ach-badge-item.locked { opacity: 0.45; filter: grayscale(0.6); }
+  .ach-badge-item.locked:hover { opacity: 0.65; filter: grayscale(0.3); }
+  .ach-badge-item.earned { border-color: var(--color-primary-light); }
+  .ach-badge-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: var(--font-size-2xl); margin-bottom: var(--space-md); transition: transform var(--transition-base); }
+  .ach-badge-item:hover .ach-badge-icon { transform: scale(1.1); }
+  .ach-badge-icon.gold { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
+  .ach-badge-icon.silver { background: linear-gradient(135deg, #e5e7eb, #d1d5db); color: #374151; box-shadow: 0 4px 12px rgba(156,163,175,0.3); }
+  .ach-badge-icon.bronze { background: linear-gradient(135deg, #fed7aa, #fdba74); color: #9a3412; box-shadow: 0 4px 12px rgba(249,115,22,0.3); }
+  .ach-badge-icon.default { background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary)); color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+  .ach-badge-icon.locked-icon { background: var(--color-bg-secondary-light); color: var(--color-text-tertiary-light); box-shadow: none; }
+  .ach-badge-name { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); margin-bottom: var(--space-xs); }
+  .ach-badge-desc { font-size: var(--font-size-xs); color: var(--color-text-secondary-light); margin-bottom: var(--space-xs); line-height: 1.4; }
+  .ach-badge-date { font-size: 0.65rem; color: var(--color-text-tertiary-light); }
+  .ach-section-title { font-size: var(--font-size-lg); font-weight: 700; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-sm); }
+  .ach-progress-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-2xl); }
+  .ach-progress-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-lg); }
+  .ach-progress-icon { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--color-bg-secondary-light); color: var(--color-text-tertiary-light); }
+  .ach-progress-info { flex: 1; min-width: 0; }
+  .ach-progress-name { font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); margin-bottom: var(--space-xs); }
+  .ach-progress-bar { height: 6px; border-radius: 999px; background: var(--color-bg-secondary-light); overflow: hidden; }
+  .ach-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--color-primary), #818cf8); transition: width 0.6s ease; }
+  .ach-progress-pct { font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); margin-top: 2px; text-align: right; }
+  @keyframes badgeReveal { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+  .ach-badge-item.reveal { animation: badgeReveal 0.5s ease-out forwards; }
+  .ach-badge-item:nth-child(1) { animation-delay: 0.05s; }
+  .ach-badge-item:nth-child(2) { animation-delay: 0.1s; }
+  .ach-badge-item:nth-child(3) { animation-delay: 0.15s; }
+  .ach-badge-item:nth-child(4) { animation-delay: 0.2s; }
+  .ach-badge-item:nth-child(5) { animation-delay: 0.25s; }
+  .ach-badge-item:nth-child(6) { animation-delay: 0.3s; }
+  .ach-badge-item:nth-child(7) { animation-delay: 0.35s; }
+  .ach-badge-item:nth-child(8) { animation-delay: 0.4s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); max-width: 1000px;">
+
+  <div class="ach-header">
+    <h2><i class="fas fa-trophy" style="color: #fbbf24;"></i> Achievements</h2>
+    <p>Track your progress and unlock badges as you learn and teach</p>
+  </div>
+
+  <div id="skeletonLoader">
+    <div class="ach-stats">
+      <div class="skeleton skeleton-card" style="height:100px;"></div>
+      <div class="skeleton skeleton-card" style="height:100px;"></div>
+      <div class="skeleton skeleton-card" style="height:100px;"></div>
+    </div>
+    <div class="ach-badge-grid">
+      {% for i in range(8) %}
+      <div style="display:flex;flex-direction:column;align-items:center;padding:var(--space-lg);">
+        <div class="skeleton" style="width:64px;height:64px;border-radius:50%;margin-bottom:var(--space-md);"></div>
+        <div class="skeleton skeleton-text" style="width:80px;margin-bottom:4px;"></div>
+        <div class="skeleton skeleton-text" style="width:60px;"></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="achievementsContent" style="display:none;">
+
+    <div class="ach-stats" id="statsSummary">
+      <div class="stat-card">
+        <div class="stat-card-header"><div class="stat-icon primary"><i class="fas fa-exchange-alt"></i></div></div>
+        <div class="stat-number" id="statSwaps">0</div>
+        <div class="stat-label">Total Swaps</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header"><div class="stat-icon success"><i class="fas fa-clock"></i></div></div>
+        <div class="stat-number" id="statHours">0</div>
+        <div class="stat-label">Hours Taught</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-header"><div class="stat-icon warning"><i class="fas fa-star"></i></div></div>
+        <div class="stat-number" id="statRating">--</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+
+    <div class="ach-section-title"><i class="fas fa-medal" style="color:var(--color-primary);"></i> Earned Badges</div>
+    <div id="earnedGrid" class="ach-badge-grid"></div>
+
+    <div id="earnedEmpty" class="empty-state" style="display:none;padding:var(--space-xl) var(--space-md);">
+      <div class="empty-state-icon"><i class="fas fa-award"></i></div>
+      <h4 class="empty-state-title">No Badges Earned Yet</h4>
+      <p class="empty-state-text">Complete swaps, teach skills, and help others to unlock your first badge!</p>
+    </div>
+
+    <div class="ach-section-title" style="margin-top:var(--space-2xl);"><i class="fas fa-lock" style="color:var(--color-text-tertiary-light);"></i> Locked Badges</div>
+    <div id="lockedGrid" class="ach-badge-grid"></div>
+
+    <div class="ach-section-title" style="margin-top:var(--space-2xl);"><i class="fas fa-forward" style="color:var(--color-primary);"></i> Next Up</div>
+    <div id="progressGrid" class="ach-progress-grid"></div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function() {
+  var skeletonLoader = document.getElementById('skeletonLoader');
+  var content = document.getElementById('achievementsContent');
+
+  var tierClasses = { gold: 'gold', silver: 'silver', bronze: 'bronze' };
+
+  function renderAchievements(data) {
+    skeletonLoader.style.display = 'none';
+    content.style.display = 'block';
+
+    var stats = data.stats || {};
+    document.getElementById('statSwaps').textContent = stats.total_swaps || 0;
+    document.getElementById('statHours').textContent = stats.hours_taught || 0;
+    document.getElementById('statRating').textContent = stats.avg_rating ? stats.avg_rating.toFixed(1) : '--';
+
+    var earned = (data.achievements || []).filter(function(a) { return a.earned; });
+    var locked = (data.achievements || []).filter(function(a) { return !a.earned; });
+    var progress = data.progress || [];
+
+    var earnedGrid = document.getElementById('earnedGrid');
+    var earnedEmpty = document.getElementById('earnedEmpty');
+
+    if (earned.length === 0) {
+      earnedGrid.style.display = 'none';
+      earnedEmpty.style.display = 'flex';
+    } else {
+      earnedGrid.style.display = 'grid';
+      earnedEmpty.style.display = 'none';
+      earnedGrid.innerHTML = earned.map(function(a) {
+        var iconClass = tierClasses[a.tier] || 'default';
+        var dateStr = a.date_earned || a.earned_date || '';
+        return '<div class="ach-badge-item earned reveal" style="opacity:0;">'
+          + '<div class="ach-badge-icon ' + iconClass + '"><i class="fas ' + (a.icon || 'fa-star') + '"></i></div>'
+          + '<div class="ach-badge-name">' + (a.name || 'Badge') + '</div>'
+          + '<div class="ach-badge-desc">' + (a.description || '') + '</div>'
+          + (dateStr ? '<div class="ach-badge-date"><i class="fas fa-calendar-alt"></i> ' + dateStr + '</div>' : '')
+          + '</div>';
+      }).join('');
+    }
+
+    var lockedGrid = document.getElementById('lockedGrid');
+    if (locked.length === 0) {
+      lockedGrid.innerHTML = '<p style="color:var(--color-text-tertiary-light);font-size:var(--font-size-sm);grid-column:1/-1;text-align:center;padding:var(--space-xl);">You have unlocked all available badges!</p>';
+    } else {
+      lockedGrid.innerHTML = locked.map(function(a) {
+        return '<div class="ach-badge-item locked">'
+          + '<div class="ach-badge-icon locked-icon"><i class="fas fa-lock"></i></div>'
+          + '<div class="ach-badge-name">' + (a.name || 'Badge') + '</div>'
+          + '<div class="ach-badge-desc">' + (a.description || '') + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    var progressGrid = document.getElementById('progressGrid');
+    if (progress.length === 0) {
+      progressGrid.innerHTML = '<p style="color:var(--color-text-tertiary-light);font-size:var(--font-size-sm);grid-column:1/-1;text-align:center;padding:var(--space-xl);">Keep going to see your next achievements!</p>';
+    } else {
+      progressGrid.innerHTML = progress.map(function(p) {
+        var pct = Math.min(Math.round(((p.current || 0) / (p.target || 1)) * 100), 100);
+        return '<div class="ach-progress-item">'
+          + '<div class="ach-progress-icon"><i class="fas ' + (p.icon || 'fa-flag') + '"></i></div>'
+          + '<div class="ach-progress-info">'
+          + '<div class="ach-progress-name">' + (p.name || 'Achievement') + '</div>'
+          + '<div class="ach-progress-bar"><div class="ach-progress-fill" style="width:' + pct + '%;"></div></div>'
+          + '<div class="ach-progress-pct">' + (p.current || 0) + ' / ' + (p.target || 0) + '</div>'
+          + '</div></div>';
+      }).join('');
+    }
+  }
+
+  fetch('/api/features/achievements')
+    .then(function(r) { return r.json(); })
+    .then(function(data) { renderAchievements(data); })
+    .catch(function() {
+      skeletonLoader.style.display = 'none';
+      content.style.display = 'block';
+    });
+})();
+</script>
+{% endblock %}

@@ -12,6 +12,24 @@
 </head>
 <body>
   <div class="container">
+    <!-- Welcome Banner for New Users -->
+    {% if user_data.isNewUser %}
+    <div class="welcome-banner">
+      <div class="welcome-content">
+        <div class="welcome-icon">
+          <i class="fas fa-rocket"></i>
+        </div>
+        <div class="welcome-text">
+          <h2>Welcome to SkillSwap!</h2>
+          <p>Let's get started by adding the skills you want to offer. After adding your skills, you'll take a quick verification test to showcase your expertise.</p>
+        </div>
+        <button class="btn-get-started" onclick="enableEditMode()">
+          <i class="fas fa-plus"></i> Add Your Skills
+        </button>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Header Section -->
     <div class="header">
       <div class="header-left">
@@ -35,6 +53,73 @@
         <div class="user-avatar-container">
           <img src="{{ user_data.photo_url or '/static/default-profile.png' }}" class="user-avatar" alt="User Avatar">
           <div class="online-status"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions, Trust Score & Wallet Row -->
+    <div class="dashboard-row">
+      <div class="card trust-card">
+        <div class="card-header">
+          <i class="fas fa-shield-alt"></i>
+          <h3>Trust Score</h3>
+        </div>
+        <div class="card-body">
+          <div class="trust-bar" id="trustBar">
+            <div class="trust-circle">
+              <svg viewBox="0 0 120 120" class="trust-ring">
+                <circle cx="60" cy="60" r="54" class="trust-ring-bg"/>
+                <circle cx="60" cy="60" r="54" class="trust-ring-fill trust-bar-fill" id="trustRingFill" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+              </svg>
+              <div class="trust-percent" id="trustPercent">--</div>
+            </div>
+            <div class="trust-info">
+              <span class="trust-level" id="trustLevel">Loading...</span>
+              <span class="trust-label">Trust Level</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card coin-card">
+        <div class="card-header">
+          <i class="fas fa-coins"></i>
+          <h3>Skill Coins</h3>
+        </div>
+        <div class="card-body">
+          <div class="wallet-summary" id="walletSummary">
+            <div class="coin-icon-wrap">
+              <i class="fas fa-coins coin-badge"></i>
+            </div>
+            <div class="coin-details">
+              <span class="coin-count" id="coinCount">--</span>
+              <span class="coin-level-badge" id="coinLevel">Level --</span>
+            </div>
+            <a href="/wallet" class="wallet-link">View Wallet <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card actions-card">
+        <div class="card-header">
+          <i class="fas fa-bolt"></i>
+          <h3>Quick Actions</h3>
+        </div>
+        <div class="card-body">
+          <div class="quick-actions-grid">
+            <a href="/resume" class="btn-gradient quick-action-btn">
+              <i class="fas fa-file-alt"></i> Generate Resume
+            </a>
+            <a href="/portfolio" class="btn-gradient quick-action-btn">
+              <i class="fas fa-briefcase"></i> Generate Portfolio
+            </a>
+            <a href="/certificates" class="btn-gradient quick-action-btn">
+              <i class="fas fa-certificate"></i> View Certificates
+            </a>
+            <a href="/roadmap" class="btn-gradient quick-action-btn">
+              <i class="fas fa-map"></i> View Roadmap
+            </a>
+          </div>
         </div>
       </div>
     </div>
@@ -181,6 +266,11 @@
                       {% for skill in user_data.offeredSkill %}
                         <div class="skill-tag" data-skill="{{ skill }}">
                           {{ skill }}
+                          {% if user_data.skillVerifications and user_data.skillVerifications.get(skill) and user_data.skillVerifications[skill].get('skillVerified') %}
+                          <span class="verification-badge" title="Verified Skill">
+                            <i class="fas fa-check-circle"></i>
+                          </span>
+                          {% endif %}
                           <span class="remove-skill" style="display: none;">&times;</span>
                         </div>
                       {% endfor %}
@@ -188,6 +278,22 @@
                   </div>
                   <input type="hidden" name="offeredSkill" id="offeredSkillHidden" value="{{ user_data.offeredSkill | join(',') }}">
                 </div>
+                
+                <!-- Skill Verification Section -->
+                {% if user_data.verificationStatus and user_data.verificationStatus.needsVerification %}
+                <div class="verification-alert">
+                  <div class="alert-content">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                      <strong>Verify Your Skills</strong>
+                      <p>You have {{ user_data.verificationStatus.unverifiedSkills|length }} skill(s) pending verification. Verified skills are more trusted by other users.</p>
+                    </div>
+                    <a href="{{ url_for('main.verify_skills_page') }}" class="btn-verify-skills">
+                      <i class="fas fa-check-circle"></i> Verify Now
+                    </a>
+                  </div>
+                </div>
+                {% endif %}
               </div>
 
               <div class="form-group">
@@ -802,6 +908,47 @@
         </div>
       </div>
 
+      <!-- Badges / Achievements Row -->
+      <div class="badges-section" id="badgesSection">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-medal"></i>
+            <h3>Earned Badges</h3>
+          </div>
+          <div class="card-body">
+            <div class="badges-scroll" id="badgesScroll">
+              <div class="badges-loading">Loading badges...</div>
+            </div>
+            <a href="/achievements" class="view-all-link">View All Achievements <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Section -->
+      <div class="reviews-section" id="reviewsSection">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-star"></i>
+            <h3>Reviews</h3>
+          </div>
+          <div class="card-body">
+            <div class="reviews-summary" id="reviewsSummary">
+              <div class="reviews-overview">
+                <div class="rating-display">
+                  <span class="rating-number" id="avgRating">--</span>
+                  <div class="rating-stars" id="ratingStars"></div>
+                  <span class="rating-count" id="reviewCount">0 reviews</span>
+                </div>
+              </div>
+              <div class="reviews-list" id="reviewsList">
+                <div class="reviews-loading">Loading reviews...</div>
+              </div>
+            </div>
+            <a href="/reviews" class="view-all-link">View All Reviews <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+
       <div class="form-actions" id="formActions" style="display: none;">
         <button type="submit" class="btn-save">
           <i class="fas fa-save"></i> Save Changes
@@ -1132,5 +1279,144 @@
   <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
   <script src="{{ url_for('static', filename='js/skills-data.js') }}"></script>
   <script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+  <script>
+    (function() {
+      window.userId = '{{ user_data.id or user_data.uid or "" }}';
+      var userId = window.userId;
+
+      function fetchTrustScore() {
+        fetch('/api/features/trust-score')
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data || data.error) return;
+            var pct = data.score || 0;
+            var level = data.level || 'New Member';
+            var circumference = 339.292;
+            var offset = circumference - (pct / 100) * circumference;
+            var fill = document.getElementById('trustRingFill');
+            if (fill) {
+              fill.style.strokeDashoffset = offset;
+              if (pct >= 75) fill.style.stroke = '#10b981';
+              else if (pct >= 40) fill.style.stroke = '#f59e0b';
+              else fill.style.stroke = '#6366f1';
+            }
+            var pctEl = document.getElementById('trustPercent');
+            if (pctEl) pctEl.textContent = pct + '%';
+            var levelEl = document.getElementById('trustLevel');
+            if (levelEl) levelEl.textContent = level;
+          })
+          .catch(function() {});
+      }
+
+      function fetchCoins() {
+        fetch('/api/features/coins/balance')
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data || data.error) return;
+            var countEl = document.getElementById('coinCount');
+            if (countEl) countEl.textContent = data.balance || 0;
+            var levelEl = document.getElementById('coinLevel');
+            if (levelEl) levelEl.textContent = 'Level ' + (data.level || 1);
+          })
+          .catch(function() {});
+      }
+
+      function fetchBadges() {
+        fetch('/api/features/achievements')
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            var container = document.getElementById('badgesScroll');
+            if (!container) return;
+            var badges = data.badges || data.achievements || [];
+            if (!badges.length) {
+              container.innerHTML = '<div class="no-badges">No badges earned yet</div>';
+              return;
+            }
+            var html = '';
+            var display = badges.slice(0, 10);
+            for (var i = 0; i < display.length; i++) {
+              var b = display[i];
+              html += '<div class="achievement-badge" title="' + (b.name || b.title || '') + '">'
+                + '<div class="badge-icon"><i class="fas ' + (b.icon || 'fa-award') + '"></i></div>'
+                + '<span class="badge-name">' + (b.name || b.title || 'Badge') + '</span>'
+                + '</div>';
+            }
+            container.innerHTML = html;
+          })
+          .catch(function() {
+            var c = document.getElementById('badgesScroll');
+            if (c) c.innerHTML = '<div class="no-badges">Could not load badges</div>';
+          });
+      }
+
+      function fetchReviews() {
+        if (!userId) return;
+        fetch('/api/features/reviews/' + userId)
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (!data) return;
+            var avg = data.average_rating || data.averageRating || 0;
+            var total = data.total_reviews || data.totalReviews || 0;
+            var reviews = data.reviews || [];
+
+            var avgEl = document.getElementById('avgRating');
+            if (avgEl) avgEl.textContent = avg ? avg.toFixed(1) : '--';
+
+            var countEl = document.getElementById('reviewCount');
+            if (countEl) countEl.textContent = total + ' review' + (total !== 1 ? 's' : '');
+
+            var starsEl = document.getElementById('ratingStars');
+            if (starsEl) {
+              var fullStars = Math.floor(avg);
+              var halfStar = avg - fullStars >= 0.5;
+              var s = '';
+              for (var i = 0; i < 5; i++) {
+                if (i < fullStars) s += '<i class="fas fa-star"></i>';
+                else if (i === fullStars && halfStar) s += '<i class="fas fa-star-half-alt"></i>';
+                else s += '<i class="far fa-star"></i>';
+              }
+              starsEl.innerHTML = s;
+            }
+
+            var listEl = document.getElementById('reviewsList');
+            if (!listEl) return;
+            if (!reviews.length) {
+              listEl.innerHTML = '<div class="no-reviews">No reviews yet</div>';
+              return;
+            }
+            var last3 = reviews.slice(0, 3);
+            var html = '';
+            for (var j = 0; j < last3.length; j++) {
+              var rev = last3[j];
+              var rStars = '';
+              var rRating = rev.rating || 0;
+              for (var k = 0; k < 5; k++) {
+                rStars += k < rRating
+                  ? '<i class="fas fa-star"></i>'
+                  : '<i class="far fa-star"></i>';
+              }
+              html += '<div class="review-card">'
+                + '<div class="review-header">'
+                + '<span class="review-author">' + (rev.reviewer_name || rev.author || 'Anonymous') + '</span>'
+                + '<span class="review-stars">' + rStars + '</span>'
+                + '</div>'
+                + '<p class="review-text">' + (rev.comment || rev.text || '') + '</p>'
+                + '<span class="review-date">' + (rev.date || rev.created_at || '') + '</span>'
+                + '</div>';
+            }
+            listEl.innerHTML = html;
+          })
+          .catch(function() {
+            var c = document.getElementById('reviewsList');
+            if (c) c.innerHTML = '<div class="no-reviews">Could not load reviews</div>';
+          });
+      }
+
+      fetchTrustScore();
+      fetchCoins();
+      fetchBadges();
+      fetchReviews();
+    })();
+  </script>
 </body>
 </html>

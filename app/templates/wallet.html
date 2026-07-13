@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Wallet - SkillSwap{% endblock %}
+
+{% block css %}
+<style>
+  .wallet-hero { background: linear-gradient(135deg, #1e293b, #334155); border-radius: var(--radius-xl); padding: var(--space-2xl); color: white; text-align: center; position: relative; overflow: hidden; margin-bottom: var(--space-2xl); }
+  .wallet-hero::after { content: ''; position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(251,191,36,0.12); }
+  .wallet-hero::before { content: ''; position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; border-radius: 50%; background: rgba(99,102,241,0.1); }
+  .wallet-balance-icon { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #fde68a, #fbbf24); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md); font-size: 32px; color: #78350f; box-shadow: 0 4px 20px rgba(245,158,11,0.4); position: relative; z-index: 1; }
+  .wallet-balance-amount { font-size: 3rem; font-weight: 800; font-family: 'Poppins', sans-serif; margin-bottom: var(--space-xs); position: relative; z-index: 1; }
+  .wallet-balance-label { font-size: var(--font-size-sm); opacity: 0.7; position: relative; z-index: 1; }
+  .level-card { background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-xl); padding: var(--space-xl); margin-bottom: var(--space-2xl); }
+  .level-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+  .level-badge { display: inline-flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-lg); border-radius: var(--radius-full); font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); }
+  .level-badge.bronze { background: linear-gradient(135deg, #fed7aa, #fdba74); color: #9a3412; }
+  .level-badge.silver { background: linear-gradient(135deg, #e5e7eb, #d1d5db); color: #374151; }
+  .level-badge.gold { background: linear-gradient(135deg, #fde68a, #fbbf24); color: #78350f; }
+  .level-badge.platinum { background: linear-gradient(135deg, #c7d2fe, #a5b4fc); color: #3730a3; }
+  .level-progress-bar { height: 10px; border-radius: 999px; background: var(--color-bg-secondary-light); overflow: hidden; margin-bottom: var(--space-sm); }
+  .level-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--color-primary), #818cf8); transition: width 0.8s ease; }
+  .level-progress-labels { display: flex; justify-content: space-between; font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); }
+  .benefits-list { list-style: none; padding: 0; margin-top: var(--space-lg); }
+  .benefits-list li { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; font-size: var(--font-size-sm); color: var(--color-text-secondary-light); }
+  .benefits-list li i { color: var(--color-success); }
+  .section-title { font-size: var(--font-size-xl); font-weight: 700; margin-bottom: var(--space-lg); display: flex; align-items: center; gap: var(--space-sm); }
+  .earn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+  .earn-card { background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-xl); padding: var(--space-xl); text-align: center; transition: all var(--transition-base); }
+  .earn-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--color-primary-light); }
+  .earn-card-icon { width: 56px; height: 56px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin: 0 auto var(--space-md); font-size: var(--font-size-2xl); }
+  .earn-card-amount { font-weight: var(--font-weight-bold); font-size: var(--font-size-lg); margin-bottom: var(--space-xs); }
+  .earn-card-desc { font-size: var(--font-size-sm); color: var(--color-text-secondary-light); }
+  .redeem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-lg); margin-bottom: var(--space-2xl); }
+  .redeem-card { background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-xl); padding: var(--space-xl); display: flex; align-items: center; gap: var(--space-lg); transition: all var(--transition-base); }
+  .redeem-card:hover { box-shadow: var(--shadow-md); }
+  .redeem-icon { width: 52px; height: 52px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; font-size: var(--font-size-xl); flex-shrink: 0; }
+  .redeem-info { flex: 1; }
+  .redeem-name { font-weight: var(--font-weight-semibold); margin-bottom: 2px; }
+  .redeem-cost { font-size: var(--font-size-sm); color: #f59e0b; font-weight: var(--font-weight-bold); }
+  .tx-list { display: flex; flex-direction: column; gap: var(--space-sm); margin-bottom: var(--space-2xl); }
+  .tx-item { display: flex; align-items: center; gap: var(--space-md); padding: var(--space-md) var(--space-lg); background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-lg); }
+  .tx-icon { width: 40px; height: 40px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tx-icon.earned { background: rgba(16,185,129,0.1); color: var(--color-success); }
+  .tx-icon.spent { background: rgba(239,68,68,0.1); color: var(--color-danger); }
+  .tx-details { flex: 1; min-width: 0; }
+  .tx-desc { font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); }
+  .tx-date { font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); }
+  .tx-amount { font-weight: var(--font-weight-bold); flex-shrink: 0; }
+  .tx-amount.positive { color: var(--color-success); }
+  .tx-amount.negative { color: var(--color-danger); }
+  .skeleton-balance { width: 200px; height: 48px; margin: var(--space-md) auto; }
+  .skeleton-earn-card { height: 180px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); max-width: 900px;">
+
+  <div id="skeletonLoader">
+    <div class="wallet-hero" style="margin-bottom: var(--space-2xl);">
+      <div class="skeleton" style="width:72px;height:72px;border-radius:50%;margin:0 auto var(--space-md);"></div>
+      <div class="skeleton skeleton-balance" style="width:200px;height:48px;margin:0 auto var(--space-sm);border-radius:var(--radius-lg);"></div>
+      <div class="skeleton skeleton-text" style="width:100px;margin:0 auto;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-lg);margin-bottom:var(--space-2xl);">
+      <div class="skeleton skeleton-earn-card"></div>
+      <div class="skeleton skeleton-earn-card"></div>
+      <div class="skeleton skeleton-earn-card"></div>
+      <div class="skeleton skeleton-earn-card"></div>
+    </div>
+  </div>
+
+  <div id="walletContent" style="display:none;">
+
+    <div class="wallet-hero" id="walletHero">
+      <div class="wallet-balance-icon"><i class="fas fa-coins"></i></div>
+      <div class="wallet-balance-amount" id="coinBalance">--</div>
+      <div class="wallet-balance-label">Skill Coins</div>
+    </div>
+
+    <div class="level-card" id="levelCard">
+      <div class="level-header">
+        <div>
+          <h3 style="margin-bottom:2px;">Your Level</h3>
+          <p style="font-size:var(--font-size-sm);color:var(--color-text-secondary-light);margin:0;">Earn coins to level up and unlock benefits</p>
+        </div>
+        <div class="level-badge bronze" id="levelBadge"><i class="fas fa-shield-alt"></i> <span id="levelName">Bronze</span></div>
+      </div>
+      <div class="level-progress-bar"><div class="level-progress-fill" id="levelProgressFill" style="width:0%;"></div></div>
+      <div class="level-progress-labels">
+        <span id="levelCurrentLabel">0 coins</span>
+        <span id="levelNextLabel">500 coins</span>
+      </div>
+      <ul class="benefits-list" id="benefitsList"></ul>
+    </div>
+
+    <h3 class="section-title"><i class="fas fa-plus-circle" style="color:var(--color-success);"></i> Ways to Earn</h3>
+    <div class="earn-grid">
+      <div class="earn-card">
+        <div class="earn-card-icon" style="background:rgba(99,102,241,0.1);color:var(--color-primary);"><i class="fas fa-exchange-alt"></i></div>
+        <div class="earn-card-amount" style="color:var(--color-primary);">+25</div>
+        <div class="earn-card-desc">Complete a skill swap session</div>
+      </div>
+      <div class="earn-card">
+        <div class="earn-card-icon" style="background:rgba(16,185,129,0.1);color:var(--color-success);"><i class="fas fa-calendar-check"></i></div>
+        <div class="earn-card-amount" style="color:var(--color-success);">+5</div>
+        <div class="earn-card-desc">Daily login streak</div>
+      </div>
+      <div class="earn-card">
+        <div class="earn-card-icon" style="background:rgba(245,158,11,0.1);color:var(--color-warning);"><i class="fas fa-star"></i></div>
+        <div class="earn-card-amount" style="color:var(--color-warning);">+10</div>
+        <div class="earn-card-desc">Receive a 5-star rating</div>
+      </div>
+      <div class="earn-card">
+        <div class="earn-card-icon" style="background:rgba(236,72,153,0.1);color:#ec4899;"><i class="fas fa-hands-helping"></i></div>
+        <div class="earn-card-amount" style="color:#ec4899;">+15</div>
+        <div class="earn-card-desc">Help a community member</div>
+      </div>
+    </div>
+
+    <h3 class="section-title"><i class="fas fa-gift" style="color:#ec4899;"></i> Redeem Coins</h3>
+    <div class="redeem-grid">
+      <div class="redeem-card">
+        <div class="redeem-icon" style="background:rgba(99,102,241,0.1);color:var(--color-primary);"><i class="fas fa-magic"></i></div>
+        <div class="redeem-info">
+          <div class="redeem-name">Premium Matching</div>
+          <div class="redeem-cost"><i class="fas fa-coins"></i> 200 coins</div>
+        </div>
+      </div>
+      <div class="redeem-card">
+        <div class="redeem-icon" style="background:rgba(245,158,11,0.1);color:var(--color-warning);"><i class="fas fa-bolt"></i></div>
+        <div class="redeem-info">
+          <div class="redeem-name">Highlight Profile</div>
+          <div class="redeem-cost"><i class="fas fa-coins"></i> 100 coins</div>
+        </div>
+      </div>
+      <div class="redeem-card">
+        <div class="redeem-icon" style="background:rgba(16,185,129,0.1);color:var(--color-success);"><i class="fas fa-robot"></i></div>
+        <div class="redeem-info">
+          <div class="redeem-name">AI Mentor Access</div>
+          <div class="redeem-cost"><i class="fas fa-coins"></i> 300 coins</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title"><i class="fas fa-history" style="color:var(--color-text-secondary-light);"></i> Transaction History</h3>
+    <div id="txList" class="tx-list"></div>
+
+    <div id="emptyTx" class="empty-state" style="display:none;">
+      <div class="empty-state-icon"><i class="fas fa-receipt"></i></div>
+      <h4 class="empty-state-title">No Transactions Yet</h4>
+      <p class="empty-state-text">Start swapping skills and completing activities to earn your first coins!</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+(function() {
+  var skeletonLoader = document.getElementById('skeletonLoader');
+  var walletContent = document.getElementById('walletContent');
+
+  var levels = [
+    { name: 'Bronze', css: 'bronze', min: 0, max: 500, benefits: ['Basic skill matching', 'Access to community forums', 'Up to 3 active swaps'] },
+    { name: 'Silver', css: 'silver', min: 500, max: 1500, benefits: ['Advanced skill matching', 'Priority in search results', 'Up to 5 active swaps', 'Profile badge'] },
+    { name: 'Gold', css: 'gold', min: 1500, max: 5000, benefits: ['Premium matching algorithm', 'Featured on leaderboard', 'Unlimited swaps', 'Early feature access'] },
+    { name: 'Platinum', css: 'platinum', min: 5000, max: 15000, benefits: ['AI-powered mentor matching', 'Exclusive events', 'Custom profile themes', 'Beta tester access', 'Direct support channel'] }
+  ];
+
+  function getLevel(coins) {
+    for (var i = levels.length - 1; i >= 0; i--) {
+      if (coins >= levels[i].min) return levels[i];
+    }
+    return levels[0];
+  }
+
+  function formatDate(d) {
+    var date = new Date(d);
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+  }
+
+  function renderWallet(data) {
+    skeletonLoader.style.display = 'none';
+    walletContent.style.display = 'block';
+
+    var coins = data.balance || 0;
+    document.getElementById('coinBalance').textContent = coins.toLocaleString();
+
+    var level = getLevel(coins);
+    var badge = document.getElementById('levelBadge');
+    badge.className = 'level-badge ' + level.css;
+    document.getElementById('levelName').textContent = level.name;
+
+    var pct = Math.min(((coins - level.min) / (level.max - level.min)) * 100, 100);
+    document.getElementById('levelProgressFill').style.width = pct + '%';
+    document.getElementById('levelCurrentLabel').textContent = coins.toLocaleString() + ' coins';
+    document.getElementById('levelNextLabel').textContent = level.max.toLocaleString() + ' coins';
+
+    var bl = document.getElementById('benefitsList');
+    bl.innerHTML = level.benefits.map(function(b) {
+      return '<li><i class="fas fa-check-circle"></i> ' + b + '</li>';
+    }).join('');
+
+    var txData = data.transactions || data.coin_transactions || [];
+    var txList = document.getElementById('txList');
+    var emptyTx = document.getElementById('emptyTx');
+
+    if (txData.length === 0) {
+      txList.style.display = 'none';
+      emptyTx.style.display = 'flex';
+    } else {
+      txList.style.display = 'flex';
+      emptyTx.style.display = 'none';
+      txList.innerHTML = txData.map(function(tx) {
+        var isPositive = (tx.amount || tx.points || 0) > 0;
+        var amt = isPositive ? '+' + (tx.amount || tx.points) : (tx.amount || tx.points);
+        var iconClass = isPositive ? 'earned' : 'spent';
+        var iconFA = isPositive ? 'fa-arrow-down' : 'fa-arrow-up';
+        return '<div class="tx-item">'
+          + '<div class="tx-icon ' + iconClass + '"><i class="fas ' + iconFA + '"></i></div>'
+          + '<div class="tx-details"><div class="tx-desc">' + (tx.description || tx.type || 'Transaction') + '</div>'
+          + '<div class="tx-date">' + formatDate(tx.date || tx.created_at || new Date()) + '</div></div>'
+          + '<div class="tx-amount ' + (isPositive ? 'positive' : 'negative') + '">' + amt + '</div>'
+          + '</div>';
+      }).join('');
+    }
+  }
+
+  fetch('/api/features/coins/balance')
+    .then(function(r) { return r.json(); })
+    .then(function(data) { renderWallet(data); })
+    .catch(function() {
+      skeletonLoader.style.display = 'none';
+      walletContent.style.display = 'block';
+      document.getElementById('coinBalance').textContent = '0';
+    });
+})();
+</script>
+{% endblock %}

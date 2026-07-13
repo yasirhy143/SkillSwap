@@ -40,13 +40,11 @@ function hideLoading() {
     if (loadingOverlay) loadingOverlay.style.display = 'none';
 }
 
-// Check authentication
+// Check authentication via Flask session (not Firebase Auth)
 function checkAuth() {
-    auth.onAuthStateChanged((user) => {
-        if (!user) {
-            window.location.href = '/login';
-        }
-    });
+    if (!currentUserId) {
+        window.location.href = '/login';
+    }
 }
 
 // Load messages

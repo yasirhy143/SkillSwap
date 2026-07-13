@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}AI Assistant - SkillSwap{% endblock %}
+
+{% block content %}
+<style>
+.chatbot-wrapper{max-width:900px;margin:0 auto;padding:var(--space-xl) var(--space-lg);display:flex;flex-direction:column;height:calc(100vh - 160px)}
+.chatbot-header{text-align:center;padding:var(--space-lg) 0 var(--space-md);flex-shrink:0}
+.chatbot-header h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-xs)}
+.chatbot-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm)}
+body.dark-mode .chatbot-header p{color:var(--color-text-secondary-dark)}
+.chat-messages{flex:1;overflow-y:auto;padding:var(--space-md) 0;display:flex;flex-direction:column;gap:var(--space-md);scroll-behavior:smooth}
+.msg-row{display:flex;gap:var(--space-sm);max-width:85%;animation:msgIn .3s ease}
+.msg-row.bot{align-self:flex-start}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:var(--font-size-sm);font-weight:700}
+.msg-row.bot .msg-avatar{background:var(--color-primary);color:#fff}
+.msg-row.user .msg-avatar{background:var(--color-success);color:#fff}
+.msg-bubble{padding:var(--space-md) var(--space-lg);border-radius:var(--radius-xl);font-size:var(--font-size-sm);line-height:1.6}
+.msg-row.bot .msg-bubble{background:var(--color-bg-secondary-light);border-bottom-left-radius:var(--radius-sm);color:var(--color-text-light)}
+body.dark-mode .msg-row.bot .msg-bubble{background:var(--color-bg-alt-dark);color:var(--color-text-dark)}
+.msg-row.user .msg-bubble{background:var(--color-primary);color:#fff;border-bottom-right-radius:var(--radius-sm)}
+.msg-bubble .teacher-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-lg);padding:var(--space-md);margin-top:var(--space-sm);cursor:pointer;transition:transform .2s}
+.msg-row.bot .msg-bubble .teacher-card{background:var(--color-bg-light);border-color:var(--color-border-light)}
+body.dark-mode .msg-row.bot .msg-bubble .teacher-card{background:#2a2a3a;border-color:var(--color-border-dark)}
+.msg-bubble .teacher-card:hover{transform:translateY(-2px)}
+.msg-bubble .teacher-card h4{margin:0 0 var(--space-xs);font-size:var(--font-size-sm)}
+.msg-bubble .teacher-card p{margin:0;font-size:var(--font-size-xs);color:var(--color-text-secondary-light)}
+body.dark-mode .msg-row.bot .msg-bubble .teacher-card p{color:var(--color-text-secondary-dark)}
+.msg-bubble .roadmap-preview{margin-top:var(--space-sm);padding:var(--space-sm);border-radius:var(--radius-md);background:rgba(255,255,255,.08)}
+.msg-row.bot .msg-bubble .roadmap-preview{background:var(--color-bg-secondary-light)}
+body.dark-mode .msg-row.bot .msg-bubble .roadmap-preview{background:#2a2a3a}
+.msg-bubble .roadmap-step{display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) 0;font-size:var(--font-size-xs)}
+.msg-bubble .roadmap-step .step-dot{width:8px;height:8px;border-radius:50%;background:var(--color-primary);flex-shrink:0}
+.typing-indicator{display:flex;gap:4px;padding:var(--space-md);align-items:center}
+.typing-indicator span{width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary-light);animation:typingDot 1.4s infinite ease-in-out}
+.typing-indicator span:nth-child(2){animation-delay:.2s}
+.typing-indicator span:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.chat-input-area{flex-shrink:0;padding:var(--space-md) 0}
+.suggestions-row{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md);justify-content:center}
+.suggestion-chip{padding:var(--space-sm) var(--space-md);border-radius:20px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-xs);cursor:pointer;transition:all .2s;white-space:nowrap;color:var(--color-text-light)}
+body.dark-mode .suggestion-chip{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.suggestion-chip:hover{background:var(--color-primary);color:#fff;border-color:var(--color-primary)}
+.chat-input-row{display:flex;gap:var(--space-sm);align-items:center}
+.chat-input-row input{flex:1;padding:var(--space-md) var(--space-lg);border-radius:24px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-sm);outline:none;color:var(--color-text-light);transition:border-color .2s}
+body.dark-mode .chat-input-row input{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.chat-input-row input:focus{border-color:var(--color-primary)}
+.send-btn{width:44px;height:44px;border-radius:50%;background:var(--color-primary);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:var(--font-size-base);transition:background .2s,transform .1s}
+.send-btn:hover{background:var(--color-primary-dark);transform:scale(1.05)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.empty-state{text-align:center;padding:var(--space-4xl) var(--space-xl)}
+.empty-state .bot-icon{width:80px;height:80px;border-radius:50%;background:var(--color-primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto var(--space-lg)}
+.empty-state h3{margin-bottom:var(--space-sm)}
+.empty-state p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm);margin-bottom:var(--space-lg)}
+body.dark-mode .empty-state p{color:var(--color-text-secondary-dark)}
+.skeleton-msg{display:flex;gap:var(--space-sm);padding:var(--space-sm)}
+.skeleton-msg .skeleton-block{height:40px;border-radius:var(--radius-xl)}
+@media(max-width:768px){.chatbot-wrapper{height:calc(100vh - 120px);padding:var(--space-md)}.msg-row{max-width:95%}.suggestions-row{gap:var(--space-xs)}}
+</style>
+
+<div class="chatbot-wrapper">
+  <div class="chatbot-header">
+    <h2><i class="fas fa-robot" style="color:var(--color-primary)"></i> AI Assistant</h2>
+    <p>Ask me anything about skills, learning paths, or finding teachers</p>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="empty-state" id="emptyState">
+      <div class="bot-icon"><i class="fas fa-robot"></i></div>
+      <h3>Hi there! I'm your SkillSwap AI Assistant</h3>
+      <p>I can help you find teachers, create learning roadmaps, and recommend skills to learn next.</p>
+      <div class="suggestions-row">
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">I want to learn Python</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a React teacher</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a web development roadmap</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">What should I learn next?</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="suggestions-row" id="quickSuggestions">
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">I want to learn Python</button>
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a React teacher</button>
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a web development roadmap</button>
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">What should I learn next?</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off">
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const emptyState = document.getElementById('emptyState');
+let isLoading = false;
+
+chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+function askQuestion(q) {
+  chatInput.value = q;
+  sendMessage();
+}
+
+function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text || isLoading) return;
+  if (emptyState) emptyState.remove();
+  appendMessage('user', text);
+  chatInput.value = '';
+  isLoading = true;
+  sendBtn.disabled = true;
+  showTyping();
+  scrollToBottom();
+
+  fetch('/api/features/chatbot/ask', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({message: text})
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeTyping();
+    appendMessage('bot', data.reply || data.response || data.message || "I'm sorry, I couldn't process that request.");
+    scrollToBottom();
+  })
+  .catch(() => {
+    removeTyping();
+    appendMessage('bot', 'Sorry, something went wrong. Please try again.');
+  })
+  .finally(() => { isLoading = false; sendBtn.disabled = false; chatInput.focus(); });
+}
+
+function appendMessage(role, content) {
+  const row = document.createElement('div');
+  row.className = 'msg-row ' + role;
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.innerHTML = role === 'bot' ? '<i class="fas fa-robot"></i>' : '<i class="fas fa-user"></i>';
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = content;
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chatMessages.appendChild(row);
+}
+
+function showTyping() {
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'typingIndicator';
+  row.innerHTML = '<div class="msg-avatar"><i class="fas fa-robot"></i></div>'
+    + '<div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>';
+  chatMessages.appendChild(row);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function scrollToBottom() {
+  requestAnimationFrame(() => { chatMessages.scrollTop = chatMessages.scrollHeight; });
+}
+
+chatInput.focus();
+</script>
+{% endblock %}

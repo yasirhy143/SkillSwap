@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Blog | SkillSwap{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/info_pages.css') }}">
+
+<section class="info-hero">
+  <h1>Blog</h1>
+  <p>Tips, insights, and stories from the SkillSwap community.</p>
+  <div class="breadcrumb"><a href="{{ url_for('main.landing') }}">Home</a> / Blog</div>
+</section>
+
+<section class="info-section">
+  <div class="section-header">
+    <h2>Latest Articles</h2>
+    <p>Stay updated with learning tips, career advice, and community news.</p>
+  </div>
+  <div class="card-grid">
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-graduation-cap"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Learning</span>
+        <h3 class="blog-title">How to Learn Any Skill in 30 Days</h3>
+        <p class="blog-excerpt">Discover the science-backed approach to rapid skill acquisition. From focused practice to spaced repetition, here's how to accelerate your learning.</p>
+        <div class="blog-meta"><span>Dec 15, 2025</span><span>5 min read</span></div>
+      </div>
+    </div>
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fas fa-chart-line"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Career</span>
+        <h3 class="blog-title">Career Growth Through Skill Swapping</h3>
+        <p class="blog-excerpt">How exchanging skills with peers can accelerate your career more effectively than traditional courses and certifications.</p>
+        <div class="blog-meta"><span>Dec 10, 2025</span><span>4 min read</span></div>
+      </div>
+    </div>
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fas fa-comments"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Interviews</span>
+        <h3 class="blog-title">10 Tips for Acing Your Next Interview</h3>
+        <p class="blog-excerpt">From preparation to follow-up, master the art of interview performance with these proven strategies that actually work.</p>
+        <div class="blog-meta"><span>Dec 5, 2025</span><span>6 min read</span></div>
+      </div>
+    </div>
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#ec4899,#db2777)"><i class="fas fa-laptop-code"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Freelancing</span>
+        <h3 class="blog-title">The Complete Freelancing Guide for Beginners</h3>
+        <p class="blog-excerpt">Everything you need to know about starting your freelancing journey — from finding clients to managing projects and finances.</p>
+        <div class="blog-meta"><span>Nov 28, 2025</span><span>8 min read</span></div>
+      </div>
+    </div>
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fas fa-code"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Programming</span>
+        <h3 class="blog-title">Best Programming Languages to Learn in 2026</h3>
+        <p class="blog-excerpt">Explore the most in-demand programming languages and find out which ones will give you the biggest career advantage this year.</p>
+        <div class="blog-meta"><span>Nov 20, 2025</span><span>7 min read</span></div>
+      </div>
+    </div>
+    <div class="blog-card">
+      <div class="blog-img" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fas fa-brain"></i></div>
+      <div class="blog-body">
+        <span class="blog-tag">Productivity</span>
+        <h3 class="blog-title">5 Habits of Highly Effective Learners</h3>
+        <p class="blog-excerpt">What separates great learners from everyone else? These five daily habits can transform how you absorb and retain new knowledge.</p>
+        <div class="blog-meta"><span>Nov 15, 2025</span><span>4 min read</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section alt-bg">
+  <div class="info-inner">
+    <div class="cta-banner" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)">
+      <h2>Want to Write for Us?</h2>
+      <p>Share your knowledge and experience with the SkillSwap community. Guest posts are welcome!</p>
+      <a href="{{ url_for('main.contact_page') }}" class="cta-btn"><i class="fas fa-pen"></i> Submit an Article</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
