@@ -253,9 +253,120 @@ body {
   .admin-table-wrapper { overflow-x: auto; }
   .admin-table { min-width: 900px; }
 }
+
+@media (max-width: 768px) {
+  .admin-tabs {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .admin-tab {
+    padding: 10px 14px;
+    font-size: 0.82rem;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .reports-grid {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .filter-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-form select {
+    width: 100%;
+  }
+
+  .form-row {
+    flex-direction: column;
+  }
+
+  .form-row input,
+  .form-row select,
+  .form-row textarea {
+    width: 100%;
+  }
+
+  .announcement-form {
+    padding: 16px;
+  }
+
+  .modal-content {
+    width: 95%;
+    padding: 20px;
+  }
+}
+
 @media (max-width: 640px) {
   .admin-topbar .container { flex-direction: column; gap: 12px; text-align: center; }
   .admin-stats { flex-direction: column; }
+
+  .admin-tabs-section {
+    padding: 0 12px;
+  }
+
+  .announcement-form-section {
+    padding: 0 12px;
+  }
+
+  .action-group {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  .report-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .topbar-btn {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .admin-tab {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+
+  .overview-card {
+    padding: 16px;
+  }
+
+  .report-card {
+    padding: 20px;
+  }
+
+  .breakdown-item {
+    flex-direction: column;
+    gap: 4px;
+  }
 }
 
 /* Topbar extras */

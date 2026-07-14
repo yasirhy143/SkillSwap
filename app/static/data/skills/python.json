@@ -1,0 +1,170 @@
+{
+  "skill": "Python",
+  "questions": [
+    {
+      "id": "py_1",
+      "level": "beginner",
+      "question": "Which of the following is the correct way to create a list in Python?",
+      "options": ["list = (1, 2, 3)", "list = [1, 2, 3]", "list = {1, 2, 3}", "list = <1, 2, 3>"],
+      "correct": 1,
+      "explanation": "Lists are defined using square brackets []. Parentheses create tuples, curly braces create sets or dicts."
+    },
+    {
+      "id": "py_2",
+      "level": "beginner",
+      "question": "Which data type is immutable in Python?",
+      "options": ["list", "dict", "set", "tuple"],
+      "correct": 3,
+      "explanation": "Tuples are immutable — their elements cannot be changed after creation. Lists, dicts, and sets are mutable."
+    },
+    {
+      "id": "py_3",
+      "level": "beginner",
+      "question": "What does the `len()` function return when called on a string?",
+      "options": ["The number of unique characters", "The number of characters including spaces", "The memory size in bytes", "The length of the longest word"],
+      "correct": 1,
+      "explanation": "`len()` returns the total number of characters in the string, including spaces and special characters."
+    },
+    {
+      "id": "py_4",
+      "level": "beginner",
+      "question": "Which keyword is used to define a function in Python?",
+      "options": ["func", "define", "def", "function"],
+      "correct": 2,
+      "explanation": "Python uses the `def` keyword to define functions."
+    },
+    {
+      "id": "py_5",
+      "level": "beginner",
+      "question": "What is the output of `print(type(42))`?",
+      "options": ["<class 'int'>", "<class 'float'>", "<class 'number'>", "<class 'str'>"],
+      "correct": 0,
+      "explanation": "42 is an integer literal, so `type()` returns `<class 'int'>`."
+    },
+    {
+      "id": "py_6",
+      "level": "beginner",
+      "question": "How do you start a comment in Python?",
+      "options": ["// This is a comment", "/* This is a comment */", "# This is a comment", "' This is a comment"],
+      "correct": 2,
+      "explanation": "Python uses the `#` symbol for single-line comments."
+    },
+    {
+      "id": "py_7",
+      "level": "beginner",
+      "question": "Which of the following correctly checks if two variables are equal?",
+      "options": ["x = y", "x == y", "x != y", "x is y"],
+      "correct": 1,
+      "explanation": "`==` is the equality operator. `=` is assignment, `!=` checks inequality, `is` checks identity."
+    },
+    {
+      "id": "py_8",
+      "level": "intermediate",
+      "question": "What does `[x**2 for x in range(5)]` return?",
+      "options": ["[1, 4, 9, 16, 25]", "[0, 1, 4, 9, 16]", "[0, 2, 4, 6, 8]", "[0, 1, 2, 3, 4]"],
+      "correct": 1,
+      "explanation": "This list comprehension squares each number from 0 to 4, producing [0, 1, 4, 9, 16]."
+    },
+    {
+      "id": "py_9",
+      "level": "intermediate",
+      "question": "Which decorator is used to define a class method in Python?",
+      "options": ["@staticmethod", "@classmethod", "@instancemethod", "@abstractmethod"],
+      "correct": 1,
+      "explanation": "`@classmethod` decorates a method that receives the class as the first argument (cls)."
+    },
+    {
+      "id": "py_10",
+      "level": "intermediate",
+      "question": "What is the purpose of the `yield` keyword in Python?",
+      "options": ["To exit a function immediately", "To pause execution and return a value from a generator", "To import a module", "To handle exceptions"],
+      "correct": 1,
+      "explanation": "`yield` is used in generator functions to produce a value and suspend execution, resuming later."
+    },
+    {
+      "id": "py_11",
+      "level": "intermediate",
+      "question": "What does the `with` statement provide in Python?",
+      "options": ["Conditional execution", "Loop iteration", "A context manager for resource management", "Function decoration"],
+      "correct": 2,
+      "explanation": "The `with` statement ensures proper acquisition and release of resources via context managers (e.g., file handling)."
+    },
+    {
+      "id": "py_12",
+      "level": "intermediate",
+      "question": "What is the Global Interpreter Lock (GIL) in CPython?",
+      "options": ["A security mechanism that sandboxes Python code", "A mutex that allows only one thread to execute Python bytecode at a time", "A lock that prevents global variable modification", "A logging framework for interpreter errors"],
+      "correct": 1,
+      "explanation": "The GIL is a mutex in CPython that serializes access to Python objects, limiting true parallelism of threads."
+    },
+    {
+      "id": "py_13",
+      "level": "intermediate",
+      "question": "Which command creates a virtual environment in Python 3?",
+      "options": ["python -m venv myenv", "python create env myenv", "pip install virtualenv", "python -v myenv"],
+      "correct": 0,
+      "explanation": "`python -m venv myenv` creates a virtual environment named 'myenv' using the built-in venv module."
+    },
+    {
+      "id": "py_14",
+      "level": "intermediate",
+      "question": "Which pip command installs a package from a requirements file?",
+      "options": ["pip install requirements.txt", "pip -r requirements.txt", "pip install -r requirements.txt", "pip fetch requirements.txt"],
+      "correct": 2,
+      "explanation": "`pip install -r requirements.txt` installs all packages listed in the requirements file."
+    },
+    {
+      "id": "py_15",
+      "level": "advanced",
+      "question": "Which magic method defines the string representation for `print()` in a class?",
+      "options": ["__str__", "__repr__", "__format__", "__unicode__"],
+      "correct": 0,
+      "explanation": "`__str__` is called by `print()` and `str()` to produce a human-readable string. `__repr__` is for unambiguous representation."
+    },
+    {
+      "id": "py_16",
+      "level": "advanced",
+      "question": "What is the purpose of type hints in Python function signatures?",
+      "options": ["To enforce types at runtime", "To improve performance by JIT compilation", "To provide static type annotations for tools like mypy", "To replace docstrings"],
+      "correct": 2,
+      "explanation": "Type hints provide optional static type annotations that tools like mypy and IDEs use for type checking — Python ignores them at runtime."
+    },
+    {
+      "id": "py_17",
+      "level": "advanced",
+      "question": "Which keyword is used to define an asynchronous function in Python?",
+      "options": ["async", "await", "async def", "coroutine def"],
+      "correct": 2,
+      "explanation": "`async def` is used to define a coroutine function. `await` is used inside it to pause until a result is ready."
+    },
+    {
+      "id": "py_18",
+      "level": "advanced",
+      "question": "What does `collections.Counter` return when you pass a string to it?",
+      "options": ["A list of unique characters", "A set of characters", "A dictionary mapping characters to their counts", "An integer of total characters"],
+      "correct": 2,
+      "explanation": "`Counter` from the collections module returns a dict-like object mapping each element to its count."
+    },
+    {
+      "id": "py_19",
+      "level": "advanced",
+      "question": "What is the output of `print(0.1 + 0.2 == 0.3)` in Python?",
+      "options": ["True", "False", "None", "TypeError"],
+      "correct": 1,
+      "explanation": "Floating-point arithmetic cannot represent 0.1 and 0.2 exactly, so the sum is 0.30000000000000004, making the comparison False."
+    },
+    {
+      "id": "py_20",
+      "level": "advanced",
+      "question": "Which of the following correctly creates a decorator that logs function calls?",
+      "options": [
+        "def log(func):\n    def wrapper(*args, **kwargs):\n        print(f'Calling {func.__name__}')\n        return func(*args, **kwargs)\n    return wrapper",
+        "def log(func):\n    print(f'Calling {func.__name__}')\n    return func",
+        "def log(func):\n    def wrapper():\n        print(f'Calling {func.__name__}')\n        return func()\n    return wrapper()",
+        "def log(func):\n    return print(f'Calling {func.__name__}')"
+      ],
+      "correct": 0,
+      "explanation": "A proper decorator returns a wrapper function that accepts `*args` and `**kwargs`, calls the original function, and returns its result."
+    }
+  ]
+}

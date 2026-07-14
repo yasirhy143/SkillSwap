@@ -1,0 +1,3 @@
+[Auth] Migrated 1 admin user(s) to database roles.
+ * Serving Flask app 'app'
+ * Debug mode: off

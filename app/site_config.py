@@ -17,7 +17,7 @@ INSTAGRAM_URL = "https://instagram.com/your-profile"
 
 # --- Contact Information ---
 CONTACT_EMAIL = "support@swapskills.com"
-CONTACT_PHONE = "+92 300 1234567"
+CONTACT_PHONE = "+92 344 4267458"
 CONTACT_ADDRESS = "Lahore, Pakistan"
 CONTACT_MAP_EMBED = ""  # Google Maps embed URL — paste yours here
 

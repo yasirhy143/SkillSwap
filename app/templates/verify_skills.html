@@ -168,10 +168,12 @@
         const response = await fetch(`/api/verification/questions?skill=${encodeURIComponent(skill)}`);
         const data = await response.json();
         
-        if (data.status === 'success') {
+        if (data.status === 'success' && data.questions.length > 0) {
           questions = data.questions;
           document.getElementById('questionCount').textContent = data.total_questions;
           renderQuestions();
+        } else if (data.status === 'unavailable') {
+          showUnavailable(data.message || 'This skill verification test is currently being prepared. Please check back later.');
         } else {
           showError('Failed to load questions. Please try again.');
         }
@@ -179,6 +181,21 @@
         console.error('Error loading questions:', error);
         showError('An error occurred. Please try again.');
       }
+    }
+
+    // Show unavailable message
+    function showUnavailable(message) {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = `
+        <div class="error-message">
+          <i class="fas fa-hourglass-half"></i>
+          <p>${message}</p>
+          <button class="btn-retry" onclick="closeModal()">
+            <i class="fas fa-times"></i> Close
+          </button>
+        </div>
+      `;
+      document.getElementById('modalFooter').style.display = 'none';
     }
 
     // Render questions

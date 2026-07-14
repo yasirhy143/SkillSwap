@@ -1071,7 +1071,7 @@ body {
 .select-with-icon select {
   width: 100%;
   padding: 12px 16px 12px 52px;
-  border: 2px solid var(border);
+  border: 2px solid var(--border);
   border-radius: 8px;
   font-size: 0.95rem;
   background: white;
@@ -1865,6 +1865,82 @@ body {
   .quick-actions-grid {
     grid-template-columns: 1fr;
   }
+
+  .welcome-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .alert-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .trust-bar {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-left h1 {
+    font-size: 1.4rem;
+  }
+
+  .welcome-text h2 {
+    font-size: 1.5rem;
+  }
+
+  .welcome-text p {
+    font-size: 0.9rem;
+  }
+
+  .welcome-banner {
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .welcome-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .welcome-icon i {
+    font-size: 28px;
+  }
+
+  .header-left h1 {
+    font-size: 1.3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-save, .btn-discard {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-actions {
+    padding: var(--spacing-md);
+  }
+
+  .card-header h3 {
+    font-size: 1.1rem;
+  }
+
+  .notification {
+    max-width: calc(100vw - 40px);
+    right: 20px;
+  }
+
+  .rating-number {
+    font-size: 2rem;
+  }
+
+  .reviews-overview {
+    min-width: 120px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -1879,5 +1955,87 @@ body {
 
   .reviews-summary {
     flex-direction: column;
+  }
+
+  .badge-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 0.9rem;
+  }
+
+  .achievement-badge {
+    min-width: 75px;
+  }
+
+  .review-card {
+    padding: var(--spacing-sm);
+  }
+
+  .project-links {
+    flex-direction: column;
+  }
+
+  .project-link {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-actions {
+    gap: var(--spacing-sm);
+  }
+
+  .btn-edit, .btn-swap, .btn-home {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .btn-verify-skills {
+    white-space: normal;
+    text-align: center;
+  }
+
+  .verification-alert {
+    padding: 16px;
+  }
+
+  .alert-content {
+    gap: 10px;
+  }
+
+  .alert-content i {
+    font-size: 20px;
+  }
+
+  .alert-content strong {
+    font-size: 14px;
+  }
+
+  .alert-content p {
+    font-size: 13px;
+  }
+
+  .profile-photo {
+    width: 120px;
+    height: 120px;
+  }
+
+  .wallet-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wallet-link {
+    margin-left: 0;
+  }
+
+  .location-container .input-with-icon {
+    width: 100%;
+  }
+
+  .btn-get-started {
+    padding: 10px 20px;
+    font-size: 14px;
   }
 }

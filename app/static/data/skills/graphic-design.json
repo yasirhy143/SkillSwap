@@ -1,0 +1,200 @@
+{
+  "skill": "Graphic Design",
+  "questions": [
+    {
+      "id": "gd_1",
+      "level": "beginner",
+      "question": "What is the color wheel primarily used for in graphic design?",
+      "options": [
+        "Measuring image brightness",
+        "Understanding color relationships and creating harmonious color palettes",
+        "Selecting fonts",
+        "Calculating image resolution"
+      ],
+      "correct": 1,
+      "explanation": "The color wheel illustrates relationships between colors, helping designers create complementary, analogous, triadic, and other harmonious color schemes."
+    },
+    {
+      "id": "gd_2",
+      "level": "beginner",
+      "question": "What is typography in graphic design?",
+      "options": [
+        "The process of printing documents",
+        "The art and technique of arranging type to make written language legible, readable, and visually appealing",
+        "A method of image editing",
+        "The study of computer fonts only"
+      ],
+      "correct": 1,
+      "explanation": "Typography encompasses the selection, arrangement, and styling of typefaces to communicate effectively and create visual hierarchy."
+    },
+    {
+      "id": "gd_3",
+      "level": "beginner",
+      "question": "What is visual hierarchy?",
+      "options": [
+        "Arranging elements from tallest to shortest",
+        "The organization of elements to show their order of importance, guiding the viewer's eye through the design",
+        "Placing all text at the top",
+        "Using only one font size throughout"
+      ],
+      "correct": 1,
+      "explanation": "Visual hierarchy uses size, color, contrast, and placement to indicate importance and guide how viewers navigate through design content."
+    },
+    {
+      "id": "gd_4",
+      "level": "beginner",
+      "question": "What is the difference between RGB and CMYK color modes?",
+      "options": [
+        "They produce identical results in all cases",
+        "RGB is for digital screens (additive light), while CMYK is for print (subtractive ink mixing)",
+        "RGB is for print, CMYK is for screens",
+        "There is no practical difference"
+      ],
+      "correct": 1,
+      "explanation": "RGB combines light (red, green, blue) for screens, while CMYK subtracts light using ink (cyan, magenta, yellow, black) for printed materials."
+    },
+    {
+      "id": "gd_5",
+      "level": "beginner",
+      "question": "What is white space (negative space) in design?",
+      "options": [
+        "Space that must be filled with content",
+        "The empty or unused areas around and between design elements that improve readability and focus",
+        "Areas colored white only",
+        "Space reserved for logos"
+      ],
+      "correct": 1,
+      "explanation": "White space gives designs room to breathe, improves readability, creates balance, and directs attention to important elements."
+    },
+    {
+      "id": "gd_6",
+      "level": "intermediate",
+      "question": "What is the principle of contrast in graphic design?",
+      "options": [
+        "Making all elements look the same",
+        "Using opposing elements (light/dark, big/small, bold/regular) to create visual interest and draw attention",
+        "Reducing the number of colors used",
+        "Aligning everything to the center"
+      ],
+      "correct": 1,
+      "explanation": "Contrast creates distinction between elements, establishing hierarchy, improving readability, and adding visual dynamism to compositions."
+    },
+    {
+      "id": "gd_7",
+      "level": "intermediate",
+      "question": "What is the purpose of a grid system in layout design?",
+      "options": [
+        "To make designs look cluttered",
+        "To provide a structural framework that ensures alignment, consistency, and visual order across the composition",
+        "To limit creative freedom",
+        "To reduce the number of pages needed"
+      ],
+      "correct": 1,
+      "explanation": "Grid systems create invisible structures that guide element placement, ensuring consistency, alignment, and organized visual flow."
+    },
+    {
+      "id": "gd_8",
+      "level": "intermediate",
+      "question": "What does the principle of proximity mean in design?",
+      "options": [
+        "Placing elements as close to the edges as possible",
+        "Grouping related items together and separating unrelated ones to create visual organization and meaning",
+        "Using only one color throughout",
+        "Making all elements the same size"
+      ],
+      "correct": 1,
+      "explanation": "Proximity groups related elements, creating visual units that help viewers understand relationships and organize information intuitively."
+    },
+    {
+      "id": "gd_9",
+      "level": "intermediate",
+      "question": "What is the role of repetition in graphic design?",
+      "options": [
+        "To make designs boring",
+        "To create consistency, unity, and reinforce brand identity by reusing visual elements throughout a design",
+        "To avoid using new ideas",
+        "To increase file sizes"
+      ],
+      "correct": 1,
+      "explanation": "Repetition of colors, shapes, fonts, and patterns creates visual unity, strengthens brand recognition, and provides a cohesive experience."
+    },
+    {
+      "id": "gd_10",
+      "level": "intermediate",
+      "question": "What is the difference between serif and sans-serif typefaces?",
+      "options": [
+        "They look identical",
+        "Serif fonts have small decorative strokes at letter ends; sans-serif fonts lack these strokes",
+        "Sans-serif is only for print",
+        "Serif fonts are always larger"
+      ],
+      "correct": 1,
+      "explanation": "Serif fonts (e.g., Times New Roman) have decorative strokes; sans-serif fonts (e.g., Helvetica) are cleaner and generally preferred for digital screens."
+    },
+    {
+      "id": "gd_11",
+      "level": "advanced",
+      "question": "What is the difference between designing for print and designing for digital?",
+      "options": [
+        "There are no differences",
+        "Print requires CMYK color, higher resolution (300 DPI), and bleed areas; digital uses RGB, screen resolution (72 DPI), and pixel-based layouts",
+        "Digital requires higher DPI than print",
+        "Print files don't need color profiles"
+      ],
+      "correct": 1,
+      "explanation": "Print design accounts for physical production (CMYK, bleed, 300 DPI), while digital design optimizes for screens (RGB, responsive, 72 DPI)."
+    },
+    {
+      "id": "gd_12",
+      "level": "advanced",
+      "question": "What is the importance of brand consistency in graphic design systems?",
+      "options": [
+        "It limits creativity unnecessarily",
+        "It builds recognition, trust, and a cohesive visual identity across all touchpoints by consistently applying brand guidelines",
+        "It only matters for logos",
+        "It reduces the need for design guidelines"
+      ],
+      "correct": 1,
+      "explanation": "Brand consistency ensures all visual communications reinforce the same identity, building recognition, trust, and professional credibility."
+    },
+    {
+      "id": "gd_13",
+      "level": "advanced",
+      "question": "When working with image resolution, what is the difference between DPI and PPI?",
+      "options": [
+        "They are exactly the same thing",
+        "DPI (dots per inch) refers to print output; PPI (pixels per inch) refers to screen display resolution",
+        "DPI is for screens, PPI is for print",
+        "Neither affects image quality"
+      ],
+      "correct": 1,
+      "explanation": "DPI measures printed dot density; PPI measures pixel density on screens. Both affect perceived sharpness but in different contexts."
+    },
+    {
+      "id": "gd_14",
+      "level": "advanced",
+      "question": "What is the golden ratio and how is it applied in design?",
+      "options": [
+        "A mathematical formula for calculating file sizes",
+        "A proportional ratio (approximately 1:1.618) used to create aesthetically pleasing layouts, typography scales, and compositions",
+        "A rule limiting color usage",
+        "A standard for measuring screen brightness"
+      ],
+      "correct": 1,
+      "explanation": "The golden ratio creates naturally balanced proportions. Designers use it for layout grids, image cropping, and typography scales to achieve visual harmony."
+    },
+    {
+      "id": "gd_15",
+      "level": "advanced",
+      "question": "What is responsive design in the context of graphic design for digital products?",
+      "options": [
+        "Designing for a single screen size",
+        "Creating flexible layouts and visual systems that adapt seamlessly across different screen sizes and devices",
+        "Using only vector graphics",
+        "Designing only for mobile devices"
+      ],
+      "correct": 1,
+      "explanation": "Responsive design uses fluid grids, flexible images, and adaptive components to ensure optimal viewing experience across all devices and screen sizes."
+    }
+  ]
+}

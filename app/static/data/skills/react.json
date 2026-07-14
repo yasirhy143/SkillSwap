@@ -1,0 +1,265 @@
+{
+  "skill": "React",
+  "questions": [
+    {
+      "id": "react_1",
+      "level": "beginner",
+      "question": "What does JSX stand for?",
+      "options": [
+        "JavaScript XML",
+        "Java Syntax Extension",
+        "JSON Xpansion",
+        "JavaScript Xtra"
+      ],
+      "correct": 0,
+      "explanation": "JSX stands for JavaScript XML and allows you to write HTML-like syntax in JavaScript."
+    },
+    {
+      "id": "react_2",
+      "level": "beginner",
+      "question": "Which hook is used to add state to a functional component?",
+      "options": [
+        "useEffect",
+        "useState",
+        "useContext",
+        "useRef"
+      ],
+      "correct": 1,
+      "explanation": "useState is the hook that lets you add state variables to functional components."
+    },
+    {
+      "id": "react_3",
+      "level": "beginner",
+      "question": "What is the correct way to render a list of items in React?",
+      "options": [
+        "Using a for loop directly in JSX",
+        "Using array.map() with a unique key prop",
+        "Using ng-repeat",
+        "Using each() iterator"
+      ],
+      "correct": 1,
+      "explanation": "React uses array.map() to render lists, and each item needs a unique key prop for efficient reconciliation."
+    },
+    {
+      "id": "react_4",
+      "level": "beginner",
+      "question": "What is the virtual DOM in React?",
+      "options": [
+        "A direct copy of the real DOM",
+        "A lightweight JavaScript representation of the real DOM",
+        "A server-side rendered DOM",
+        "A shadow DOM used for styling"
+      ],
+      "correct": 1,
+      "explanation": "The virtual DOM is a lightweight JavaScript object that represents a copy of the real DOM, enabling efficient updates."
+    },
+    {
+      "id": "react_5",
+      "level": "beginner",
+      "question": "How do you pass data from a parent to a child component?",
+      "options": [
+        "Using state",
+        "Using props",
+        "Using context only",
+        "Using refs"
+      ],
+      "correct": 1,
+      "explanation": "Props (properties) are used to pass data from parent components to child components."
+    },
+    {
+      "id": "react_6",
+      "level": "beginner",
+      "question": "What does the useEffect hook do?",
+      "options": [
+        "Manages component state",
+        "Performs side effects in functional components",
+        "Creates a reference to a DOM element",
+        "Memoizes expensive calculations"
+      ],
+      "correct": 1,
+      "explanation": "useEffect is used to perform side effects like data fetching, subscriptions, or DOM manipulation in functional components."
+    },
+    {
+      "id": "react_7",
+      "level": "beginner",
+      "question": "What is the purpose of keys in React lists?",
+      "options": [
+        "For styling list items",
+        "To help React identify which items have changed, been added, or removed",
+        "For accessibility purposes",
+        "To enable drag-and-drop functionality"
+      ],
+      "correct": 1,
+      "explanation": "Keys give React a stable identity for elements, helping it efficiently update the DOM when the list changes."
+    },
+    {
+      "id": "react_8",
+      "level": "intermediate",
+      "question": "What is the purpose of the useCallback hook?",
+      "options": [
+        "To memoize a value",
+        "To memoize a function definition between re-renders",
+        "To reference a DOM element",
+        "To manage complex state logic"
+      ],
+      "correct": 1,
+      "explanation": "useCallback returns a memoized version of a function that only changes if its dependencies change."
+    },
+    {
+      "id": "react_9",
+      "level": "intermediate",
+      "question": "How does React's reconciliation algorithm work?",
+      "options": [
+        "It compares the old virtual DOM with the new virtual DOM and updates only the changed parts",
+        "It replaces the entire DOM on every update",
+        "It uses a polling mechanism to detect changes",
+        "It only updates elements with changed attributes"
+      ],
+      "correct": 0,
+      "explanation": "Reconciliation (diffing) compares the old and new virtual DOM trees to determine the minimal set of real DOM updates needed."
+    },
+    {
+      "id": "react_10",
+      "level": "intermediate",
+      "question": "What is the useContext hook used for?",
+      "options": [
+        "Creating new context",
+        "Subscribing to React context without nested consumers",
+        "Managing local component state",
+        "Handling form submissions"
+      ],
+      "correct": 1,
+      "explanation": "useContext allows you to consume context values directly in functional components without wrapping in Context.Consumer."
+    },
+    {
+      "id": "react_11",
+      "level": "intermediate",
+      "question": "What is the difference between useMemo and useCallback?",
+      "options": [
+        "They are identical and interchangeable",
+        "useMemo memoizes a value, useCallback memoizes a function",
+        "useMemo is for async operations, useCallback is for sync",
+        "useCallback is deprecated in favor of useMemo"
+      ],
+      "correct": 1,
+      "explanation": "useMemo returns a memoized value while useCallback returns a memoized function. Both help prevent unnecessary recalculations."
+    },
+    {
+      "id": "react_12",
+      "level": "intermediate",
+      "question": "What is a React Portal used for?",
+      "options": [
+        "Creating navigation routes",
+        "Rendering children into a DOM node outside the parent component hierarchy",
+        "Porting data between components",
+        "Creating modal windows only"
+      ],
+      "correct": 1,
+      "explanation": "Portals allow rendering children into a different part of the DOM while maintaining React's event bubbling and context."
+    },
+    {
+      "id": "react_13",
+      "level": "intermediate",
+      "question": "What does React.memo do?",
+      "options": [
+        "Memoizes the component's state",
+        "Prevents re-rendering if props haven't changed (shallow comparison)",
+        "Creates a memo for the component",
+        "Optimizes the virtual DOM diffing process globally"
+      ],
+      "correct": 1,
+      "explanation": "React.memo is a higher-order component that memoizes the rendered output, skipping re-renders if props are shallowly equal."
+    },
+    {
+      "id": "react_14",
+      "level": "intermediate",
+      "question": "What is the useRef hook primarily used for?",
+      "options": [
+        "Managing component state",
+        "Persisting values across renders without causing re-renders",
+        "Creating CSS references",
+        "Handling user events"
+      ],
+      "correct": 1,
+      "explanation": "useRef creates a mutable ref object whose .current property persists across renders without triggering re-renders."
+    },
+    {
+      "id": "react_15",
+      "level": "intermediate",
+      "question": "What is the purpose of React.lazy?",
+      "options": [
+        "To delay component mounting",
+        "To lazy-load components on demand, reducing initial bundle size",
+        "To schedule components for background rendering",
+        "To create skeleton loading screens automatically"
+      ],
+      "correct": 1,
+      "explanation": "React.lazy enables code-splitting by dynamically importing components, reducing the initial JavaScript bundle size."
+    },
+    {
+      "id": "react_16",
+      "level": "advanced",
+      "question": "When would you use useReducer over useState?",
+      "options": [
+        "For simple boolean state toggles",
+        "When state logic is complex, involves multiple sub-values, or depends on previous state",
+        "When you need to avoid re-renders",
+        "useReducer is always preferred over useState"
+      ],
+      "correct": 1,
+      "explanation": "useReducer is better for complex state logic, especially when the next state depends on the previous state or involves multiple actions."
+    },
+    {
+      "id": "react_17",
+      "level": "advanced",
+      "question": "What is an Error Boundary and what can it NOT catch?",
+      "options": [
+        "A class component that catches errors in child components; it cannot catch errors in event handlers",
+        "A function that catches all JavaScript errors globally",
+        "A try-catch wrapper for the entire application",
+        "A feature that catches async errors in useEffect"
+      ],
+      "correct": 0,
+      "explanation": "Error Boundaries catch rendering errors in child components but cannot catch errors in event handlers, async code, or server-side rendering."
+    },
+    {
+      "id": "react_18",
+      "level": "advanced",
+      "question": "What is Suspense used for in React?",
+      "options": [
+        "Pausing state updates",
+        "Showing a fallback UI while waiting for async operations like lazy loading or data fetching",
+        "Preventing component re-renders",
+        "Managing concurrent mode transitions"
+      ],
+      "correct": 1,
+      "explanation": "Suspense lets you show a fallback while waiting for something to load, working with lazy loading and React's concurrent features."
+    },
+    {
+      "id": "react_19",
+      "level": "advanced",
+      "question": "What is the purpose of the React Context API's Consumer pattern?",
+      "options": [
+        "To provide context values to all components",
+        "To subscribe to context changes using a render prop pattern, allowing multiple context consumers",
+        "To create new context providers",
+        "To optimize context performance automatically"
+      ],
+      "correct": 1,
+      "explanation": "Context.Consumer uses a render prop pattern to subscribe to context, useful when you need to consume multiple contexts in one component."
+    },
+    {
+      "id": "react_20",
+      "level": "advanced",
+      "question": "How can you optimize React performance to prevent unnecessary re-renders?",
+      "options": [
+        "Use inline functions in JSX for all event handlers",
+        "Use React.memo, useMemo, useCallback, and avoid creating new objects/arrays in render",
+        "Always use class components instead of functional components",
+        "Disable React's virtual DOM diffing"
+      ],
+      "correct": 1,
+      "explanation": "Performance optimization involves memoizing components and values, stabilizing function references, and avoiding unnecessary object creation in render."
+    }
+  ]
+}

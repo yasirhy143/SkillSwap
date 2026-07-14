@@ -650,3 +650,64 @@
         font-size: 16px;
     }
 }
+
+/* Small Mobile - 480px */
+@media (max-width: 480px) {
+    .back-to-messages {
+        padding: 8px 10px;
+    }
+
+    .chat-header {
+        padding: 8px 10px;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        margin-right: 8px;
+    }
+
+    .user-details h3 {
+        font-size: 14px;
+    }
+
+    .user-details p {
+        font-size: 12px;
+    }
+
+    .messages-container {
+        padding: 10px;
+    }
+
+    .message-wrapper {
+        max-width: 92%;
+    }
+
+    .message {
+        padding: 8px 12px;
+    }
+
+    .message-content {
+        font-size: 13px;
+    }
+
+    .message-input-container {
+        padding: 8px 10px;
+    }
+
+    .input-wrapper {
+        padding: 4px 10px;
+    }
+
+    .input-action-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .send-message-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+    }
+}

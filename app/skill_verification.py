@@ -2,110 +2,297 @@
 Skill Verification module for SwapSkills.
 
 Handles question loading, test generation, scoring, and verification state
-on user documents. Designed to support beginner / intermediate / advanced
-levels in the future via verificationLevel.
+on user documents. Supports beginner / intermediate / advanced levels with
+per-skill question banks loaded from app/static/data/skills/.
+
+Public API (unchanged — all existing callers continue to work):
+    get_questions_for_skill(skill, level, count)
+    strip_answers(questions)
+    grade_test(skill, answers, level)
+    get_skill_verifications(user_data)
+    is_skill_verified(user_data, skill)
+    get_verified_offered_skills(user_data)
+    get_unverified_offered_skills(user_data)
+    needs_skill_verification(user_data)
+    build_verification_status(user_data)
+    save_verification_result(db, user_id, skill, grade_result, level)
+    invalidate_skill_verification(db, user_id, skill)
 """
 
 import json
 import os
 import random
-from datetime import datetime
 
 from firebase_admin import firestore
 
+# ── constants ───────────────────────────────────────────────────
 PASS_THRESHOLD = 0.70
 DEFAULT_LEVEL = 'beginner'
 QUESTIONS_PER_TEST = 8
 LEVELS = ('beginner', 'intermediate', 'advanced')
 
-_QUESTIONS_CACHE = None
+# ── internal caches ─────────────────────────────────────────────
+_SKILL_FILES_CACHE = {}      # skill_key -> list[dict]
+_INDEX_CACHE = None           # skill_name -> filename mapping
+_LEGACY_BANK_CACHE = None     # old combined JSON (fallback)
+_ANSWER_KEY_CACHE = {}        # question_id -> correct index
 
 
-def _questions_path():
-    return os.path.join(
-        os.path.dirname(__file__),
-        'static', 'data', 'skill-verification-questions.json'
-    )
+def _data_dir():
+    return os.path.join(os.path.dirname(__file__), 'static', 'data')
 
 
-def load_questions_bank():
-    """Load and cache the skill verification question bank."""
-    global _QUESTIONS_CACHE
-    if _QUESTIONS_CACHE is not None:
-        return _QUESTIONS_CACHE
-
-    with open(_questions_path(), 'r', encoding='utf-8') as f:
-        _QUESTIONS_CACHE = json.load(f)
-    return _QUESTIONS_CACHE
+def _skills_dir():
+    return os.path.join(_data_dir(), 'skills')
 
 
+def _legacy_bank_path():
+    return os.path.join(_data_dir(), 'skill-verification-questions.json')
+
+
+# ── index loading ───────────────────────────────────────────────
+def _load_index():
+    """Load skills/_index.json mapping skill names to filenames."""
+    global _INDEX_CACHE
+    if _INDEX_CACHE is not None:
+        return _INDEX_CACHE
+
+    index_path = os.path.join(_skills_dir(), '_index.json')
+    try:
+        with open(index_path, 'r', encoding='utf-8') as f:
+            _INDEX_CACHE = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        _INDEX_CACHE = {}
+    return _INDEX_CACHE
+
+
+def _load_skill_file(skill_key):
+    """Load a single skill question file and return its questions list."""
+    if skill_key in _SKILL_FILES_CACHE:
+        return _SKILL_FILES_CACHE[skill_key]
+
+    path = os.path.join(_skills_dir(), skill_key)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        questions = data.get('questions', [])
+        _SKILL_FILES_CACHE[skill_key] = questions
+        return questions
+    except (FileNotFoundError, json.JSONDecodeError):
+        _SKILL_FILES_CACHE[skill_key] = []
+        return []
+
+
+def _load_legacy_bank():
+    """Load the old combined JSON file as a fallback source."""
+    global _LEGACY_BANK_CACHE
+    if _LEGACY_BANK_CACHE is not None:
+        return _LEGACY_BANK_CACHE
+
+    try:
+        with open(_legacy_bank_path(), 'r', encoding='utf-8') as f:
+            _LEGACY_BANK_CACHE = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        _LEGACY_BANK_CACHE = {}
+    return _LEGACY_BANK_CACHE
+
+
+# ── answer-key loading (for grading) ────────────────────────────
+def _build_answer_key():
+    """Build a global map of question_id -> correct index from all sources."""
+    global _ANSWER_KEY_CACHE
+    if _ANSWER_KEY_CACHE:
+        return _ANSWER_KEY_CACHE
+
+    # From per-skill files
+    skills_dir = _skills_dir()
+    if os.path.isdir(skills_dir):
+        for fname in os.listdir(skills_dir):
+            if fname.startswith('_') or not fname.endswith('.json'):
+                continue
+            questions = _load_skill_file(fname)
+            for q in questions:
+                _ANSWER_KEY_CACHE[q['id']] = q['correct']
+
+    # From legacy bank
+    bank = _load_legacy_bank()
+    for skill_data in bank.get('skills', {}).values():
+        for q in skill_data.get('questions', []):
+            _ANSWER_KEY_CACHE[q['id']] = q['correct']
+    for cat_data in bank.get('categories', {}).values():
+        for q in cat_data.get('questions', []):
+            _ANSWER_KEY_CACHE[q['id']] = q['correct']
+    for q in bank.get('default', {}).get('questions', []):
+        _ANSWER_KEY_CACHE[q['id']] = q['correct']
+
+    return _ANSWER_KEY_CACHE
+
+
+# ── skill resolution ────────────────────────────────────────────
 def _normalize_skill(skill):
     return skill.strip() if skill else ''
 
 
-def _resolve_skill_key(skill):
-    """Map a skill name to a question-bank key (exact, alias, or category)."""
-    bank = load_questions_bank()
+def _resolve_skill_file(skill):
+    """
+    Map a skill name to a filename in the skills/ directory.
+    Checks: exact index match, case-insensitive index match, legacy bank.
+    Returns (filename, source) or (None, None) if no dedicated bank exists.
+    """
     skill = _normalize_skill(skill)
     if not skill:
-        return None
+        return None, None
 
-    skills_map = bank.get('skills', {})
-    if skill in skills_map:
-        return skill
+    index = _load_index()
 
+    # Exact match
+    if skill in index:
+        return index[skill], 'dedicated'
+
+    # Case-insensitive match
+    skill_lower = skill.lower()
+    for key, fname in index.items():
+        if key.lower() == skill_lower:
+            return fname, 'dedicated'
+
+    # Check legacy bank for skill-level questions
+    bank = _load_legacy_bank()
+    if skill in bank.get('skills', {}):
+        return None, 'legacy_skill'
+
+    # Check legacy aliases
     aliases = bank.get('aliases', {})
     if skill in aliases:
-        return aliases[skill]
+        target = aliases[skill]
+        if target in bank.get('skills', {}):
+            return None, 'legacy_skill'
 
-    skill_lower = skill.lower()
-    for alias, target in aliases.items():
-        if alias.lower() == skill_lower:
-            return target
-
+    # Check legacy categories
     for category, data in bank.get('categories', {}).items():
         match_list = [m.lower() for m in data.get('match', [])]
         if skill_lower in match_list:
-            return f'category:{category}'
+            return None, 'legacy_category'
 
-    return None
+    return None, None
+
+
+def has_questions_for_skill(skill):
+    """Check if a dedicated question bank exists for this skill."""
+    fname, source = _resolve_skill_file(skill)
+    if fname:
+        questions = _load_skill_file(fname)
+        return len(questions) > 0
+    if source == 'legacy_skill':
+        bank = _load_legacy_bank()
+        return len(bank.get('skills', {}).get(skill, {}).get('questions', [])) > 0
+    return False
+
+
+def get_available_skills():
+    """Return a sorted list of skill names that have question banks."""
+    skills = set()
+
+    # Per-skill files
+    index = _load_index()
+    for key in index:
+        fname = index[key]
+        questions = _load_skill_file(fname)
+        if questions:
+            skills.add(key.title())
+
+    # Legacy skills
+    bank = _load_legacy_bank()
+    for skill_name in bank.get('skills', {}):
+        skills.add(skill_name)
+
+    return sorted(skills)
+
+
+# ── question selection ──────────────────────────────────────────
+def _collect_pool(skill):
+    """
+    Gather all available questions for a skill from:
+    1. Per-skill JSON file (dedicated bank)
+    2. Legacy combined JSON (skill-level or category-level)
+    Returns (pool, source_label).
+    """
+    fname, source = _resolve_skill_file(skill)
+
+    if fname:
+        questions = _load_skill_file(fname)
+        if questions:
+            return questions, 'dedicated'
+
+    if source == 'legacy_skill':
+        bank = _load_legacy_bank()
+        questions = bank.get('skills', {}).get(skill, {}).get('questions', [])
+        if questions:
+            return questions, 'legacy_skill'
+
+    if source == 'legacy_category':
+        bank = _load_legacy_bank()
+        # Find the category
+        skill_lower = skill.lower()
+        for cat_name, cat_data in bank.get('categories', {}).items():
+            match_list = [m.lower() for m in cat_data.get('match', [])]
+            if skill_lower in match_list:
+                questions = cat_data.get('questions', [])
+                if questions:
+                    return questions, f'legacy_category:{cat_name}'
+
+    return [], None
 
 
 def get_questions_for_skill(skill, level=DEFAULT_LEVEL, count=QUESTIONS_PER_TEST):
     """
     Return full question objects (including correct index) for a skill.
-    Falls back to category or default beginner questions.
-    """
-    bank = load_questions_bank()
-    key = _resolve_skill_key(skill)
-    pool = []
 
-    if key and not key.startswith('category:'):
-        pool = bank.get('skills', {}).get(key, {}).get('questions', [])
-    elif key and key.startswith('category:'):
-        category = key.split(':', 1)[1]
-        pool = bank.get('categories', {}).get(category, {}).get('questions', [])
+    Selection strategy:
+    1. Try dedicated per-skill file first (highest quality).
+    2. Fall back to legacy combined JSON (skill or category).
+    3. If no questions exist at all, return an empty list (caller
+       should display "test being prepared" message).
+
+    Questions are randomized and mixed across difficulty levels
+    to provide a varied testing experience.
+    """
+    pool, source = _collect_pool(skill)
 
     if not pool:
-        pool = bank.get('default', {}).get('questions', [])
+        return []
 
-    # Future-ready: filter by level when intermediate/advanced banks exist
-    level_pool = [q for q in pool if q.get('level', DEFAULT_LEVEL) == level]
-    if not level_pool:
-        level_pool = pool
+    # Separate by level
+    by_level = {}
+    for q in pool:
+        lv = q.get('level', DEFAULT_LEVEL)
+        by_level.setdefault(lv, []).append(q)
 
-    selected = random.sample(level_pool, min(count, len(level_pool)))
+    # Build selection: prefer requested level, but mix in others
+    selected = []
+    requested = by_level.get(level, [])
+    other_levels = [lv for lv in LEVELS if lv != level]
+    other_pool = [q for lv in other_levels for q in by_level.get(lv, [])]
 
-    # Personalize default/generic questions with the skill name
-    personalized = []
-    for q in selected:
-        q_copy = dict(q)
-        q_copy['question'] = q_copy['question'].replace('{skill}', skill)
-        for i, opt in enumerate(q_copy.get('options', [])):
-            q_copy['options'][i] = opt.replace('{skill}', skill)
-        personalized.append(q_copy)
+    if requested:
+        take = min(count, len(requested))
+        selected.extend(random.sample(requested, take))
 
-    return personalized
+    # Fill remaining from other levels
+    remaining = count - len(selected)
+    if remaining > 0 and other_pool:
+        take = min(remaining, len(other_pool))
+        selected.extend(random.sample(other_pool, take))
+
+    # If still short, pull from entire pool (avoid duplicates)
+    if len(selected) < count:
+        ids_used = {q['id'] for q in selected}
+        extras = [q for q in pool if q['id'] not in ids_used]
+        if extras:
+            take = min(count - len(selected), len(extras))
+            selected.extend(random.sample(extras, take))
+
+    random.shuffle(selected)
+    return selected[:count]
 
 
 def strip_answers(questions):
@@ -127,22 +314,7 @@ def grade_test(skill, answers, level=DEFAULT_LEVEL):
     answers: dict of { question_id: selected_index }
     Returns dict with score, passed, correct_count, total.
     """
-    questions = get_questions_for_skill(skill, level=level, count=QUESTIONS_PER_TEST)
-    # Re-fetch same IDs — use full bank lookup by ID for grading consistency
-    bank = load_questions_bank()
-    answer_key = {}
-
-    def collect_questions():
-        for skill_data in bank.get('skills', {}).values():
-            for q in skill_data.get('questions', []):
-                answer_key[q['id']] = q['correct']
-        for cat_data in bank.get('categories', {}).values():
-            for q in cat_data.get('questions', []):
-                answer_key[q['id']] = q['correct']
-        for q in bank.get('default', {}).get('questions', []):
-            answer_key[q['id']] = q['correct']
-
-    collect_questions()
+    answer_key = _build_answer_key()
 
     correct = 0
     total = len(answers)
@@ -162,6 +334,7 @@ def grade_test(skill, answers, level=DEFAULT_LEVEL):
     }
 
 
+# ── user verification state ─────────────────────────────────────
 def get_skill_verifications(user_data):
     """Return the skillVerifications map from user data."""
     if not user_data:
@@ -213,6 +386,7 @@ def build_verification_status(user_data):
             'verificationScore': info.get('verificationScore'),
             'verificationLevel': info.get('verificationLevel', DEFAULT_LEVEL),
             'verificationDate': info.get('verificationDate'),
+            'hasQuestions': has_questions_for_skill(skill),
         })
 
     return {

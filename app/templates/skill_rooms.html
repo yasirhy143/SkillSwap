@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Skill Rooms - SkillSwap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/skill_room.css') }}">
+  <style>
+    .sr-rooms-page { min-height: 100vh; background: var(--bg); padding: 0; }
+    .sr-rooms-header { background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 40px 24px 32px; color: white; }
+    .sr-rooms-header h1 { font-size: 28px; font-weight: 800; margin: 0 0 8px; }
+    .sr-rooms-header p { margin: 0; opacity: 0.85; font-size: 15px; }
+    .sr-rooms-header .sr-header-actions { margin-top: 16px; display: flex; gap: 12px; }
+    .sr-rooms-header .sr-header-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
+    .sr-rooms-header .sr-header-btn:hover { background: rgba(255,255,255,0.35); }
+    .sr-rooms-container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+    .sr-rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 20px; }
+    .sr-room-card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.05); transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit; display: block; }
+    .sr-room-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(99,102,241,0.15); border-color: rgba(99,102,241,0.2); }
+    .sr-room-card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .sr-room-card-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #e5e7eb; }
+    .sr-room-card-partner { font-weight: 700; font-size: 16px; color: #1f2937; }
+    .sr-room-card-status { font-size: 12px; color: #6b7280; }
+    .sr-room-card-skills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sr-room-card-skill { background: linear-gradient(135deg, #ede9fe, #e0e7ff); color: #6366f1; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .sr-room-card-skill.secondary { background: linear-gradient(135deg, #d1fae5, #d1fae5); color: #059669; }
+    .sr-room-card-actions { display: flex; gap: 8px; }
+    .sr-room-card-action { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .sr-room-card-action.enter { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .sr-room-card-action.enter:hover { opacity: 0.9; transform: scale(1.02); }
+    .sr-empty-rooms { text-align: center; padding: 80px 20px; }
+    .sr-empty-rooms i { font-size: 64px; color: #d1d5db; margin-bottom: 20px; }
+    .sr-empty-rooms h3 { font-size: 20px; color: #374151; margin: 0 0 10px; }
+    .sr-empty-rooms p { color: #6b7280; margin: 0 0 24px; font-size: 15px; }
+    .sr-empty-rooms a { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; padding: 12px 28px; border-radius: 12px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+    .sr-rooms-loading { text-align: center; padding: 60px; color: #6b7280; }
+    .sr-rooms-loading i { font-size: 32px; margin-bottom: 12px; }
+    @media (max-width: 640px) {
+      .sr-rooms-grid { grid-template-columns: 1fr; }
+      .sr-rooms-header { padding: 24px 16px; }
+      .sr-rooms-container { padding: 16px; }
+    }
+  </style>
+</head>
+<body class="sr-rooms-page">
+  <!-- Header -->
+  <header class="sr-rooms-header">
+    <div class="sr-rooms-container" style="padding: 0;">
+      <a href="{{ url_for('main.app') }}" style="color: white; text-decoration: none; opacity: 0.8; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px;">
+        <i class="fas fa-arrow-left"></i> Back to Home
+      </a>
+      <h1><i class="fas fa-door-open"></i> My Skill Rooms</h1>
+      <p>Your active learning spaces. Collaborate, share, and grow together.</p>
+      <div class="sr-header-actions">
+        <a href="{{ url_for('main.see_request') }}" class="sr-header-btn">
+          <i class="fas fa-handshake"></i> View Swap Requests
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Rooms List -->
+  <div class="sr-rooms-container">
+    <div class="sr-rooms-loading" id="roomsLoading">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Loading your skill rooms...</p>
+    </div>
+    <div class="sr-rooms-grid" id="roomsGrid" style="display:none;"></div>
+    <div class="sr-empty-rooms" id="emptyRooms" style="display:none;">
+      <i class="fas fa-door-open"></i>
+      <h3>No Active Skill Rooms</h3>
+      <p>When you accept a swap request, a private skill room is automatically created for you and your partner.</p>
+      <a href="{{ url_for('main.see_request') }}">
+        <i class="fas fa-handshake"></i> View Swap Requests
+      </a>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    const loading = document.getElementById('roomsLoading');
+    const grid = document.getElementById('roomsGrid');
+    const empty = document.getElementById('emptyRooms');
+
+    try {
+      const res = await fetch('/api/skillroom/my-rooms');
+      const data = await res.json();
+
+      loading.style.display = 'none';
+
+      if (data.status === 'success' && data.rooms.length > 0) {
+        grid.style.display = 'grid';
+        data.rooms.forEach(room => {
+          const card = document.createElement('a');
+          card.href = `/skill-room/${room.roomId}`;
+          card.className = 'sr-room-card';
+          card.innerHTML = `
+            <div class="sr-room-card-header">
+              <img src="${room.partnerPhoto || '/static/default-profile.png'}" alt="" class="sr-room-card-avatar" onerror="this.src='/static/default-profile.png'">
+              <div>
+                <div class="sr-room-card-partner">${escapeHtml(room.partnerName)}</div>
+                <div class="sr-room-card-status">${room.status === 'active' ? 'Active' : 'Completed'}</div>
+              </div>
+            </div>
+            <div class="sr-room-card-skills">
+              <span class="sr-room-card-skill">${escapeHtml(room.offeredSkill || 'Skill')}</span>
+              <span class="sr-room-card-skill secondary">${escapeHtml(room.requestedSkill || 'Skill')}</span>
+            </div>
+            <div class="sr-room-card-actions">
+              <span class="sr-room-card-action enter">
+                <i class="fas fa-arrow-right"></i> Enter Room
+              </span>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      } else {
+        empty.style.display = 'block';
+      }
+    } catch (e) {
+      loading.innerHTML = '<i class="fas fa-exclamation-circle"></i><p>Error loading rooms</p>';
+    }
+
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  });
+  </script>
+</body>
+</html>

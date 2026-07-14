@@ -4,11 +4,16 @@
 
 {% block content %}
 <style>
+.ai-assistant-widget{display:none!important}
 .chatbot-wrapper{max-width:900px;margin:0 auto;padding:var(--space-xl) var(--space-lg);display:flex;flex-direction:column;height:calc(100vh - 160px)}
-.chatbot-header{text-align:center;padding:var(--space-lg) 0 var(--space-md);flex-shrink:0}
-.chatbot-header h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-xs)}
-.chatbot-header p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm)}
-body.dark-mode .chatbot-header p{color:var(--color-text-secondary-dark)}
+.chatbot-header{text-align:center;padding:var(--space-lg) 0 var(--space-md);flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.chatbot-header-left{text-align:left}
+.chatbot-header-left h2{font-size:var(--font-size-2xl);margin-bottom:var(--space-xs)}
+.chatbot-header-left p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm)}
+body.dark-mode .chatbot-header-left p{color:var(--color-text-secondary-dark)}
+.clear-chat-btn{padding:var(--space-sm) var(--space-md);border-radius:20px;border:1px solid var(--color-border-light);background:var(--color-bg-light);font-size:var(--font-size-xs);cursor:pointer;transition:all .2s;color:var(--color-text-light);display:flex;align-items:center;gap:var(--space-xs)}
+body.dark-mode .clear-chat-btn{background:var(--color-bg-alt-dark);border-color:var(--color-border-dark);color:var(--color-text-dark)}
+.clear-chat-btn:hover{background:#ef4444;color:#fff;border-color:#ef4444}
 .chat-messages{flex:1;overflow-y:auto;padding:var(--space-md) 0;display:flex;flex-direction:column;gap:var(--space-md);scroll-behavior:smooth}
 .msg-row{display:flex;gap:var(--space-sm);max-width:85%;animation:msgIn .3s ease}
 .msg-row.bot{align-self:flex-start}
@@ -20,18 +25,9 @@ body.dark-mode .chatbot-header p{color:var(--color-text-secondary-dark)}
 .msg-row.bot .msg-bubble{background:var(--color-bg-secondary-light);border-bottom-left-radius:var(--radius-sm);color:var(--color-text-light)}
 body.dark-mode .msg-row.bot .msg-bubble{background:var(--color-bg-alt-dark);color:var(--color-text-dark)}
 .msg-row.user .msg-bubble{background:var(--color-primary);color:#fff;border-bottom-right-radius:var(--radius-sm)}
-.msg-bubble .teacher-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:var(--radius-lg);padding:var(--space-md);margin-top:var(--space-sm);cursor:pointer;transition:transform .2s}
-.msg-row.bot .msg-bubble .teacher-card{background:var(--color-bg-light);border-color:var(--color-border-light)}
-body.dark-mode .msg-row.bot .msg-bubble .teacher-card{background:#2a2a3a;border-color:var(--color-border-dark)}
-.msg-bubble .teacher-card:hover{transform:translateY(-2px)}
-.msg-bubble .teacher-card h4{margin:0 0 var(--space-xs);font-size:var(--font-size-sm)}
-.msg-bubble .teacher-card p{margin:0;font-size:var(--font-size-xs);color:var(--color-text-secondary-light)}
-body.dark-mode .msg-row.bot .msg-bubble .teacher-card p{color:var(--color-text-secondary-dark)}
-.msg-bubble .roadmap-preview{margin-top:var(--space-sm);padding:var(--space-sm);border-radius:var(--radius-md);background:rgba(255,255,255,.08)}
-.msg-row.bot .msg-bubble .roadmap-preview{background:var(--color-bg-secondary-light)}
-body.dark-mode .msg-row.bot .msg-bubble .roadmap-preview{background:#2a2a3a}
-.msg-bubble .roadmap-step{display:flex;align-items:center;gap:var(--space-sm);padding:var(--space-xs) 0;font-size:var(--font-size-xs)}
-.msg-bubble .roadmap-step .step-dot{width:8px;height:8px;border-radius:50%;background:var(--color-primary);flex-shrink:0}
+.msg-time{font-size:10px;color:var(--color-text-tertiary-light);margin-top:4px;opacity:.7}
+body.dark-mode .msg-time{color:var(--color-text-tertiary-dark)}
+.msg-row.user .msg-time{text-align:right}
 .typing-indicator{display:flex;gap:4px;padding:var(--space-md);align-items:center}
 .typing-indicator span{width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary-light);animation:typingDot 1.4s infinite ease-in-out}
 .typing-indicator span:nth-child(2){animation-delay:.2s}
@@ -55,36 +51,41 @@ body.dark-mode .chat-input-row input{background:var(--color-bg-alt-dark);border-
 .empty-state h3{margin-bottom:var(--space-sm)}
 .empty-state p{color:var(--color-text-secondary-light);font-size:var(--font-size-sm);margin-bottom:var(--space-lg)}
 body.dark-mode .empty-state p{color:var(--color-text-secondary-dark)}
-.skeleton-msg{display:flex;gap:var(--space-sm);padding:var(--space-sm)}
-.skeleton-msg .skeleton-block{height:40px;border-radius:var(--radius-xl)}
-@media(max-width:768px){.chatbot-wrapper{height:calc(100vh - 120px);padding:var(--space-md)}.msg-row{max-width:95%}.suggestions-row{gap:var(--space-xs)}}
+.online-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@media(max-width:768px){.chatbot-wrapper{height:calc(100vh - 120px);padding:var(--space-md)}.msg-row{max-width:95%}.suggestions-row{gap:var(--space-xs)}.chatbot-header{flex-direction:column;gap:var(--space-sm)}.chatbot-header-left{text-align:center}}
 </style>
 
 <div class="chatbot-wrapper">
   <div class="chatbot-header">
-    <h2><i class="fas fa-robot" style="color:var(--color-primary)"></i> AI Assistant</h2>
-    <p>Ask me anything about skills, learning paths, or finding teachers</p>
+    <div class="chatbot-header-left">
+      <h2><i class="fas fa-robot" style="color:var(--color-primary)"></i> AI Assistant</h2>
+      <p><span class="online-dot"></span>Online &mdash; Ask me anything about skills, learning, or finding teachers</p>
+    </div>
+    <button class="clear-chat-btn" onclick="clearChat()" title="Clear conversation">
+      <i class="fas fa-trash-alt"></i> Clear Chat
+    </button>
   </div>
 
   <div class="chat-messages" id="chatMessages">
     <div class="empty-state" id="emptyState">
       <div class="bot-icon"><i class="fas fa-robot"></i></div>
       <h3>Hi there! I'm your SkillSwap AI Assistant</h3>
-      <p>I can help you find teachers, create learning roadmaps, and recommend skills to learn next.</p>
+      <p>I can help you find teachers, create learning roadmaps, recommend skills, and answer questions about the platform.</p>
       <div class="suggestions-row">
         <button class="suggestion-chip" onclick="askQuestion(this.textContent)">I want to learn Python</button>
         <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a React teacher</button>
-        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a web development roadmap</button>
-        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">What should I learn next?</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">How do I earn coins?</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a roadmap</button>
+        <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Mujhe Python seekhna hai</button>
       </div>
     </div>
   </div>
 
   <div class="chat-input-area">
-    <div class="suggestions-row" id="quickSuggestions">
-      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">I want to learn Python</button>
-      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a React teacher</button>
-      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a web development roadmap</button>
+    <div class="suggestions-row" id="quickSuggestions" style="display:none">
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a teacher</button>
+      <button class="suggestion-chip" onclick="askQuestion(this.textContent)">How does SkillSwap work?</button>
       <button class="suggestion-chip" onclick="askQuestion(this.textContent)">What should I learn next?</button>
     </div>
     <div class="chat-input-row">
@@ -101,20 +102,52 @@ const chatMessages = document.getElementById('chatMessages');
 const chatInput = document.getElementById('chatInput');
 const sendBtn = document.getElementById('sendBtn');
 const emptyState = document.getElementById('emptyState');
+const quickSuggestions = document.getElementById('quickSuggestions');
 let isLoading = false;
+let conversationHistory = [];
 
 chatInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+function getTimestamp() {
+  const now = new Date();
+  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
 
 function askQuestion(q) {
   chatInput.value = q;
   sendMessage();
 }
 
+function clearChat() {
+  conversationHistory = [];
+  const msgs = chatMessages.querySelectorAll('.msg-row');
+  msgs.forEach(m => m.remove());
+  if (!document.getElementById('emptyState')) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.id = 'emptyState';
+    empty.innerHTML = '<div class="bot-icon"><i class="fas fa-robot"></i></div>'
+      + '<h3>Hi there! I\'m your SkillSwap AI Assistant</h3>'
+      + '<p>I can help you find teachers, create learning roadmaps, recommend skills, and answer questions about the platform.</p>'
+      + '<div class="suggestions-row">'
+      + '<button class="suggestion-chip" onclick="askQuestion(this.textContent)">I want to learn Python</button>'
+      + '<button class="suggestion-chip" onclick="askQuestion(this.textContent)">Find me a React teacher</button>'
+      + '<button class="suggestion-chip" onclick="askQuestion(this.textContent)">How do I earn coins?</button>'
+      + '<button class="suggestion-chip" onclick="askQuestion(this.textContent)">Show me a roadmap</button>'
+      + '<button class="suggestion-chip" onclick="askQuestion(this.textContent)">Mujhe Python seekhna hai</button>'
+      + '</div>';
+    chatMessages.appendChild(empty);
+  }
+  quickSuggestions.style.display = 'none';
+}
+
 function sendMessage() {
   const text = chatInput.value.trim();
   if (!text || isLoading) return;
   if (emptyState) emptyState.remove();
+  quickSuggestions.style.display = 'flex';
   appendMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
   chatInput.value = '';
   isLoading = true;
   sendBtn.disabled = true;
@@ -124,12 +157,14 @@ function sendMessage() {
   fetch('/api/features/chatbot/ask', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({message: text})
+    body: JSON.stringify({ message: text, history: conversationHistory.slice(-20) })
   })
   .then(r => r.json())
   .then(data => {
     removeTyping();
-    appendMessage('bot', data.reply || data.response || data.message || "I'm sorry, I couldn't process that request.");
+    const reply = data.reply || data.response || data.message || "I'm sorry, I couldn't process that request.";
+    appendMessage('bot', reply);
+    conversationHistory.push({ role: 'bot', content: reply });
     scrollToBottom();
   })
   .catch(() => {
@@ -145,11 +180,17 @@ function appendMessage(role, content) {
   const avatar = document.createElement('div');
   avatar.className = 'msg-avatar';
   avatar.innerHTML = role === 'bot' ? '<i class="fas fa-robot"></i>' : '<i class="fas fa-user"></i>';
+  const bubbleWrap = document.createElement('div');
   const bubble = document.createElement('div');
   bubble.className = 'msg-bubble';
   bubble.innerHTML = content;
+  const time = document.createElement('div');
+  time.className = 'msg-time';
+  time.textContent = getTimestamp();
+  bubbleWrap.appendChild(bubble);
+  bubbleWrap.appendChild(time);
   row.appendChild(avatar);
-  row.appendChild(bubble);
+  row.appendChild(bubbleWrap);
   chatMessages.appendChild(row);
 }
 

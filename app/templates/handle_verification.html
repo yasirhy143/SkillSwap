@@ -85,7 +85,9 @@
     async function handleVerification() {
       try {
         // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
         const auth = firebase.auth();
 
         // Get the URL parameters

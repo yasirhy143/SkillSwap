@@ -453,9 +453,9 @@
           </div>
           <p>Connecting talents, building communities. The platform where knowledge meets opportunity.</p>
           <div class="footer-social">
-            <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="https://github.com/your-profile" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://instagram.com/your-profile" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.linkedin.com/in/yasir-hussain-584781308?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/yasirhy143" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.instagram.com/yasirhy25?igsh=MXM1ajJxZGJuZDlzdA==" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
           </div>
         </div>
         <div class="footer-links">
@@ -476,14 +476,14 @@
           </div>
           <div class="footer-column">
             <h4>Contact</h4>
-            <a href="mailto:support@swapskills.com"><i class="fas fa-envelope"></i> support@swapskills.com</a>
-            <a href="tel:+923001234567"><i class="fas fa-phone"></i> +92 300 1234567</a>
-            <a href="#"><i class="fas fa-map-marker-alt"></i> Lahore, Pakistan</a>
+            <a href="mailto:supportskilswaps@gmail.com"><i class="fas fa-envelope"></i> supportskilswaps@gmail.com</a>
+            <a href="https://wa.me/923444267458" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> +92 344 4267458</a>
+            <a href="#"><i class="fas fa-map-marker-alt"></i> Shangla, Pakistan</a>
           </div>
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2026 SkillSwap. All Rights Reserved. Developed by <strong>Yasir Hussain &amp; Team</strong></p>
+        <p>&copy; 2026 SkillSwap. All Rights Reserved. Designed & Developed by <strong><a href="https://www.linkedin.com/in/yasir-hussain-584781308?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" style="color:#94a3b8;text-decoration:none">Yasir Hussain</a></strong></p>
         <div class="footer-bottom-links">
           <a href="#">Terms of Service</a>
           <a href="#">Privacy Policy</a>
@@ -575,170 +575,6 @@
         header.classList.remove('scrolled');
       }
     });
-  </script>
-
-  <!-- Floating AI Assistant Widget -->
-  <div class="ai-assistant-widget" id="aiAssistantWidget">
-    <div class="ai-chat-panel" id="aiChatPanel">
-      <div class="ai-chat-header">
-        <div class="ai-chat-header-info">
-          <div class="ai-chat-avatar"><i class="fas fa-robot"></i></div>
-          <div>
-            <div class="ai-chat-title">AI Assistant</div>
-            <div class="ai-chat-status">Online</div>
-          </div>
-        </div>
-        <div class="ai-chat-header-actions">
-          <button class="ai-header-btn" onclick="toggleAiChat()" title="Minimize"><i class="fas fa-minus"></i></button>
-        </div>
-      </div>
-      <div class="ai-chat-messages" id="aiChatMessages">
-        <div class="ai-chat-empty" id="aiChatEmpty">
-          <div class="ai-chat-empty-icon"><i class="fas fa-robot"></i></div>
-          <h4>Hi! I'm your AI Assistant</h4>
-          <p>Ask me anything about skills, learning paths, or finding teachers.</p>
-          <div class="ai-chat-suggestions">
-            <button onclick="aiAskQuestion(this.textContent)">What is SkillSwap?</button>
-            <button onclick="aiAskQuestion(this.textContent)">How does it work?</button>
-            <button onclick="aiAskQuestion(this.textContent)">Show me popular skills</button>
-          </div>
-        </div>
-      </div>
-      <div class="ai-chat-input-area">
-        <div class="ai-chat-input-row">
-          <input type="text" id="aiChatInput" placeholder="Ask me anything..." autocomplete="off">
-          <button class="ai-chat-send" id="aiChatSend" onclick="aiSendMessage()"><i class="fas fa-paper-plane"></i></button>
-        </div>
-      </div>
-    </div>
-    <button class="ai-fab" id="aiFab" onclick="toggleAiChat()" title="AI Assistant">
-      <i class="fas fa-robot"></i>
-    </button>
-  </div>
-  <style>
-  .ai-assistant-widget{position:fixed;bottom:24px;right:24px;z-index:9999;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-  .ai-fab{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,.4);display:flex;align-items:center;justify-content:center;font-size:24px;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;z-index:10}
-  .ai-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(99,102,241,.55)}
-  .ai-fab.active{transform:rotate(90deg) scale(.9);opacity:0;pointer-events:none}
-  .ai-chat-panel{position:absolute;bottom:0;right:0;width:380px;height:520px;background:#fff;border:1px solid #e5e7eb;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.15);display:flex;flex-direction:column;overflow:hidden;opacity:0;visibility:hidden;transform:translateY(20px) scale(.95);transition:all .35s cubic-bezier(.4,0,.2,1)}
-  .ai-chat-panel.open{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
-  .ai-chat-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;flex-shrink:0}
-  .ai-chat-header-info{display:flex;align-items:center;gap:10px}
-  .ai-chat-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:16px}
-  .ai-chat-title{font-weight:600;font-size:14px}
-  .ai-chat-status{font-size:11px;opacity:.8}
-  .ai-chat-header-actions{display:flex;gap:4px}
-  .ai-header-btn{width:32px;height:32px;border-radius:8px;border:none;background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
-  .ai-header-btn:hover{background:rgba(255,255,255,.3)}
-  .ai-chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-  .ai-chat-empty{text-align:center;padding:24px 16px}
-  .ai-chat-empty-icon{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px}
-  .ai-chat-empty h4{margin:0 0 4px;font-size:16px;color:#1f2937}
-  .ai-chat-empty p{margin:0 0 14px;font-size:13px;color:#6b7280}
-  .ai-chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-  .ai-chat-suggestions button{padding:6px 12px;border-radius:16px;border:1px solid #e5e7eb;background:#f9fafb;font-size:12px;cursor:pointer;transition:all .2s;color:#1f2937}
-  .ai-chat-suggestions button:hover{background:#6366f1;color:#fff;border-color:#6366f1}
-  .ai-msg{display:flex;gap:8px;max-width:88%;animation:fadeInUp .25s ease-out}
-  .ai-msg-bot{align-self:flex-start}.ai-msg-user{align-self:flex-end;flex-direction:row-reverse}
-  .ai-msg-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
-  .ai-msg-bot .ai-msg-avatar{background:#6366f1;color:#fff}
-  .ai-msg-user .ai-msg-avatar{background:#10b981;color:#fff}
-  .ai-msg-bubble{padding:10px 14px;border-radius:16px;font-size:13px;line-height:1.5}
-  .ai-msg-bot .ai-msg-bubble{background:#f1f5f9;color:#1f2937;border-bottom-left-radius:4px}
-  .ai-msg-user .ai-msg-bubble{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border-bottom-right-radius:4px}
-  .ai-typing{display:flex;gap:4px;padding:4px 0}
-  .ai-typing span{width:7px;height:7px;border-radius:50%;background:#9ca3af;animation:aiTypingDot 1.4s infinite ease-in-out}
-  .ai-typing span:nth-child(2){animation-delay:.2s}.ai-typing span:nth-child(3){animation-delay:.4s}
-  @keyframes aiTypingDot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
-  @keyframes fadeInUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .ai-chat-input-area{padding:12px 14px;border-top:1px solid #e5e7eb;flex-shrink:0}
-  .ai-chat-input-row{display:flex;gap:8px;align-items:center}
-  .ai-chat-input-row input{flex:1;padding:10px 14px;border-radius:20px;border:1px solid #e5e7eb;background:#f9fafb;font-size:13px;outline:none;color:#1f2937;transition:border-color .2s;font-family:inherit}
-  .ai-chat-input-row input:focus{border-color:#6366f1}
-  .ai-chat-send{width:38px;height:38px;border-radius:50%;background:#6366f1;color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
-  .ai-chat-send:hover{background:#4f46e5;transform:scale(1.05)}
-  .ai-chat-send:disabled{opacity:.5;cursor:not-allowed;transform:none}
-  @media(max-width:480px){.ai-chat-panel{width:calc(100vw - 32px);height:calc(100vh - 120px);right:-8px;bottom:-8px;border-radius:16px}.ai-fab{width:52px;height:52px;font-size:20px}}
-  </style>
-  <script>
-  (function(){
-    var isLoggedIn = false;
-    var panel=document.getElementById('aiChatPanel'),fab=document.getElementById('aiFab'),
-        input=document.getElementById('aiChatInput'),msgs=document.getElementById('aiChatMessages'),
-        empty=document.getElementById('aiChatEmpty'),sendBtn=document.getElementById('aiChatSend');
-    var isLoading=false;
-
-    input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSendMessage();}});
-
-    window.toggleAiChat=function(){
-      var isOpen=panel.classList.toggle('open');
-      fab.classList.toggle('active',isOpen);
-      if(isOpen)input.focus();
-    };
-
-    // Auto-open chatbot on landing page after 1.5s
-    setTimeout(function(){ panel.classList.add('open'); fab.classList.add('active'); input.focus(); }, 1500);
-
-    window.aiAskQuestion=function(q){input.value=q;aiSendMessage();};
-
-    window.aiSendMessage=function(){
-      var text=input.value.trim();
-      if(!text||isLoading)return;
-
-      if(!isLoggedIn){
-        aiAppendMsg('bot','Please <a href="/login" style="color:#6366f1;font-weight:600;text-decoration:underline;">log in</a> or <a href="/signup" style="color:#6366f1;font-weight:600;text-decoration:underline;">sign up</a> to chat with the AI Assistant and find skill swap partners!');
-        input.value='';
-        return;
-      }
-
-      if(empty)empty.remove();
-      aiAppendMsg('user',text);
-      input.value='';
-      isLoading=true;sendBtn.disabled=true;
-      aiShowTyping();
-
-      fetch('/api/features/chatbot/ask',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:text})
-      })
-      .then(function(r){return r.json();})
-      .then(function(data){
-        aiRemoveTyping();
-        aiAppendMsg('bot',data.reply||data.message||"Sorry, I couldn't process that.");
-      })
-      .catch(function(){
-        aiRemoveTyping();
-        aiAppendMsg('bot','Something went wrong. Please try again.');
-      })
-      .finally(function(){isLoading=false;sendBtn.disabled=false;input.focus();});
-    };
-
-    function aiAppendMsg(role,content){
-      var row=document.createElement('div');
-      row.className='ai-msg ai-msg-'+role;
-      var av=document.createElement('div');
-      av.className='ai-msg-avatar';
-      av.innerHTML=role==='bot'?'<i class="fas fa-robot"></i>':'<i class="fas fa-user"></i>';
-      var bub=document.createElement('div');
-      bub.className='ai-msg-bubble';
-      bub.innerHTML=content;
-      row.appendChild(av);row.appendChild(bub);
-      msgs.appendChild(row);
-      msgs.scrollTop=msgs.scrollHeight;
-    }
-
-    function aiShowTyping(){
-      var row=document.createElement('div');
-      row.className='ai-msg ai-msg-bot';row.id='aiTyping';
-      row.innerHTML='<div class="ai-msg-avatar"><i class="fas fa-robot"></i></div>'
-        +'<div class="ai-msg-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>';
-      msgs.appendChild(row);
-      msgs.scrollTop=msgs.scrollHeight;
-    }
-
-    function aiRemoveTyping(){var el=document.getElementById('aiTyping');if(el)el.remove();}
-  })();
   </script>
 </body>
 </html>

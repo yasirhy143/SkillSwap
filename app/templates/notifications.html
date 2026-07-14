@@ -9,27 +9,46 @@
   .notif-filters { display: flex; gap: var(--space-xs); overflow-x: auto; padding-bottom: var(--space-xs); }
   .notif-filters::-webkit-scrollbar { height: 0; }
   .notif-list { display: flex; flex-direction: column; gap: var(--space-sm); }
-  .notif-item-custom { display: flex; align-items: flex-start; gap: var(--space-md); padding: var(--space-lg); background: var(--color-bg-light); border: 1px solid var(--color-border-light); border-radius: var(--radius-lg); transition: all var(--transition-base); position: relative; }
-  .notif-item-custom:hover { background: var(--color-bg-secondary-light); }
+  .notif-item-custom {
+    display: flex; align-items: flex-start; gap: var(--space-md);
+    padding: var(--space-lg); background: var(--color-bg-light);
+    border: 1px solid var(--color-border-light); border-radius: var(--radius-lg);
+    transition: all var(--transition-base); position: relative; cursor: pointer;
+    text-decoration: none; color: inherit;
+  }
+  .notif-item-custom:hover { background: var(--color-bg-secondary-light); transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
   .notif-item-custom.unread { border-left: 3px solid var(--color-primary); background: rgba(99,102,241,0.04); }
   .notif-item-icon { width: 44px; height: 44px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: var(--font-size-lg); }
-  .notif-item-icon.swap { background: rgba(99,102,241,0.1); color: var(--color-primary); }
-  .notif-item-icon.message { background: rgba(16,185,129,0.1); color: var(--color-success); }
+  .notif-item-icon.swap_request { background: rgba(99,102,241,0.1); color: var(--color-primary); }
+  .notif-item-icon.swap_sent { background: rgba(16,185,129,0.1); color: var(--color-success); }
+  .notif-item-icon.swap_accepted { background: rgba(16,185,129,0.15); color: #059669; }
+  .notif-item-icon.swap_rejected { background: rgba(239,68,68,0.1); color: var(--color-danger); }
+  .notif-item-icon.swap_cancelled { background: rgba(245,158,11,0.1); color: var(--color-warning); }
+  .notif-item-icon.swap_completed { background: rgba(16,185,129,0.15); color: #059669; }
+  .notif-item-icon.message { background: rgba(59,130,246,0.1); color: #3b82f6; }
   .notif-item-icon.achievement { background: rgba(245,158,11,0.1); color: var(--color-warning); }
-  .notif-item-icon.system { background: rgba(239,68,68,0.1); color: var(--color-danger); }
-  .notif-item-icon.info { background: rgba(59,130,246,0.1); color: var(--color-info); }
+  .notif-item-icon.verification { background: rgba(99,102,241,0.1); color: var(--color-primary); }
+  .notif-item-icon.system { background: rgba(107,114,128,0.1); color: #6b7280; }
+  .notif-item-icon.booking_request { background: rgba(168,85,247,0.1); color: #a855f7; }
+  .notif-item-icon.booking_update { background: rgba(168,85,247,0.1); color: #a855f7; }
   .notif-item-body { flex: 1; min-width: 0; }
   .notif-item-title { font-weight: var(--font-weight-semibold); font-size: var(--font-size-sm); margin-bottom: 2px; }
   .notif-item-message { font-size: var(--font-size-sm); color: var(--color-text-secondary-light); line-height: 1.5; }
-  .notif-item-time { font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); margin-top: var(--space-xs); }
+  .notif-item-time { font-size: var(--font-size-xs); color: var(--color-text-tertiary-light); margin-top: var(--space-xs); display: flex; align-items: center; gap: 4px; }
   .notif-item-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); flex-shrink: 0; margin-top: 6px; }
   .notif-item-dot.read { background: transparent; }
   .notif-item-actions { display: flex; gap: var(--space-sm); flex-shrink: 0; align-self: center; }
-  .notif-item-actions button { background: none; border: none; cursor: pointer; color: var(--color-text-tertiary-light); font-size: var(--font-size-sm); padding: var(--space-xs); border-radius: var(--radius-md); transition: all var(--transition-base); }
+  .notif-item-actions button {
+    background: none; border: none; cursor: pointer; color: var(--color-text-tertiary-light);
+    font-size: var(--font-size-sm); padding: var(--space-xs); border-radius: var(--radius-md);
+    transition: all var(--transition-base);
+  }
   .notif-item-actions button:hover { color: var(--color-primary); background: rgba(99,102,241,0.1); }
   .notif-bulk-actions { display: flex; gap: var(--space-sm); align-items: center; }
   .notif-count { font-size: var(--font-size-sm); color: var(--color-text-secondary-light); }
   .notif-count strong { color: var(--color-text-light); }
+  .notif-item-link { display: inline-block; margin-top: var(--space-xs); font-size: var(--font-size-xs); color: var(--color-primary); font-weight: 500; }
+  .notif-item-link:hover { text-decoration: underline; }
   @media (max-width: 640px) {
     .notif-header { flex-direction: column; align-items: flex-start; }
     .notif-item-custom { padding: var(--space-md); }
@@ -47,16 +66,17 @@
       <div class="notif-count" id="notifCount" style="margin-top:var(--space-xs);"></div>
     </div>
     <div class="notif-bulk-actions">
-      <button class="btn btn-secondary" id="markAllReadBtn" style="font-size:var(--font-size-sm);"><i class="fas fa-check-double"></i> Mark All Read</button>
+      <button class="btn btn-secondary" id="markAllReadBtn" style="font-size:var(--font-size-sm);display:none;"><i class="fas fa-check-double"></i> Mark All Read</button>
     </div>
   </div>
 
   <div class="notif-filters" id="notifFilters">
     <button class="filter-chip filter-active" data-filter="all"><i class="fas fa-list"></i> All</button>
     <button class="filter-chip" data-filter="unread"><i class="fas fa-circle" style="font-size:8px;"></i> Unread</button>
-    <button class="filter-chip" data-filter="swap"><i class="fas fa-exchange-alt"></i> Swap Requests</button>
+    <button class="filter-chip" data-filter="swap_request"><i class="fas fa-exchange-alt"></i> Swap Requests</button>
     <button class="filter-chip" data-filter="message"><i class="fas fa-comment"></i> Messages</button>
     <button class="filter-chip" data-filter="achievement"><i class="fas fa-trophy"></i> Achievements</button>
+    <button class="filter-chip" data-filter="system"><i class="fas fa-cog"></i> System</button>
   </div>
 
   <div style="margin-top:var(--space-lg);">
@@ -100,17 +120,32 @@
   var markAllBtn = document.getElementById('markAllReadBtn');
 
   var iconMap = {
-    swap: { css: 'swap', fa: 'fa-exchange-alt' },
-    message: { css: 'message', fa: 'fa-comment' },
-    achievement: { css: 'achievement', fa: 'fa-trophy' },
-    system: { css: 'system', fa: 'fa-cog' },
-    info: { css: 'info', fa: 'fa-info-circle' }
+    swap_request: { fa: 'fa-exchange-alt', css: 'swap_request' },
+    swap_sent: { fa: 'fa-paper-plane', css: 'swap_sent' },
+    swap_accepted: { fa: 'fa-check-circle', css: 'swap_accepted' },
+    swap_rejected: { fa: 'fa-times-circle', css: 'swap_rejected' },
+    swap_cancelled: { fa: 'fa-ban', css: 'swap_cancelled' },
+    swap_completed: { fa: 'fa-trophy', css: 'swap_completed' },
+    message: { fa: 'fa-comment', css: 'message' },
+    achievement: { fa: 'fa-trophy', css: 'achievement' },
+    verification: { fa: 'fa-certificate', css: 'verification' },
+    system: { fa: 'fa-cog', css: 'system' },
+    booking_request: { fa: 'fa-calendar-plus', css: 'booking_request' },
+    booking_update: { fa: 'fa-calendar-check', css: 'booking_update' }
   };
 
   function timeAgo(dateStr) {
+    if (!dateStr) return '';
     var now = new Date();
-    var d = new Date(dateStr);
+    var d;
+    if (dateStr && typeof dateStr === 'object' && dateStr.seconds) {
+      d = new Date(dateStr.seconds * 1000);
+    } else {
+      d = new Date(dateStr);
+    }
+    if (isNaN(d.getTime())) return '';
     var diff = Math.floor((now - d) / 1000);
+    if (diff < 0) diff = 0;
     if (diff < 60) return 'Just now';
     if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
     if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
@@ -127,6 +162,9 @@
     var filtered = allNotifications.filter(function(n) {
       if (currentFilter === 'all') return true;
       if (currentFilter === 'unread') return !n.read;
+      if (currentFilter === 'swap') {
+        return n.type && n.type.startsWith('swap_');
+      }
       return n.type === currentFilter;
     });
 
@@ -141,19 +179,21 @@
 
     notifList.style.display = 'flex';
     notifList.innerHTML = filtered.map(function(n) {
-      var iconInfo = iconMap[n.type] || iconMap.info;
-      return '<div class="notif-item-custom' + (n.read ? '' : ' unread') + '" data-id="' + (n.id || '') + '">'
+      var iconInfo = iconMap[n.type] || iconMap.system;
+      var link = (n.data && n.data.link) ? n.data.link : '/notifications-page';
+      var timeStr = timeAgo(n.createdAt);
+      return '<a class="notif-item-custom' + (n.read ? '' : ' unread') + '" data-id="' + (n.id || n.notificationId || '') + '" href="' + link + '">'
         + '<div class="notif-item-dot' + (n.read ? ' read' : '') + '"></div>'
-        + '<div class="notif-item-icon ' + iconInfo.css + '"><i class="fas ' + (n.icon || iconInfo.fa) + '"></i></div>'
+        + '<div class="notif-item-icon ' + iconInfo.css + '"><i class="fas ' + iconInfo.fa + '"></i></div>'
         + '<div class="notif-item-body">'
         + '<div class="notif-item-title">' + (n.title || 'Notification') + '</div>'
         + '<div class="notif-item-message">' + (n.message || n.body || '') + '</div>'
-        + '<div class="notif-item-time"><i class="fas fa-clock"></i> ' + timeAgo(n.date || n.created_at || new Date().toISOString()) + '</div>'
+        + '<div class="notif-item-time"><i class="fas fa-clock"></i> ' + timeStr + '</div>'
         + '</div>'
         + '<div class="notif-item-actions">'
-        + (n.read ? '' : '<button title="Mark as read" onclick="markRead(\'' + (n.id || '') + '\', this)"><i class="fas fa-check"></i></button>')
+        + (n.read ? '' : '<button title="Mark as read" onclick="event.preventDefault();event.stopPropagation();markRead(\'' + (n.id || n.notificationId || '') + '\', this)"><i class="fas fa-check"></i></button>')
         + '</div>'
-        + '</div>';
+        + '</a>';
     }).join('');
   }
 
@@ -167,19 +207,27 @@
   });
 
   markAllBtn.addEventListener('click', function() {
+    var ids = allNotifications.filter(function(n) { return !n.read; }).map(function(n) { return n.id || n.notificationId; });
     allNotifications.forEach(function(n) { n.read = true; });
     renderNotifications();
-    fetch('/api/features/notifications/mark_all_read', { method: 'POST' }).catch(function() {});
+    fetch('/api/features/notifications/read', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ notification_ids: ids })
+    }).catch(function() {});
     showToast('All notifications marked as read', 'success');
   });
 
   window.markRead = function(id, btn) {
-    var notif = allNotifications.find(function(n) { return n.id == id; });
+    var notif = allNotifications.find(function(n) { return (n.id || n.notificationId) == id; });
     if (notif) notif.read = true;
     var item = btn.closest('.notif-item-custom');
-    if (item) { item.classList.remove('unread'); item.querySelector('.notif-item-dot').classList.add('read'); }
-    renderNotifications();
-    fetch('/api/features/notifications/' + id + '/read', { method: 'POST' }).catch(function() {});
+    if (item) { item.classList.remove('unread'); var dot = item.querySelector('.notif-item-dot'); if (dot) dot.classList.add('read'); btn.remove(); }
+    fetch('/api/features/notifications/read', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ notification_ids: [id] })
+    }).catch(function() {});
   };
 
   function loadNotifications() {
@@ -187,10 +235,16 @@
     notifList.style.display = 'none';
     emptyState.style.display = 'none';
 
-    fetch('/api/features/notifications')
+    fetch('/api/features/notifications?limit=50')
       .then(function(r) { return r.json(); })
-      .then(function(data) {
-        allNotifications = data.notifications || data || [];
+      .then(function(resp) {
+        var notifs = [];
+        if (resp.status === 'success' && resp.data && resp.data.notifications) {
+          notifs = resp.data.notifications;
+        } else if (resp.status === 'success' && resp.notifications) {
+          notifs = resp.notifications;
+        }
+        allNotifications = notifs;
         renderNotifications();
       })
       .catch(function() {

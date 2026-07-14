@@ -401,17 +401,70 @@ body {
 }
 
 /* Responsive */
+@media (max-width: 768px) {
+  body {
+    padding: 16px;
+  }
+
+  .auth-card {
+    padding: 32px;
+    max-width: 100%;
+  }
+
+  .auth-header h2 {
+    font-size: 26px;
+  }
+
+  .auth-header p {
+    font-size: 14px;
+  }
+
+  .form-group label {
+    font-size: 14px;
+  }
+
+  .btn-primary {
+    padding: 14px 24px;
+  }
+}
+
 @media (max-width: 480px) {
   body {
     padding: 10px;
   }
   
   .auth-card {
-    padding: 24px;
+    padding: 20px;
+    border-radius: 12px;
   }
   
   .auth-header h2 {
-    font-size: 24px;
+    font-size: 22px;
+  }
+
+  .auth-header p {
+    font-size: 13px;
+  }
+
+  .auth-divider {
+    margin: 20px 0;
+  }
+
+  .social-login-buttons {
+    flex-direction: column;
+  }
+
+  .social-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .verify-actions {
+    margin: 20px 0;
+  }
+
+  .verify-help {
+    padding: 16px;
   }
 }
 

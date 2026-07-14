@@ -191,7 +191,7 @@
       var rankClass = getRankClass(rank);
       top3HTML += '<div class="lb-top3-card rank-' + rank + '">'
         + getCrown(rank)
-        + '<img class="lb-top3-avatar" src="' + (u.avatar || '/static/images/default-avatar.png') + '" alt="' + u.name + '">'
+        + '<img class="lb-top3-avatar" src="' + (u.avatar || '/static/default-profile.png') + '" alt="' + u.name + '">'
         + '<div class="lb-top3-name">' + u.name + '</div>'
         + '<div class="lb-top3-score">' + (u.score || 0) + ' pts</div>'
         + '<div class="lb-top3-sub">' + (u.detail || '') + '</div>'
@@ -205,7 +205,7 @@
       var isSelf = u.is_self;
       listHTML += '<div class="leaderboard-row' + (isSelf ? ' lb-row-yourself' : '') + '">'
         + '<div class="leaderboard-rank">' + rank + '</div>'
-        + '<img class="leaderboard-avatar" src="' + (u.avatar || '/static/images/default-avatar.png') + '" alt="' + u.name + '">'
+        + '<img class="leaderboard-avatar" src="' + (u.avatar || '/static/default-profile.png') + '" alt="' + u.name + '">'
         + '<div class="leaderboard-info"><p class="leaderboard-name">' + u.name + '</p></div>'
         + '<div class="leaderboard-score">' + (u.score || 0) + '</div>'
         + '</div>';
@@ -216,7 +216,7 @@
     if (selfEntry && data.indexOf(selfEntry) >= 3) {
       yourRankBar.style.display = 'flex';
       document.getElementById('yourRankNum').textContent = data.indexOf(selfEntry) + 1;
-      document.getElementById('yourRankAvatar').src = selfEntry.avatar || '/static/images/default-avatar.png';
+      document.getElementById('yourRankAvatar').src = selfEntry.avatar || '/static/default-profile.png';
       document.getElementById('yourRankScore').textContent = (selfEntry.score || 0) + ' pts';
     }
   }

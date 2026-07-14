@@ -862,6 +862,90 @@ body {
     }
 }
 
+/* Small Mobile - 480px */
+@media (max-width: 480px) {
+    .messages-page {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .sidebar-header {
+        padding: 10px;
+    }
+
+    .profile-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .profile-info h3 {
+        font-size: 14px;
+    }
+
+    .search-box {
+        padding: 8px 12px;
+    }
+
+    .conversation-item {
+        padding: 10px 12px;
+    }
+
+    .conversation-avatar {
+        width: 40px;
+        height: 40px;
+        margin-right: 10px;
+    }
+
+    .conversation-info h4 {
+        font-size: 14px;
+    }
+
+    .conversation-info p {
+        font-size: 12px;
+    }
+
+    .chat-header {
+        padding: 10px 12px;
+    }
+
+    .message-bubble {
+        max-width: 88%;
+    }
+
+    .message-content {
+        padding: 8px 12px;
+    }
+
+    .message-text {
+        font-size: 13px;
+    }
+
+    .message-input-area {
+        padding: 8px 12px;
+    }
+
+    .input-wrapper {
+        padding: 4px 10px;
+    }
+
+    .input-action-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .send-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .back-btn {
+        padding: 6px 10px;
+        font-size: 13px;
+    }
+}
+
 /* Utility Classes */
 .hidden {
     display: none !important;

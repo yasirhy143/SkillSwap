@@ -1,0 +1,200 @@
+{
+  "skill": "CSS",
+  "questions": [
+    {
+      "id": "css_1",
+      "level": "beginner",
+      "question": "What does the CSS selector div p target?",
+      "options": [
+        "All p elements that are direct children of a div",
+        "All p elements that are descendants of a div",
+        "All div elements that are descendants of a p",
+        "All p and div elements that are siblings"
+      ],
+      "correct": 1,
+      "explanation": "The descendant selector (space) targets all p elements that are nested anywhere inside a div."
+    },
+    {
+      "id": "css_2",
+      "level": "beginner",
+      "question": "Which CSS property is used to change the text color?",
+      "options": [
+        "text-color",
+        "font-color",
+        "color",
+        "foreground"
+      ],
+      "correct": 2,
+      "explanation": "The color property in CSS sets the foreground color of an element's text."
+    },
+    {
+      "id": "css_3",
+      "level": "beginner",
+      "question": "In the box model, the total width of an element includes:",
+      "options": [
+        "Only the content",
+        "Content + padding only",
+        "Content + padding + border + margin",
+        "Content + padding + border"
+      ],
+      "correct": 3,
+      "explanation": "By default (with box-sizing: content-box), the total rendered width is content + padding + border. Margin adds space outside the element."
+    },
+    {
+      "id": "css_4",
+      "level": "beginner",
+      "question": "Which CSS position value places an element relative to its normal position?",
+      "options": [
+        "static",
+        "relative",
+        "absolute",
+        "fixed"
+      ],
+      "correct": 1,
+      "explanation": "position: relative moves the element relative to its normal position. Other elements are not affected."
+    },
+    {
+      "id": "css_5",
+      "level": "beginner",
+      "question": "What does the CSS property float: left do?",
+      "options": [
+        "Moves the element to the left side of its container",
+        "Aligns the text to the left",
+        "Clears all floated elements to the right",
+        "Sets left margin to 0"
+      ],
+      "correct": 0,
+      "explanation": "float: left moves the element to the left side of its container, allowing text and inline elements to wrap around it."
+    },
+    {
+      "id": "css_6",
+      "level": "intermediate",
+      "question": "In Flexbox, which property on the container will center children horizontally?",
+      "options": [
+        "align-items: center",
+        "justify-content: center",
+        "align-content: center",
+        "text-align: center"
+      ],
+      "correct": 1,
+      "explanation": "justify-content: center aligns flex items along the main axis (horizontally by default)."
+    },
+    {
+      "id": "css_7",
+      "level": "intermediate",
+      "question": "What is the (parent) display value required to use CSS Grid?",
+      "options": [
+        "display: flex",
+        "display: grid",
+        "display: inline-grid",
+        "display: block"
+      ],
+      "correct": 1,
+      "explanation": "display: grid enables a grid context for the parent element, allowing use of grid-template-rows/columns."
+    },
+    {
+      "id": "css_8",
+      "level": "intermediate",
+      "question": "How do you create a media query in CSS for screens smaller than 768px?",
+      "options": [
+        "@media screen and (max-width: 768px)",
+        "@media screen and (min-width: 768px)",
+        "@media device screen (< 768px)",
+        "@screen (max-width: 768)"
+      ],
+      "correct": 0,
+      "explanation": "@media screen and (max-width: 768px) targets screens with a width less than or equal to 768px."
+    },
+    {
+      "id": "css_9",
+      "level": "intermediate",
+      "question": "What does CSS specificity determine?",
+      "options": [
+        "the number of CSS properties a selector can have",
+        "the order in which CSS files are loaded",
+        "which CSS rule is applied when multiple target the same element",
+        "the speed of rendering CSS animations"
+      ],
+      "correct": 2,
+      "explanation": "Specificity determines which CSS rule takes precedence when multiple selectors conflict by comparing their weights."
+    },
+    {
+      "id": "css_10",
+      "level": "intermediate",
+      "question": "Which CSS property is used to create a CSS transition?",
+      "options": [
+        "transition-property",
+        "animation-duration",
+        "transform",
+        "transition"
+      ],
+      "correct": 3,
+      "explanation": "The transition shorthand property allows you to change CSS property values smoothly over a given duration."
+    },
+    {
+      "id": "css_11",
+      "level": "advanced",
+      "question": "What is the difference between a pseudo-class and a pseudo-element?",
+      "options": [
+        "They are the same",
+        "A pseudo-class selects a specific part of an element; a pseudo-element selects a state",
+        "A pseudo-class selects a state of an element; a pseudo-element selects a specific part",
+        "A pseudo-class uses single colon; a pseudo-element only works in Edge"
+      ],
+      "correct": 2,
+      "explanation": "Pseudo-classes (like :hover) represent a state of an element. Pseudo-elements (like ::before) represent a specific part of an element."
+    },
+    {
+      "id": "css_12",
+      "level": "advanced",
+      "question": "What is the value of the \"Cascading\" in CSS?",
+      "options": [
+        "That styles overflow to other pages",
+        "That rules can override each other based on origin, specificity, and order",
+        "that CSS is loaded from top to bottom sequentially",
+        "that CSS errors are ignored"
+      ],
+      "correct": 1,
+      "explanation": "The C in CSS stands for Cascading, which is the algorithm that determines how conflicting styles are resolved based on importance, origin, specificity, and source order."
+    },
+    {
+      "id": "css_13",
+      "level": "advanced",
+      "question": "What does the CSS property @container do?",
+      "options": [
+        "Creates a Flexbox container",
+        "Allows elements to be styled based on their container's size",
+        "Creates a new stacking context",
+        "Defines a container for web components"
+      ],
+      "correct": 1,
+      "explanation": "@container is part of the CSS container queries specification. It allows styling of elements based on the size of their container."
+    },
+    {
+      "id": "css_14",
+      "level": "advanced",
+      "question": "What does the CSS :has() pseudo-class do?",
+      "options": [
+        "selects an element that has focus",
+        "selects an element if it contains another element",
+        "selects an element that has a class",
+        "selects an element that has a specified attribute"
+      ],
+      "correct": 1,
+      "explanation": ":has() is a relational pseudo-class that selects an element if it contains (or is followed by) the element passed as its argument."
+    },
+    {
+      "id": "css_15",
+      "level": "advanced",
+      "question": "If two CSS selectors have the same specificity, which rule wins?",
+      "options": [
+        "The one with the highest importance",
+        "The one that is loaded first",
+        "The one that appears later in the source order",
+        "The one with the most properties"
+      ],
+      "correct": 2,
+      "explanation": "When specificity is equal, the rule that comes later in the source order overrides earlier ones."
+    }
+  ]
+}

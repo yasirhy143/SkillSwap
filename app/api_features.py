@@ -2,6 +2,8 @@
 
 from flask import Blueprint, request, session, jsonify
 from .firebase_config import db
+from .notifications import create_notification
+from .auth import is_admin as _is_admin
 from .ai_helpers import (
     calculate_match_score,
     get_skill_recommendations,
@@ -180,6 +182,9 @@ def add_coins():
     if not user_id:
         return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
     
+    if not _is_admin():
+        return jsonify({'status': 'error', 'message': 'Admin access required'}), 403
+    
     try:
         data = request.get_json()
         amount = int(data.get('amount', 0))
@@ -319,17 +324,24 @@ def chatbot_ask():
     user_id = session.get('user_id')
     if not user_id:
         return jsonify({'status': 'error', 'message': 'Not authenticated'}), 401
-    
+
     try:
         data = request.get_json()
         query = data.get('message', '')
-        
+        history = data.get('history', [])
+
         if not query:
             return jsonify({'status': 'error', 'message': 'Query required'}), 400
-        
+
+        # Limit history to last 20 messages to keep context manageable
+        if isinstance(history, list):
+            history = history[-20:]
+        else:
+            history = []
+
         user_doc = db.collection('users').document(user_id).get()
         user_data = user_doc.to_dict() if user_doc.exists else {'name': 'User', 'offeredSkill': [], 'requestedSkill': []}
-        
+
         # Gather platform context: real users with their skills
         platform_users = []
         for doc in db.collection('users').limit(50).stream():
@@ -342,14 +354,14 @@ def chatbot_ask():
                     'rating': u.get('averageRating', 0),
                     'userId': doc.id,
                 })
-        
-        reply = get_chatbot_recommendation(query, user_data, platform_users)
-        
+
+        reply = get_chatbot_recommendation(query, user_data, platform_users, history)
+
         return jsonify({
             'status': 'success',
             'reply': reply
         }), 200
-    
+
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
@@ -576,25 +588,6 @@ def check_review_exists(swap_id):
 # ============================================================
 # FEATURE 16: NOTIFICATIONS SYSTEM
 # ============================================================
-
-def create_notification(db, user_id, notification_type, title, message, data=None):
-    """Helper function to create a notification."""
-    try:
-        notif_id = str(uuid.uuid4())[:12].upper()
-        notif_doc = {
-            'notificationId': notif_id,
-            'userId': user_id,
-            'type': notification_type,
-            'title': title,
-            'message': message,
-            'data': data or {},
-            'read': False,
-            'createdAt': firestore.SERVER_TIMESTAMP,
-        }
-        db.collection('notifications').document(notif_id).set(notif_doc)
-        return notif_id
-    except Exception:
-        return None
 
 
 @features_api.route('/notifications', methods=['GET'])
@@ -854,7 +847,6 @@ def create_booking():
         db.collection('bookings').document(booking_id).set(booking_doc)
 
         create_notification(
-            db,
             teacher_id,
             'booking_request',
             'New Booking Request',
@@ -969,7 +961,6 @@ def update_booking_status(booking_id):
 
         if notify_user_id != user_id:
             create_notification(
-                db,
                 notify_user_id,
                 'booking_update',
                 f'Booking {new_status.title()}',
@@ -1281,16 +1272,6 @@ def generate_portfolio():
 # ============================================================
 # FEATURE 18: ANALYTICS DASHBOARD
 # ============================================================
-
-def _is_admin():
-    """Check if current user is an admin."""
-    user_id = session.get('user_id')
-    if not user_id:
-        return False
-    admin_ids = os.environ.get('ADMIN_USER_IDS', '')
-    if not admin_ids:
-        return False
-    return user_id in [uid.strip() for uid in admin_ids.split(',') if uid.strip()]
 
 
 @features_api.route('/analytics/overview', methods=['GET'])

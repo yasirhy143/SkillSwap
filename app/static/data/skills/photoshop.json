@@ -1,0 +1,200 @@
+{
+  "skill": "Photoshop",
+  "questions": [
+    {
+      "id": "ps_1",
+      "level": "beginner",
+      "question": "What is the primary purpose of layers in Photoshop?",
+      "options": [
+        "To organize and edit elements independently without affecting others",
+        "To make the file size smaller",
+        "To apply filters to the entire image only",
+        "To convert the image to vector format"
+      ],
+      "correct": 0,
+      "explanation": "Layers allow you to work on different elements of a composition independently, making edits to one layer without affecting others."
+    },
+    {
+      "id": "ps_2",
+      "level": "beginner",
+      "question": "Which tool is best for making freehand selections with precise edges?",
+      "options": [
+        "Brush Tool",
+        "Lasso Tool",
+        "Gradient Tool",
+        "Type Tool"
+      ],
+      "correct": 1,
+      "explanation": "The Lasso Tool allows you to draw freehand selections around objects in your image."
+    },
+    {
+      "id": "ps_3",
+      "level": "beginner",
+      "question": "What does the Magic Wand Tool select?",
+      "options": [
+        "Objects based on their shape",
+        "Areas of similar color",
+        "All text in an image",
+        "Only background elements"
+      ],
+      "correct": 1,
+      "explanation": "The Magic Wand Tool selects pixels based on color similarity to where you click, making it useful for selecting solid-colored areas."
+    },
+    {
+      "id": "ps_4",
+      "level": "beginner",
+      "question": "What is a mask in Photoshop used for?",
+      "options": [
+        "To permanently delete parts of an image",
+        "To hide or reveal portions of a layer non-destructively",
+        "To add decorative frames to photos",
+        "To change the color mode of the document"
+      ],
+      "correct": 1,
+      "explanation": "Masks allow you to hide or reveal parts of a layer without permanently deleting anything, enabling non-destructive editing."
+    },
+    {
+      "id": "ps_5",
+      "level": "beginner",
+      "question": "Which file format preserves layers and is native to Photoshop?",
+      "options": [
+        "JPEG",
+        "PNG",
+        "PSD",
+        "GIF"
+      ],
+      "correct": 2,
+      "explanation": "PSD (Photoshop Document) is Photoshop's native format that preserves all layers, masks, and editing capabilities."
+    },
+    {
+      "id": "ps_6",
+      "level": "intermediate",
+      "question": "What does the 'Multiply' blending mode do?",
+      "options": [
+        "Makes the layer brighter",
+        "Multiplies the colors of the blend and base layers, resulting in a darker image",
+        "Duplicates the layer content",
+        "Removes all color from the layer"
+      ],
+      "correct": 1,
+      "explanation": "Multiply blending mode multiplies the color values of the blend layer with the base layer, always producing a darker result. White becomes transparent."
+    },
+    {
+      "id": "ps_7",
+      "level": "intermediate",
+      "question": "What is the advantage of using adjustment layers instead of direct adjustments?",
+      "options": [
+        "They apply changes faster",
+        "They can be edited, masked, or removed at any time without permanently altering the original image",
+        "They reduce file size significantly",
+        "They automatically save your work"
+      ],
+      "correct": 1,
+      "explanation": "Adjustment layers are non-destructive, meaning you can modify, hide, mask, or delete them at any time without permanently changing the underlying pixels."
+    },
+    {
+      "id": "ps_8",
+      "level": "intermediate",
+      "question": "What is a Smart Object in Photoshop?",
+      "options": [
+        "An object that moves automatically",
+        "A layer that preserves source content and allows non-destructive transformations",
+        "A tool for creating smart guides",
+        "A type of selection tool"
+      ],
+      "correct": 1,
+      "explanation": "Smart Objects preserve the original image data, allowing you to scale, rotate, warp, and apply filters non-destructively without losing quality."
+    },
+    {
+      "id": "ps_9",
+      "level": "intermediate",
+      "question": "Which Pen Tool mode allows you to create precise curves?",
+      "options": [
+        "Shape mode only",
+        "Path mode with anchor points and bezier handles",
+        "Freeform mode only",
+        "Pixel mode only"
+      ],
+      "correct": 1,
+      "explanation": "The Pen Tool in Path mode creates anchor points with bezier handles, allowing you to create precise curves and paths."
+    },
+    {
+      "id": "ps_10",
+      "level": "intermediate",
+      "question": "What is the purpose of the Clone Stamp Tool?",
+      "options": [
+        "To add text to images",
+        "To sample pixels from one area and paint them onto another area",
+        "To create gradient fills",
+        "To resize layers proportionally"
+      ],
+      "correct": 1,
+      "explanation": "The Clone Stamp Tool samples pixels from a defined source point and paints them onto another area, useful for retouching and removing unwanted elements."
+    },
+    {
+      "id": "ps_11",
+      "level": "advanced",
+      "question": "What is the difference between the Red, Green, and Blue channels in an RGB image?",
+      "options": [
+        "They are identical copies of the image",
+        "Each channel stores intensity values for that specific color, combining to create all colors in the image",
+        "They represent different layers of the image",
+        "They control the file format of the image"
+      ],
+      "correct": 1,
+      "explanation": "Each channel stores grayscale intensity data for one color channel. Combined, they define the full color of every pixel in the image."
+    },
+    {
+      "id": "ps_12",
+      "level": "advanced",
+      "question": "What is the benefit of creating Photoshop Actions for batch processing?",
+      "options": [
+        "They make images look more professional",
+        "They record a sequence of steps that can be automatically applied to multiple files, saving time on repetitive tasks",
+        "They increase the resolution of images",
+        "They convert images to vector format"
+      ],
+      "correct": 1,
+      "explanation": "Actions record a series of commands that can be replayed on multiple files using Batch processing, dramatically speeding up repetitive workflows."
+    },
+    {
+      "id": "ps_13",
+      "level": "advanced",
+      "question": "When should you use a high-pass filter in a professional retouching workflow?",
+      "options": [
+        "To blur the entire image",
+        "To enhance edge contrast and sharpen details while preserving natural appearance",
+        "To remove all color from the image",
+        "To create a new document"
+      ],
+      "correct": 1,
+      "explanation": "High-pass filter isolates edge details, which when combined with blending modes like Overlay, creates controlled sharpening without halos or artifacts."
+    },
+    {
+      "id": "ps_14",
+      "level": "advanced",
+      "question": "What is the key difference between 'Save for Web' and 'Export As' in Photoshop?",
+      "options": [
+        "They produce identical files",
+        "Export As offers modern format support and better optimization, while Save for Web is the legacy option with different compression controls",
+        "Save for Web creates larger files",
+        "Export As only works with PNG files"
+      ],
+      "correct": 1,
+      "explanation": "Export As is the modern replacement offering better format support (WebP, etc.) and improved optimization, while Save for Web remains for legacy workflows."
+    },
+    {
+      "id": "ps_15",
+      "level": "advanced",
+      "question": "In a complex compositing workflow, why would you use luminosity masking?",
+      "options": [
+        "To add text overlays",
+        "To create selections based on tonal values, allowing precise adjustments to highlights, midtones, or shadows independently",
+        "To change the document resolution",
+        "To apply a single filter to all layers"
+      ],
+      "correct": 1,
+      "explanation": "Luminosity masks create selections based on brightness values, enabling highly targeted adjustments to specific tonal ranges with smooth, natural transitions."
+    }
+  ]
+}

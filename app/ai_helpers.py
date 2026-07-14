@@ -1,6 +1,7 @@
 # ai_helpers.py - AI/ML functions for SkillSwap features
 
 import os
+import re
 import random
 from datetime import datetime
 from typing import List, Dict, Tuple
@@ -365,8 +366,73 @@ def generate_learning_roadmap(target_skill: str) -> List[Dict]:
 
 # ============= AI Chatbot Recommendations =============
 
-def _gemini_chat(user_query: str, user_data: Dict, platform_users: List[Dict]) -> str:
-    """Call Google Gemini API for chatbot response."""
+# Roman Urdu / Urdu greetings and common phrases for multilingual support
+_GREETINGS_EN = ['hello', 'hi', 'hey', 'good morning', 'good evening', 'howdy', 'sup', 'whats up', "what's up"]
+_GREETINGS_URDU = ['salam', 'assalam', 'assalamu alaikum', 'kya haal', 'kaise ho', 'kia hal',
+                    'adeeb', 'hello dost', 'hey dost', 'hy', 'aslamo alaikum', 'salam alaikum']
+_ALL_GREETINGS = _GREETINGS_EN + _GREETINGS_URDU
+
+
+def _words_in(text: str, words: list) -> bool:
+    """Check if any word appears as a whole word in text (not as a substring of another word)."""
+    for w in words:
+        if re.search(r'\b' + re.escape(w) + r'\b', text):
+            return True
+    return False
+
+# Expanded skill keyword map (60+ skills)
+_SKILL_KEYWORDS = {
+    'python': 'Python', 'javascript': 'JavaScript', 'java': 'Java', 'c++': 'C++', 'c#': 'C#',
+    'react': 'React', 'node': 'Node.js', 'nodejs': 'Node.js', 'html': 'HTML', 'html5': 'HTML',
+    'css': 'CSS', 'css3': 'CSS', 'django': 'Django', 'flask': 'Flask', 'sql': 'SQL',
+    'machine learning': 'Machine Learning', 'ml': 'Machine Learning', 'ai': 'AI',
+    'artificial intelligence': 'AI', 'deep learning': 'Deep Learning',
+    'photoshop': 'Photoshop', 'figma': 'Figma', 'ui': 'UI/UX Design', 'ui/ux': 'UI/UX Design',
+    'ux': 'UI/UX Design', 'design': 'UI/UX Design', 'graphic design': 'Graphic Design',
+    'guitar': 'Guitar', 'piano': 'Piano', 'drums': 'Drums', 'singing': 'Singing',
+    'english': 'English', 'spanish': 'Spanish', 'urdu': 'Urdu', 'arabic': 'Arabic',
+    'french': 'French', 'german': 'German', 'chinese': 'Chinese', 'japanese': 'Japanese',
+    'data science': 'Data Science', 'devops': 'DevOps', 'docker': 'Docker',
+    'kubernetes': 'Kubernetes', 'aws': 'AWS', 'azure': 'Azure', 'gcp': 'GCP',
+    'flutter': 'Flutter', 'dart': 'Dart', 'swift': 'Swift', 'kotlin': 'Kotlin',
+    'typescript': 'TypeScript', 'vue': 'Vue.js', 'vuejs': 'Vue.js', 'angular': 'Angular',
+    'nextjs': 'Next.js', 'next.js': 'Next.js', 'nuxt': 'Nuxt.js',
+    'mongodb': 'MongoDB', 'postgresql': 'PostgreSQL', 'mysql': 'MySQL', 'redis': 'Redis',
+    'git': 'Git', 'github': 'GitHub', 'linux': 'Linux', 'bash': 'Bash', 'shell': 'Bash',
+    'video editing': 'Video Editing', 'photography': 'Photography', 'cinematography': 'Cinematography',
+    'excel': 'Excel', 'powerpoint': 'PowerPoint', 'word': 'Microsoft Word',
+    'marketing': 'Marketing', 'seo': 'SEO', 'copywriting': 'Copywriting',
+    'content writing': 'Content Writing', 'blogging': 'Blogging',
+    'blockchain': 'Blockchain', 'web3': 'Web3', 'crypto': 'Cryptocurrency',
+    'cybersecurity': 'Cyber Security', 'ethical hacking': 'Ethical Hacking',
+    'rust': 'Rust', 'go': 'Go', 'golang': 'Go', 'ruby': 'Ruby', 'php': 'PHP',
+    'laravel': 'Laravel', 'tailwind': 'Tailwind CSS', 'tailwind css': 'Tailwind CSS',
+    'sass': 'SASS', 'bootstrap': 'Bootstrap', 'jquery': 'jQuery',
+    'three.js': 'Three.js', 'threejs': 'Three.js', 'webgl': 'WebGL',
+    'blender': 'Blender', 'unity': 'Unity', 'unreal': 'Unreal Engine', 'godot': 'Godot',
+    'excel advanced': 'Excel', 'power bi': 'Power BI', 'tableau': 'Tableau',
+    'accounting': 'Accounting', 'finance': 'Finance', 'investing': 'Investing',
+    'public speaking': 'Public Speaking', 'leadership': 'Leadership',
+    'project management': 'Project Management', 'agile': 'Agile', 'scrum': 'Scrum',
+}
+
+
+def _detect_language(text: str) -> str:
+    """Detect if text contains Roman Urdu/Urdu."""
+    urdu_indicators = ['kya', 'hai', 'hain', 'kaise', 'karo', 'mujhe', 'batao',
+                       'chahiye', 'ho', 'mera', 'tera', 'yah', 'woh', 'aur', 'yaar',
+                       'sikha', 'seekh', 'aap', 'tum', 'mein', 'hum', 'apna',
+                       'koi', 'nahi', 'haan', 'theek', 'accha', 'bura']
+    words = text.lower().split()
+    urdu_count = sum(1 for w in words if w in urdu_indicators)
+    if urdu_count >= 2 or any(g in text.lower() for g in _GREETINGS_URDU):
+        return 'urdu'
+    return 'en'
+
+
+def _gemini_chat(user_query: str, user_data: Dict, platform_users: List[Dict],
+                 history: List[Dict] = None) -> str:
+    """Call Google Gemini API for chatbot response with conversation history."""
     from google import genai
     from google.genai import types
 
@@ -374,23 +440,45 @@ def _gemini_chat(user_query: str, user_data: Dict, platform_users: List[Dict]) -
     if not api_key:
         return ''
 
-    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=10000))
+    try:
+        client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=15000))
+    except Exception:
+        return ''
 
     user_name = user_data.get('name', 'User')
     my_offered = user_data.get('offeredSkill', [])
     my_requested = user_data.get('requestedSkill', [])
 
-    # Build a compact list of platform users with their skills
+    # Build compact platform user list
     user_list_text = ''
     if platform_users:
         lines = []
         for u in platform_users[:30]:
             offered = ', '.join(u.get('offeredSkill', [])) or 'none'
-            lines.append(f"- {u['name']} (ID: {u['userId']}) teaches: {offered}")
+            rating = u.get('rating', 0)
+            rating_str = f" [rating: {rating}/5]" if rating else ""
+            lines.append(f"- {u['name']}{rating_str} teaches: {offered}")
         user_list_text = '\n'.join(lines)
 
-    system_prompt = f"""You are SwapSkills AI, a friendly assistant for the SkillSwap platform.
+    # Detect language
+    lang = _detect_language(user_query)
+    lang_instruction = ""
+    if lang == 'urdu':
+        lang_instruction = "\nThe user is writing in Roman Urdu. You MUST reply in Roman Urdu as well. Keep it natural and conversational."
+
+    system_prompt = f"""You are SwapSkills AI, a friendly, smart, and helpful assistant for the SkillSwap platform.
 SkillSwap is a peer-to-peer skill swapping website where users offer skills they know and seek skills they want to learn. Users earn coins, achievements, trust scores, and can book sessions.
+{lang_instruction}
+
+PLATFORM FEATURES:
+- Skill Swapping: Users request swaps with others to teach/learn skills
+- Coins System: Earn coins by completing swaps, getting good ratings
+- Achievements/Badges: Unlock badges for milestones (first swap, 5 swaps, 10 swaps, etc.)
+- Trust Score: Based on ratings, completed swaps, response time
+- Skill Verification: Users can verify skills via quiz
+- Skill Room: Private workspace for each swap (chat, files, notes, sessions, progress tracking)
+- Leaderboard: Top users ranked by activity
+- Profile: Users list offered skills and seeking skills
 
 About the current user:
 - Name: {user_name}
@@ -400,38 +488,69 @@ About the current user:
 Available users on the platform (who can teach):
 {user_list_text if user_list_text else 'No other users registered yet.'}
 
-Rules:
-- Be helpful, friendly, and concise.
-- When someone asks to learn a skill, recommend real users from the platform list above who teach that skill.
-- When recommending, include their name and what they teach.
-- You can suggest learning roadmaps, explain how SkillSwap works, and help with platform questions.
+RULES:
+- Be helpful, friendly, and concise. Use simple language.
+- When someone asks to learn a skill, recommend real users from the platform list who teach that skill. Include their name and skills.
+- When recommending, format as: "- Name (teaches: Skill1, Skill2)"
+- You can suggest learning roadmaps, explain how SkillSwap works, help with platform questions.
+- You can explain coins, achievements, trust score, skill verification.
 - Keep responses under 200 words unless the user asks for detail.
-- Use simple formatting with line breaks for readability. Do NOT use markdown headers (#). Use bullet points with dashes.
+- Use simple formatting with line breaks. Do NOT use markdown headers (#). Use bullet points with dashes (-).
+- If greeting in Roman Urdu, reply in Roman Urdu. If greeting in English, reply in English.
+- Be conversational and warm, not robotic.
+- If you don't know something about the platform, say so honestly.
 """
+
+    # Build contents list with history for multi-turn chat
+    contents = []
+
+    # Add conversation history (last 10 messages for context)
+    if history:
+        for msg in history[-10:]:
+            role = 'user' if msg.get('role') == 'user' else 'model'
+            contents.append({'role': role, 'parts': [{'text': msg.get('content', '')}]})
+
+    # Add current query
+    contents.append({'role': 'user', 'parts': [{'text': f"{system_prompt}\n\nUser: {user_query}"}]})
 
     try:
         response = client.models.generate_content(
             model='gemini-2.0-flash',
-            contents=f"{system_prompt}\n\nUser: {user_query}",
+            contents=contents,
             config=types.GenerateContentConfig(
-                max_output_tokens=500,
+                max_output_tokens=600,
                 temperature=0.7,
             )
         )
-        return response.text
+        text = response.text or ''
+        # Clean up any markdown headers the AI might add
+        text = text.replace('### ', '').replace('## ', '# ')
+        return text.strip()
     except Exception:
         return ''
 
 
 def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict]) -> str:
     """Fallback chatbot using keyword matching + real Firestore users."""
-    q = user_query.lower()
+    q = user_query.lower().strip()
     user_name = user_data.get('name', 'there')
     my_offered = user_data.get('offeredSkill', [])
     my_requested = user_data.get('requestedSkill', [])
 
-    # Greetings
-    if any(w in q for w in ['hello', 'hi', 'hey', 'good morning', 'good evening', 'howdy']):
+    # Detect language
+    lang = _detect_language(q)
+    is_urdu = lang == 'urdu'
+
+    # ---- GREETINGS ----
+    if _words_in(q, _ALL_GREETINGS):
+        if is_urdu:
+            return (f"Wa Alaikum Assalam {user_name}! SkillSwap mein aapka welcome hai.\n\n"
+                    "Main aapki madad kar sakta hoon:\n"
+                    "- Kisi bhi skill ka teacher dhoondna\n"
+                    "- Learning roadmap banana\n"
+                    "- SkillSwap kaise kaam karta hai samajhna\n"
+                    "- Agli skill kya seekhni hai decide karna\n\n"
+                    "Aapko kya chahiye?")
         return (f"Hi {user_name}! Welcome to SwapSkills.\n\n"
                 "I can help you:\n"
                 "- Find a teacher for any skill\n"
@@ -440,8 +559,97 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
                 "- Know what skills to learn next\n\n"
                 "What would you like to do?")
 
-    # How does skillswap work
-    if any(w in q for w in ['how does', 'how work', 'what is swapskill', 'what is this', 'how do i use']):
+    # ---- COINS / REWARDS ----
+    if any(w in q for w in ['coin', 'coins', 'reward', 'points', 'paise',
+                            'coins kaise', 'reward kaise', 'kamao']):
+        if is_urdu:
+            return ("Coins yun kamao:\n"
+                    "- Swap complete karo: 100 coins\n"
+                    "- Acchi rating milti hai: coins bonus\n"
+                    "- Daily login streak: 5 coins per din\n"
+                    "- Doosron ki madad karo: 25 coins\n\n"
+                    "Coins se kya hota hai:\n"
+                    "- Bronze: Basic features\n"
+                    "- Silver: Premium matching\n"
+                    "- Gold: Premium matching + profile highlight\n"
+                    "- Platinum: Sab kuch + AI mentor\n\n"
+                    "Profile pe jaake apna coin balance dekho!")
+        return ("How to earn coins:\n"
+                "- Complete a swap: 100 coins\n"
+                "- Get good ratings: bonus coins\n"
+                "- Daily login streak: 5 coins per day\n"
+                "- Help others: 25 coins\n\n"
+                "Coin levels:\n"
+                "- Bronze: Basic features\n"
+                "- Silver: Premium matching\n"
+                "- Gold: Premium matching + profile highlight\n"
+                "- Platinum: Everything + AI mentor\n\n"
+                "Check your coin balance on your profile page!")
+
+    # ---- ACHIEVEMENTS / BADGES ----
+    if any(w in q for w in ['achievement', 'badge', 'badges', 'unlock', 'milestone',
+                            'trophy', 'level up']):
+        return ("Achievements & Badges you can unlock:\n"
+                "- First Swap: Complete your first swap\n"
+                "- Swap Master: Complete 5 swaps\n"
+                "- Skill Guru: Complete 10 swaps\n"
+                "- Top Rated: Maintain 4.8+ rating\n"
+                "- Teaching Master: 100+ hours teaching\n"
+                "- Gold Mentor: 500+ hours teaching\n\n"
+                "Badges appear on your profile and help build trust!\n"
+                "Keep swapping to unlock more!")
+
+    # ---- TRUST SCORE ----
+    if any(w in q for w in ['trust', 'trust score', 'reputation', 'credibility',
+                            'bharosa', 'trust kaise']):
+        return ("Your Trust Score is calculated based on:\n"
+                "- Verified skills (+5 per skill, max 20)\n"
+                "- Average rating (up to 20 points)\n"
+                "- Completed swaps (+2 per swap, max 20)\n"
+                "- Response time (up to 15 points)\n"
+                "- Account age (up to 5 points)\n\n"
+                "A higher trust score means better matches and more visibility!\n"
+                "Keep your response time low and complete swaps to boost it.")
+
+    # ---- SKILL VERIFICATION ----
+    if any(w in q for w in ['verify', 'verification', 'quiz', 'test my skill',
+                            'prove', 'skill test']):
+        return ("Skill Verification helps prove your expertise!\n\n"
+                "How it works:\n"
+                "- Go to your profile and click 'Verify Skill'\n"
+                "- Take a short quiz on that skill\n"
+                "- Pass the quiz to get verified\n"
+                "- Verified skills boost your trust score\n\n"
+                "Currently available for: Python, JavaScript, React\n"
+                "More skills coming soon!")
+
+    # ---- SKILL ROOM / WORKSPACE ----
+    if any(w in q for w in ['skill room', 'workspace', 'private room',
+                            'chat room', 'my room', 'skillroom']):
+        return ("Skill Room is your private workspace for each swap!\n\n"
+                "Features:\n"
+                "- Real-time chat with your swap partner\n"
+                "- File sharing (notes, code, resources)\n"
+                "- Shared notes (collaborative)\n"
+                "- Session scheduling\n"
+                "- Progress tracking\n"
+                "- Meeting links (Zoom, Google Meet)\n\n"
+                "When a swap is accepted, a Skill Room is automatically created!\n"
+                "Find it under 'Skill Rooms' in the navigation.")
+
+    # ---- HOW DOES IT WORK ----
+    if any(w in q for w in ['how does', 'how work', 'what is swapskill', 'what is this',
+                            'how do i use', 'what can you do', 'kya karta hai',
+                            'kaise kaam karta', 'kaise kare', 'samjho', 'explain']):
+        if is_urdu:
+            return ("SkillSwap ek peer-to-peer skill trading platform hai!\n\n"
+                    "Yeh kaise kaam karta hai:\n"
+                    "- Apni skills add karo (jo seekha sakte ho)\n"
+                    "- Skills add karo jo seekhna chahte ho\n"
+                    "- AI aapko sahi logon se match karta hai\n"
+                    "- Swap request bhejo aur seekhna shuru karo!\n"
+                    "- Coins, badges, aur trust score kamao\n\n"
+                    "Tip: Pura profile bharo, better matches milenge!")
         return ("SkillSwap is a peer-to-peer skill trading platform!\n\n"
                 "Here's how it works:\n"
                 "- List skills you can teach (offered skills)\n"
@@ -451,55 +659,42 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
                 "- Earn coins, badges, and trust score as you go\n\n"
                 "Tip: The more complete your profile, the better matches you get!")
 
-    # Skill-specific teacher search
-    skill_keywords = {
-        'python': 'Python', 'javascript': 'JavaScript', 'java': 'Java', 'c++': 'C++',
-        'react': 'React', 'node': 'Node.js', 'nodejs': 'Node.js', 'html': 'HTML',
-        'css': 'CSS', 'django': 'Django', 'flask': 'Flask', 'sql': 'SQL',
-        'machine learning': 'Machine Learning', 'ml': 'Machine Learning', 'ai': 'AI',
-        'photoshop': 'Photoshop', 'figma': 'Figma', 'ui': 'UI/UX Design',
-        'ux': 'UI/UX Design', 'design': 'UI/UX Design', 'guitar': 'Guitar',
-        'piano': 'Piano', 'english': 'English', 'spanish': 'Spanish',
-        'data science': 'Data Science', 'devops': 'DevOps', 'docker': 'Docker',
-        'kubernetes': 'Kubernetes', 'aws': 'AWS', 'flutter': 'Flutter',
-        'swift': 'Swift', 'kotlin': 'Kotlin', 'typescript': 'TypeScript',
-        'vue': 'Vue.js', 'angular': 'Angular', 'nextjs': 'Next.js', 'next.js': 'Next.js',
-        'mongodb': 'MongoDB', 'postgresql': 'PostgreSQL', 'mysql': 'MySQL',
-        'git': 'Git', 'linux': 'Linux', 'bash': 'Bash',
-        'video editing': 'Video Editing', 'photography': 'Photography',
-        'excel': 'Excel', 'powerpoint': 'PowerPoint',
-        'marketing': 'Marketing', 'seo': 'SEO', 'copywriting': 'Copywriting',
-    }
-
+    # ---- FIND TEACHER / LEARN ----
+    # Skill-specific teacher search (match longer keywords first to avoid false positives)
     found_skill = None
-    for kw, skill_name in skill_keywords.items():
-        if kw in q:
-            found_skill = skill_name
-            break
+    sorted_keywords = sorted(_SKILL_KEYWORDS.items(), key=lambda x: len(x[0]), reverse=True)
+    for kw, skill_name in sorted_keywords:
+        if len(kw) <= 3:
+            if re.search(r'\b' + re.escape(kw) + r'\b', q):
+                found_skill = skill_name
+                break
+        else:
+            if kw in q:
+                found_skill = skill_name
+                break
 
-    # Roadmap request (check before teacher search so "Python roadmap" works)
-    if 'roadmap' in q or 'learning path' in q or 'learning plan' in q:
+    wants_to_learn = any(w in q for w in ['learn', 'teach me', 'want to know', 'study',
+                                           'help me with', 'find me', 'looking for', 'need a',
+                                           'seekhna', 'sikhao', 'dhoondho', 'mujhe chahiye',
+                                           'kahan milega', 'skill chahiye'])
+
+    # Roadmap request (check before teacher search)
+    if 'roadmap' in q or 'learning path' in q or 'learning plan' in q or 'roadmap banao' in q:
         if found_skill:
             roadmap = generate_learning_roadmap(found_skill + ' Developer')
             steps = '\n'.join([f"{s['step']}. {s['skill']} ({s['duration_weeks']} weeks)" for s in roadmap])
             return (f"Here's a {found_skill} learning roadmap:\n\n{steps}\n\n"
                     f"Total estimated time: {sum(s['duration_weeks'] for s in roadmap)} weeks.\n"
                     f"Want me to find teachers on SwapSkills for any of these steps?")
+        if is_urdu:
+            return ("Kis skill ka roadmap chahiye? Aise bolo:\n"
+                    "- 'Python ka roadmap banao'\n"
+                    "- 'JavaScript learning path dikhao'")
         return ("Which skill do you want a roadmap for? Tell me something like:\n"
                 "- 'Give me a Python roadmap'\n"
                 "- 'Show me a web development learning path'")
 
-    # Detect if user wants to learn something
-    wants_to_learn = any(w in q for w in ['learn', 'teach me', 'want to know', 'study', 'help me with', 'find me', 'looking for', 'need a'])
-
-    found_skill = None
-    for kw, skill_name in skill_keywords.items():
-        if kw in q:
-            found_skill = skill_name
-            break
-
     if found_skill and wants_to_learn:
-        # Search real platform users
         matching_teachers = [u for u in platform_users if found_skill in u.get('offeredSkill', [])]
         if matching_teachers:
             teacher_lines = []
@@ -508,12 +703,18 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
                 stars = f" ({rating}/5)" if rating else ""
                 teacher_lines.append(f"- {t['name']}{stars}")
             teachers_text = '\n'.join(teacher_lines)
+            if is_urdu:
+                return (f"Zabardast! Yeh log {found_skill} sikhaate hain:\n\n"
+                        f"{teachers_text}\n\n"
+                        f"Inki profile pe jaake swap request bhejo!")
             return (f"Great choice! Here are users who teach {found_skill}:\n\n"
                     f"{teachers_text}\n\n"
                     f"Visit their profile and send a swap request to start learning!")
-        else:
-            return (f"No teachers found for {found_skill} yet on the platform.\n\n"
-                    f"You can add {found_skill} to your 'Seeking Skills' and we'll notify you when someone joins who can teach it!")
+        if is_urdu:
+            return (f"Abhi {found_skill} ke liye koi teacher nahi mila platform pe.\n\n"
+                    f"Aap apni Seeking Skills mein {found_skill} add karo, hum batayenge jab koi aaye!")
+        return (f"No teachers found for {found_skill} yet on the platform.\n\n"
+                f"You can add {found_skill} to your 'Seeking Skills' and we'll notify you when someone joins who can teach it!")
 
     if found_skill and not wants_to_learn:
         matching_teachers = [u for u in platform_users if found_skill in u.get('offeredSkill', [])]
@@ -521,12 +722,12 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
             names = ', '.join([t['name'] for t in matching_teachers[:3]])
             return (f"{found_skill} is available on SwapSkills! Users who teach it: {names}.\n\n"
                     f"Would you like me to help you request a swap?")
-        else:
-            return (f"{found_skill} is not yet available on the platform.\n\n"
-                    f"You could be the first to offer it! Add it to your offered skills in your profile.")
+        return (f"{found_skill} is not yet available on the platform.\n\n"
+                f"You could be the first to offer it! Add it to your offered skills in your profile.")
 
-    # What should I learn next
-    if any(w in q for w in ['what should i learn', 'recommend', 'what next', 'suggest', 'what to learn']):
+    # ---- RECOMMENDATIONS ----
+    if any(w in q for w in ['what should i learn', 'recommend', 'what next', 'suggest',
+                            'what to learn', 'aur kya', 'agla skill', 'kya sikhu']):
         if my_offered:
             related = {
                 'Python': ['Django', 'Flask', 'Data Science', 'Machine Learning'],
@@ -536,21 +737,27 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
                 'React': ['Node.js', 'GraphQL', 'Next.js'],
                 'Java': ['Spring Boot', 'Kotlin', 'Android Development'],
                 'C++': ['Data Structures', 'Game Development', 'Rust'],
+                'Node.js': ['React', 'MongoDB', 'GraphQL'],
+                'Django': ['React', 'Docker', 'PostgreSQL'],
             }
             suggestions = []
             for skill in my_offered:
                 suggestions.extend(related.get(skill, []))
-            suggestions = list(dict.fromkeys(suggestions))  # unique, preserve order
+            suggestions = list(dict.fromkeys(suggestions))
             if suggestions:
                 sug_list = '\n'.join([f"- {s}" for s in suggestions[:5]])
                 return (f"Based on your skills ({', '.join(my_offered)}), "
                         f"you might enjoy learning:\n\n{sug_list}\n\n"
                         f"Want me to find teachers for any of these?")
+        if is_urdu:
+            return ("Achhi recommendation dene ke liye pehle apni profile mein skills add karo!\n\n"
+                    "Phir main suggest karunga natural next skills.")
         return ("To give you the best recommendation, first add skills you know to your profile!\n\n"
                 "Then I can suggest natural next skills based on your experience.")
 
-    # Platform stats / popular skills
-    if any(w in q for w in ['popular', 'trending', 'most common', 'top skills']):
+    # ---- POPULAR SKILLS ----
+    if any(w in q for w in ['popular', 'trending', 'most common', 'top skills',
+                            'sabse zyada', 'kaun si skill']):
         all_skills = {}
         for u in platform_users:
             for s in u.get('offeredSkill', []):
@@ -561,31 +768,64 @@ def _rule_based_chat(user_query: str, user_data: Dict, platform_users: List[Dict
             return f"Most popular skills on SwapSkills:\n\n{skills_list}\n\nWant to learn any of these?"
         return "Not enough data yet to show popular skills. Check back later!"
 
-    # My skills / profile help
-    if any(w in q for w in ['my skills', 'what do i offer', 'my profile', 'my offered']):
+    # ---- MY SKILLS / PROFILE ----
+    if any(w in q for w in ['my skills', 'what do i offer', 'my profile', 'my offered',
+                            'meri skill', 'mujhe kya aata', 'mere skills']):
         if my_offered:
             return (f"Your offered skills: {', '.join(my_offered)}\n"
                     f"Your seeking skills: {', '.join(my_requested) if my_requested else 'not set yet'}\n\n"
                     f"You can manage these from your profile page.")
         return "You haven't added any skills yet. Go to your profile and add skills you can teach!"
 
-    # Default response
+    # ---- LEADERBOARD ----
+    if any(w in q for w in ['leaderboard', 'top users', 'rank', 'ranking',
+                            'sabse acche', 'number one']):
+        return ("The leaderboard ranks users based on:\n"
+                "- Completed swaps (30% weight)\n"
+                "- Average rating (25% weight)\n"
+                "- Teaching hours (25% weight)\n"
+                "- Verified skills (20% weight)\n\n"
+                "Check the leaderboard page to see top users!\n"
+                "Keep swapping and teaching to climb the ranks.")
+
+    # ---- THANK YOU ----
+    if any(w in q for w in ['thank', 'thanks', 'shukriya', 'thank you', 'bohot shukriya',
+                            'meherbani']):
+        if is_urdu:
+            return ("Aapka shukriya! Agar koi aur sawal ho to zaroor poochho. 😊\n"
+                    "Happy swapping!")
+        return ("You're welcome! If you have any more questions, feel free to ask.\n"
+                "Happy swapping!")
+
+    # ---- DEFAULT ----
+    if is_urdu:
+        return (f"Hi {user_name}! Main yeh madad kar sakta hoon:\n\n"
+                "- **Teacher dhoondo**: Bolo 'Mujhe Python teacher chahiye'\n"
+                "- **Roadmap**: Bolo 'JavaScript ka roadmap banao'\n"
+                "- **Recommendation**: Bolo 'Aur kya sikhu?'\n"
+                "- **Popular skills**: Bolo 'Kaun si skill sabse zyada hai?'\n"
+                "- **How it works**: Bolo 'SkillSwap kaise kaam karta hai?'\n\n"
+                "Aapko kya jaanna hai?")
     return (f"Hi {user_name}! I can help you with:\n\n"
-            "- **Find teachers**: Say 'Find me a Python teacher'\n"
-            "- **Learning roadmap**: Say 'Give me a JavaScript roadmap'\n"
-            "- **Recommendations**: Say 'What should I learn next?'\n"
-            "- **Popular skills**: Say 'What are the popular skills?'\n"
-            "- **How it works**: Say 'How does SkillSwap work?'\n\n"
+            "- Find teachers: Say 'Find me a Python teacher'\n"
+            "- Learning roadmap: Say 'Give me a JavaScript roadmap'\n"
+            "- Recommendations: Say 'What should I learn next?'\n"
+            "- Popular skills: Say 'What are the popular skills?'\n"
+            "- How it works: Say 'How does SkillSwap work?'\n"
+            "- Coins: Say 'How do I earn coins?'\n"
+            "- Trust score: Say 'How does trust score work?'\n\n"
             "What would you like to know?")
 
 
-def get_chatbot_recommendation(user_query: str, user_data: Dict, platform_users: List[Dict] = None) -> str:
+def get_chatbot_recommendation(user_query: str, user_data: Dict,
+                               platform_users: List[Dict] = None,
+                               history: List[Dict] = None) -> str:
     """Get AI chatbot response. Tries Gemini first, falls back to rule-based."""
     if platform_users is None:
         platform_users = []
 
-    # Try Gemini API first
-    gemini_response = _gemini_chat(user_query, user_data, platform_users)
+    # Try Gemini API first (with conversation history)
+    gemini_response = _gemini_chat(user_query, user_data, platform_users, history)
     if gemini_response:
         return gemini_response
 

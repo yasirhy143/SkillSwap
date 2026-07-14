@@ -1,0 +1,265 @@
+{
+  "skill": "Node.js",
+  "questions": [
+    {
+      "id": "node_1",
+      "level": "beginner",
+      "question": "What is Node.js?",
+      "options": [
+        "A frontend JavaScript framework",
+        "A server-side JavaScript runtime built on Chrome's V8 engine",
+        "A database management system",
+        "A package manager for JavaScript"
+      ],
+      "correct": 1,
+      "explanation": "Node.js is a server-side runtime that allows you to run JavaScript outside the browser, built on the V8 JavaScript engine."
+    },
+    {
+      "id": "node_2",
+      "level": "beginner",
+      "question": "What is the event loop in Node.js?",
+      "options": [
+        "A loop that continuously re-renders the UI",
+        "A mechanism that handles asynchronous callbacks by offloading operations and processing completed callbacks",
+        "A loop that polls the database for changes",
+        "A CPU-intensive thread for parallel processing"
+      ],
+      "correct": 1,
+      "explanation": "The event loop is the core mechanism that handles asynchronous operations, processing callbacks from the event queue when the call stack is empty."
+    },
+    {
+      "id": "node_3",
+      "level": "beginner",
+      "question": "What does npm stand for?",
+      "options": [
+        "Node Package Manager",
+        "New Project Manager",
+        "Node Process Manager",
+        "Network Protocol Manager"
+      ],
+      "correct": 0,
+      "explanation": "npm stands for Node Package Manager and is the default package manager for Node.js, used to install and manage dependencies."
+    },
+    {
+      "id": "node_4",
+      "level": "beginner",
+      "question": "How do you import a module using CommonJS?",
+      "options": [
+        "import module from 'module'",
+        "require('module')",
+        "include('module')",
+        "load('module')"
+      ],
+      "correct": 1,
+      "explanation": "CommonJS uses require() to import modules and module.exports to export them."
+    },
+    {
+      "id": "node_5",
+      "level": "beginner",
+      "question": "What is middleware in Express.js?",
+      "options": [
+        "A database connection layer",
+        "Functions that have access to the request, response, and next middleware function",
+        "A template engine for rendering HTML",
+        "A built-in authentication system"
+      ],
+      "correct": 1,
+      "explanation": "Middleware functions execute during the request-response cycle and can modify req/res objects or end the cycle."
+    },
+    {
+      "id": "node_6",
+      "level": "beginner",
+      "question": "What is the purpose of package.json?",
+      "options": [
+        "To store database configurations",
+        "To define project metadata, dependencies, and scripts",
+        "To log application errors",
+        "To configure the operating system"
+      ],
+      "correct": 1,
+      "explanation": "package.json stores project name, version, dependencies, scripts, and other configuration metadata."
+    },
+    {
+      "id": "node_7",
+      "level": "beginner",
+      "question": "How do you read a file in Node.js using the fs module?",
+      "options": [
+        "fs.open('file.txt')",
+        "fs.readFile('file.txt', callback)",
+        "File.read('file.txt')",
+        "node.read('file.txt')"
+      ],
+      "correct": 1,
+      "explanation": "The fs.readFile() method reads a file's contents asynchronously and passes the data to a callback function."
+    },
+    {
+      "id": "node_8",
+      "level": "intermediate",
+      "question": "What is the difference between CommonJS and ES Modules (ESM)?",
+      "options": [
+        "They are identical syntax",
+        "CommonJS uses require/module.exports; ESM uses import/export with static analysis support",
+        "ESM only works in browsers, not Node.js",
+        "CommonJS is faster than ESM in all cases"
+      ],
+      "correct": 1,
+      "explanation": "CommonJS uses dynamic require() while ESM uses static import/export syntax, enabling tree-shaking and better optimization."
+    },
+    {
+      "id": "node_9",
+      "level": "intermediate",
+      "question": "What is the purpose of streams in Node.js?",
+      "options": [
+        "To encrypt data",
+        "To handle reading/writing data in chunks for memory efficiency with large data",
+        "To create network connections",
+        "To manage child processes"
+      ],
+      "correct": 1,
+      "explanation": "Streams allow processing data in chunks, which is more memory-efficient than loading entire files into memory at once."
+    },
+    {
+      "id": "node_10",
+      "level": "intermediate",
+      "question": "What is the Buffer class used for in Node.js?",
+      "options": [
+        "To buffer console output",
+        "To handle binary data directly, representing raw memory outside the V8 heap",
+        "To create temporary variables",
+        "To queue HTTP requests"
+      ],
+      "correct": 1,
+      "explanation": "Buffers represent fixed-size chunks of memory and are used to handle binary data like files, images, and network packets."
+    },
+    {
+      "id": "node_11",
+      "level": "intermediate",
+      "question": "What does CORS stand for and why is it needed?",
+      "options": [
+        "Cross-Origin Resource Sharing; it controls which domains can access your API resources",
+        "Common Origin Request System; it standardizes API responses",
+        "Cross-Origin Response Security; it encrypts all HTTP traffic",
+        "Central Origin Routing Service; it manages server routes"
+      ],
+      "correct": 0,
+      "explanation": "CORS is a security mechanism that restricts web pages from making requests to a different domain than the one that served the page."
+    },
+    {
+      "id": "node_12",
+      "level": "intermediate",
+      "question": "What is JWT (JSON Web Token) used for?",
+      "options": [
+        "Database encryption",
+        "Stateless authentication by encoding user claims in a signed token",
+        "File compression",
+        "Server-side session storage"
+      ],
+      "correct": 1,
+      "explanation": "JWTs are compact, self-contained tokens used for authentication, containing encoded claims between parties."
+    },
+    {
+      "id": "node_13",
+      "level": "intermediate",
+      "question": "How do you create a basic REST API endpoint in Express?",
+      "options": [
+        "app.route('/path').get(handler)",
+        "app.get('/path', (req, res) => { ... })",
+        "router.create('GET', '/path', handler)",
+        "server.handle('GET', '/path', handler)"
+      ],
+      "correct": 1,
+      "explanation": "Express provides methods like app.get(), app.post(), etc., to define route handlers for different HTTP methods."
+    },
+    {
+      "id": "node_14",
+      "level": "intermediate",
+      "question": "What is the difference between process.nextTick and setImmediate?",
+      "options": [
+        "They are identical",
+        "process.nextTick runs before the current phase ends; setImmediate runs in the next iteration of the event loop",
+        "setImmediate is deprecated",
+        "process.nextTick is only for browser code"
+      ],
+      "correct": 1,
+      "explanation": "process.nextTick callbacks execute before the event loop continues; setImmediate callbacks run in the check phase of the next loop iteration."
+    },
+    {
+      "id": "node_15",
+      "level": "intermediate",
+      "question": "What is the purpose of the path module?",
+      "options": [
+        "To define application routes",
+        "To work with file and directory paths in a platform-independent way",
+        "To create network paths",
+        "To manage process environment paths"
+      ],
+      "correct": 1,
+      "explanation": "The path module provides utilities for working with file and directory paths, handling platform differences (Windows vs Unix)."
+    },
+    {
+      "id": "node_16",
+      "level": "advanced",
+      "question": "What is the cluster module used for in Node.js?",
+      "options": [
+        "Clustering database records",
+        "Creating child processes that share a single server port to utilize multi-core CPUs",
+        "Grouping related modules together",
+        "Managing microservice communication"
+      ],
+      "correct": 1,
+      "explanation": "The cluster module spawns worker processes that share the parent's server port, enabling horizontal scaling across CPU cores."
+    },
+    {
+      "id": "node_17",
+      "level": "advanced",
+      "question": "How do worker threads differ from cluster workers?",
+      "options": [
+        "They are the same thing",
+        "Worker threads run in the same process with shared memory; cluster workers are separate processes",
+        "Worker threads are for I/O only; cluster workers handle CPU tasks",
+        "Cluster workers share memory; worker threads do not"
+      ],
+      "correct": 1,
+      "explanation": "Worker threads run within the same process and can share memory (SharedArrayBuffer), while cluster workers are separate processes with their own memory."
+    },
+    {
+      "id": "node_18",
+      "level": "advanced",
+      "question": "What is the purpose of the child_process module's execFile vs spawn?",
+      "options": [
+        "execFile buffers output in memory; spawn streams output and is better for large data",
+        "spawn buffers output; execFile streams it",
+        "execFile is deprecated in favor of spawn",
+        "They are identical in behavior"
+      ],
+      "correct": 0,
+      "explanation": "execFile buffers the entire output in memory (with a size limit), while spawn streams output via stdin/stdout, making it suitable for large outputs."
+    },
+    {
+      "id": "node_19",
+      "level": "advanced",
+      "question": "What is the purpose of the 'process' object in Node.js?",
+      "options": [
+        "To manage only child processes",
+        "A global object providing information about and control over the current Node.js process, including environment, arguments, and lifecycle",
+        "To process HTTP requests",
+        "To handle database queries"
+      ],
+      "correct": 1,
+      "explanation": "The process global provides access to the current process's environment, arguments, stdin/stdout streams, and methods to control its lifecycle."
+    },
+    {
+      "id": "node_20",
+      "level": "advanced",
+      "question": "How does Node.js handle backpressure in streams?",
+      "options": [
+        "It automatically discards excess data",
+        "It pauses the readable stream when the writable stream's internal buffer is full and resumes when drained",
+        "It throws an error immediately",
+        "It uses unlimited buffering"
+      ],
+      "correct": 1,
+      "explanation": "When a writable stream's buffer fills up, it signals the readable stream to pause via the 'drain' event, preventing memory overflow."
+    }
+  ]
+}

@@ -287,11 +287,12 @@
       min-width: 16px; height: 16px;
       border-radius: 50%; display: flex;
       align-items: center; justify-content: center;
-      line-height: 1;
+      line-height: 1; animation: notifPulse 2s infinite;
     }
+    @keyframes notifPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
     .notif-dropdown {
       position: absolute; top: calc(100% + 8px); right: 0;
-      width: 320px; max-height: 360px; overflow-y: auto;
+      width: 360px; max-height: 420px; overflow-y: auto;
       background: var(--color-bg-light);
       border: 1px solid var(--color-border-light);
       border-radius: var(--radius-lg);
@@ -301,18 +302,40 @@
     .notif-dropdown.active { display: block; }
     body.dark-mode .notif-dropdown { background: var(--color-bg-alt-dark); border-color: var(--color-border-dark); }
     .notif-dropdown .notif-header {
-      padding: var(--space-md); font-weight: 600;
+      padding: var(--space-md) var(--space-md); font-weight: 600;
       border-bottom: 1px solid var(--color-border-light);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .notif-dropdown .notif-header a {
+      font-size: var(--font-size-xs); color: var(--color-primary); text-decoration: none; font-weight: 500;
     }
     body.dark-mode .notif-dropdown .notif-header { border-color: var(--color-border-dark); }
     .notif-dropdown .notif-item {
       padding: var(--space-sm) var(--space-md);
       border-bottom: 1px solid var(--color-border-light);
       font-size: var(--font-size-sm);
+      display: flex; align-items: flex-start; gap: var(--space-sm);
+      cursor: pointer; transition: background 0.15s;
+      text-decoration: none; color: inherit;
     }
+    .notif-dropdown .notif-item:hover { background: var(--color-bg-secondary-light); }
+    .notif-dropdown .notif-item.unread { background: rgba(99,102,241,0.03); }
+    .notif-dropdown .notif-item.unread strong { color: var(--color-primary); }
     body.dark-mode .notif-dropdown .notif-item { border-color: var(--color-border-dark); }
     .notif-dropdown .notif-item:last-child { border-bottom: none; }
     .notif-dropdown .notif-empty { padding: var(--space-xl); text-align: center; color: var(--color-text-tertiary-light); font-size: var(--font-size-sm); }
+    .notif-dropdown .notif-item-icon-sm {
+      width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px;
+    }
+    .notif-dropdown .notif-item-icon-sm.swap_request { background: rgba(99,102,241,0.1); color: #6366f1; }
+    .notif-dropdown .notif-item-icon-sm.swap_accepted { background: rgba(16,185,129,0.1); color: #10b981; }
+    .notif-dropdown .notif-item-icon-sm.swap_rejected { background: rgba(239,68,68,0.1); color: #ef4444; }
+    .notif-dropdown .notif-item-icon-sm.message { background: rgba(59,130,246,0.1); color: #3b82f6; }
+    .notif-dropdown .notif-item-icon-sm.system { background: rgba(107,114,128,0.1); color: #6b7280; }
+    .notif-dropdown .notif-item-icon-sm.achievement { background: rgba(245,158,11,0.1); color: #f59e0b; }
+    .notif-dropdown .notif-item-icon-sm.verification { background: rgba(99,102,241,0.1); color: #6366f1; }
+    .notif-dropdown .notif-item-text { flex: 1; min-width: 0; }
+    .notif-dropdown .notif-item-text small { display: block; color: var(--color-text-tertiary-light); font-size: 11px; margin-top: 2px; }
     
     /* Unread message badge */
     .unread-msg-badge {
@@ -455,7 +478,7 @@
       }
       body.dark-mode .nav-links { background: var(--color-bg-alt-dark); }
       .nav-links.open { right: 0; }
-      .nav-links .nav-link { width: 100%; padding: var(--space-sm) 0; }
+      .nav-links .nav-link { width: 100%; padding: var(--space-sm) 0; min-height: 44px; display: flex; align-items: center; }
       .nav-links .mobile-section-label {
         display: block !important;
         width: 100%; font-size: 11px; font-weight: 700;
@@ -468,16 +491,22 @@
       body.dark-mode .nav-links .mobile-section-label { border-color: var(--color-border-dark); color: var(--color-text-tertiary-dark); }
       .nav-links .mobile-extra-link {
         display: flex !important; align-items: center; gap: var(--space-sm);
-        width: 100%; padding: var(--space-sm) 0;
+        width: 100%; padding: var(--space-sm) 0; min-height: 44px;
         text-decoration: none; color: var(--color-text-light);
         font-size: var(--font-size-sm); font-weight: 500;
       }
       body.dark-mode .nav-links .mobile-extra-link { color: var(--color-text-dark); }
       .nav-links .mobile-extra-link i { width: 20px; text-align: center; font-size: 14px; color: var(--color-primary); }
       .global-search { width: 100%; order: -1; margin-bottom: var(--space-sm); }
-      .global-search input, .global-search input:focus { width: 100%; }
-      .notif-dropdown { right: -40px; width: 280px; }
+      .global-search input, .global-search input:focus { width: 100%; font-size: 16px; }
+      .notif-dropdown { right: -40px; width: 280px; max-height: 60vh; }
       .more-toggle { display: none; }
+    }
+    @media (max-width: 480px) {
+      .nav-links { width: 100%; right: -100%; }
+      .notif-dropdown { right: -60px; width: calc(100vw - 40px); }
+      .toast { min-width: auto; width: calc(100vw - 32px); left: 16px; right: 16px; }
+      .toast-container { top: 12px; right: 12px; left: 12px; }
     }
   </style>
 </head>
@@ -534,7 +563,11 @@
             <i class="fas fa-handshake"></i>
             <span>Requests</span>
           </a>
-          {% if is_admin %}
+          <a href="{{ url_for('main.skill_rooms_page') }}" class="nav-link">
+            <i class="fas fa-door-open"></i>
+            <span>Skill Rooms</span>
+          </a>
+          {% if is_admin() %}
           <a href="{{ url_for('main.admin_dashboard') }}" class="nav-link">
             <i class="fas fa-shield"></i>
             <span>Admin</span>
@@ -608,7 +641,10 @@
               <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
             </button>
             <div class="notif-dropdown" id="notifDropdown">
-              <div class="notif-header">Notifications</div>
+              <div class="notif-header">
+                <span>Notifications</span>
+                <a href="{{ url_for('main.notifications_page') }}">View All</a>
+              </div>
               <div id="notifList"><div class="notif-empty">No new notifications</div></div>
             </div>
           </div>
@@ -696,9 +732,9 @@
           </a>
           <p class="footer-desc">Connect, exchange, and learn skills together. Join thousands of learners and teachers swapping knowledge every day.</p>
           <div class="footer-social">
-            <a href="{{ config.LINKEDIN_URL if config else 'https://linkedin.com' }}" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="{{ config.GITHUB_URL if config else 'https://github.com' }}" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
-            <a href="{{ config.INSTAGRAM_URL if config else 'https://instagram.com' }}" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.linkedin.com/in/yasir-hussain-584781308?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://github.com/yasirhy143" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.instagram.com/yasirhy25?igsh=MXM1ajJxZGJuZDlzdA==" target="_blank" rel="noopener" title="Instagram"><i class="fab fa-instagram"></i></a>
           </div>
         </div>
 
@@ -729,9 +765,9 @@
         <div class="footer-contact">
           <h4>Contact</h4>
           <ul>
-            <li><i class="fas fa-envelope"></i> <a href="mailto:{{ config.CONTACT_EMAIL if config else 'support@swapskills.com' }}">{{ config.CONTACT_EMAIL if config else 'support@swapskills.com' }}</a></li>
-            <li><i class="fas fa-phone"></i> <a href="tel:{{ config.CONTACT_PHONE if config else '+923001234567' }}">{{ config.CONTACT_PHONE if config else '+92 300 1234567' }}</a></li>
-            <li><i class="fas fa-map-marker-alt"></i> <span>{{ config.CONTACT_ADDRESS if config else 'Lahore, Pakistan' }}</span></li>
+            <li><i class="fas fa-envelope"></i> <a href="mailto:supportskilswaps@gmail.com">supportskilswaps@gmail.com</a></li>
+            <li><i class="fab fa-whatsapp"></i> <a href="https://wa.me/923444267458" target="_blank" rel="noopener">+92 344 4267458</a></li>
+            <li><i class="fas fa-map-marker-alt"></i> <span>Shangla, Pakistan</span></li>
           </ul>
         </div>
       </div>
@@ -740,7 +776,7 @@
       <div class="footer-bottom">
         <div class="footer-bottom-left">
           <p>&copy; {{ config.COPYRIGHT_YEAR if config else '2026' }} {{ config.SITE_NAME if config else 'SkillSwap' }}. All Rights Reserved.</p>
-          <p class="footer-developed">Developed by <strong>{{ config.DEVELOPER_NAME if config else 'Yasir Hussain &amp; Team' }}</strong></p>
+          <p class="footer-developed">Designed & Developed by <strong><a href="https://www.linkedin.com/in/yasir-hussain-584781308?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" style="color:#94a3b8;text-decoration:none">Yasir Hussain</a></strong></p>
         </div>
         <div class="footer-bottom-right">
           <a href="#">Privacy Policy</a>
@@ -865,10 +901,53 @@
       const notifDropdown = document.getElementById('notifDropdown');
       const notifBadge = document.getElementById('notifBadge');
       const notifList = document.getElementById('notifList');
+
+      var notifIconMap = {
+        swap_request: 'fa-exchange-alt', swap_sent: 'fa-paper-plane',
+        swap_accepted: 'fa-check-circle', swap_rejected: 'fa-times-circle',
+        swap_cancelled: 'fa-ban', swap_completed: 'fa-trophy',
+        message: 'fa-comment', achievement: 'fa-trophy',
+        verification: 'fa-certificate', system: 'fa-cog',
+        booking_request: 'fa-calendar-plus', booking_update: 'fa-calendar-check'
+      };
+
+      function notifTimeAgo(dateStr) {
+        if (!dateStr) return '';
+        var d;
+        if (dateStr && typeof dateStr === 'object' && dateStr.seconds) {
+          d = new Date(dateStr.seconds * 1000);
+        } else {
+          d = new Date(dateStr);
+        }
+        if (isNaN(d.getTime())) return '';
+        var diff = Math.floor((Date.now() - d.getTime()) / 1000);
+        if (diff < 0) diff = 0;
+        if (diff < 60) return 'Just now';
+        if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
+        var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return months[d.getMonth()] + ' ' + d.getDate();
+      }
+
       if (notifBell) {
         notifBell.addEventListener('click', (e) => {
           e.stopPropagation();
           notifDropdown.classList.toggle('active');
+          if (notifDropdown.classList.contains('active')) {
+            var unreads = document.querySelectorAll('#notifList .notif-item.unread');
+            var ids = [];
+            unreads.forEach(function(el) { var id = el.dataset.notifId; if (id) ids.push(id); });
+            if (ids.length > 0) {
+              fetch('/api/features/notifications/read', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ notification_ids: ids })
+              }).then(function() {
+                setTimeout(pollNotifications, 500);
+              }).catch(function() {});
+            }
+          }
         });
         document.addEventListener('click', (e) => {
           if (!e.target.closest('.notif-wrapper')) notifDropdown.classList.remove('active');
@@ -877,8 +956,10 @@
           fetch('/api/features/notifications/count')
             .then(r => r.json())
             .then(data => {
-              if (data.status === 'success' && data.unread_count > 0) {
-                notifBadge.textContent = data.unread_count;
+              var count = 0;
+              if (data.status === 'success' && data.data) count = data.data.unread_count || 0;
+              if (count > 0) {
+                notifBadge.textContent = count > 99 ? '99+' : count;
                 notifBadge.style.display = 'flex';
               } else {
                 notifBadge.style.display = 'none';
@@ -888,12 +969,25 @@
           fetch('/api/features/notifications?limit=8')
             .then(r => r.json())
             .then(data => {
-              if (data.status === 'success' && data.data.notifications.length > 0) {
-                notifList.innerHTML = data.data.notifications.map(n =>
-                  '<div class="notif-item" onclick="window.location.href=\'/notifications-page\'" style="cursor:pointer;">' +
-                  '<strong>' + (n.title || 'Notification') + '</strong><br>' +
-                  '<span style="font-size:0.85em;color:var(--color-text-secondary,#888);">' + (n.message || '') + '</span></div>'
-                ).join('');
+              var notifs = [];
+              if (data.status === 'success' && data.data && data.data.notifications) {
+                notifs = data.data.notifications;
+              } else if (data.status === 'success' && data.notifications) {
+                notifs = data.notifications;
+              }
+              if (notifs.length > 0) {
+                notifList.innerHTML = notifs.map(function(n) {
+                  var icon = notifIconMap[n.type] || 'fa-bell';
+                  var cssClass = n.type || 'system';
+                  var link = (n.data && n.data.link) ? n.data.link : '/notifications-page';
+                  var timeStr = notifTimeAgo(n.createdAt);
+                  return '<a class="notif-item' + (n.read ? '' : ' unread') + '" href="' + link + '" data-notif-id="' + (n.id || n.notificationId || '') + '">'
+                    + '<div class="notif-item-icon-sm ' + cssClass + '"><i class="fas ' + icon + '"></i></div>'
+                    + '<div class="notif-item-text"><strong>' + (n.title || 'Notification') + '</strong> '
+                    + '<span>' + (n.message || '') + '</span>'
+                    + '<small>' + timeStr + '</small></div>'
+                    + '</a>';
+                }).join('');
               } else {
                 notifList.innerHTML = '<div class="notif-empty">No new notifications</div>';
               }
@@ -901,7 +995,7 @@
             .catch(() => {});
         }
         pollNotifications();
-        setInterval(pollNotifications, 60000);
+        setInterval(pollNotifications, 30000);
       }
 
       // Simulated unread message badge (check every 30s)
@@ -943,10 +1037,11 @@
           <div class="ai-chat-avatar"><i class="fas fa-robot"></i></div>
           <div>
             <div class="ai-chat-title">AI Assistant</div>
-            <div class="ai-chat-status">Online</div>
+            <div class="ai-chat-status"><span class="online-dot"></span>Online</div>
           </div>
         </div>
         <div class="ai-chat-header-actions">
+          <button class="ai-header-btn" onclick="aiClearChat()" title="Clear chat"><i class="fas fa-trash-alt"></i></button>
           <button class="ai-header-btn" onclick="toggleAiChat()" title="Minimize"><i class="fas fa-minus"></i></button>
         </div>
       </div>
@@ -957,7 +1052,7 @@
           <p>Ask me anything about skills, learning paths, or finding teachers.</p>
           <div class="ai-chat-suggestions">
             <button onclick="aiAskQuestion(this.textContent)">Find me a Python teacher</button>
-            <button onclick="aiAskQuestion(this.textContent)">Show me a roadmap</button>
+            <button onclick="aiAskQuestion(this.textContent)">How do I earn coins?</button>
             <button onclick="aiAskQuestion(this.textContent)">What should I learn next?</button>
           </div>
         </div>
@@ -979,6 +1074,7 @@
         input=document.getElementById('aiChatInput'),msgs=document.getElementById('aiChatMessages'),
         empty=document.getElementById('aiChatEmpty'),sendBtn=document.getElementById('aiChatSend');
     var isLoading=false;
+    var aiHistory=[];
 
     input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSendMessage();}});
 
@@ -988,16 +1084,40 @@
       if(isOpen)input.focus();
     };
 
-    // Auto-open chatbot after 1.5s on every page
-    setTimeout(function(){ panel.classList.add('open'); fab.classList.add('active'); input.focus(); }, 1500);
+    // Show FAB after 1s, but do NOT auto-open panel
+    setTimeout(function(){ fab.style.display='flex'; }, 1000);
 
     window.aiAskQuestion=function(q){input.value=q;aiSendMessage();};
+
+    window.aiClearChat=function(){
+      aiHistory=[];
+      var all=msgs.querySelectorAll('.ai-msg');
+      all.forEach(function(m){m.remove();});
+      if(!document.getElementById('aiChatEmpty')){
+        var e=document.createElement('div');
+        e.className='ai-chat-empty';e.id='aiChatEmpty';
+        e.innerHTML='<div class="ai-chat-empty-icon"><i class="fas fa-robot"></i></div>'
+          +'<h4>Hi! I\'m your AI Assistant</h4>'
+          +'<p>Ask me anything about skills, learning paths, or finding teachers.</p>'
+          +'<div class="ai-chat-suggestions">'
+          +'<button onclick="aiAskQuestion(this.textContent)">Find me a Python teacher</button>'
+          +'<button onclick="aiAskQuestion(this.textContent)">How do I earn coins?</button>'
+          +'<button onclick="aiAskQuestion(this.textContent)">What should I learn next?</button>'
+          +'</div>';
+        msgs.appendChild(e);
+      }
+    };
+
+    function aiGetTime(){
+      return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    }
 
     window.aiSendMessage=function(){
       var text=input.value.trim();
       if(!text||isLoading)return;
       if(empty)empty.remove();
       aiAppendMsg('user',text);
+      aiHistory.push({role:'user',content:text});
       input.value='';
       isLoading=true;sendBtn.disabled=true;
       aiShowTyping();
@@ -1005,12 +1125,14 @@
       fetch('/api/features/chatbot/ask',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:text})
+        body:JSON.stringify({message:text,history:aiHistory.slice(-20)})
       })
       .then(function(r){return r.json();})
       .then(function(data){
         aiRemoveTyping();
-        aiAppendMsg('bot',data.reply||data.message||"Sorry, I couldn't process that.");
+        var reply=data.reply||data.message||"Sorry, I couldn't process that.";
+        aiAppendMsg('bot',reply);
+        aiHistory.push({role:'bot',content:reply});
       })
       .catch(function(){
         aiRemoveTyping();
@@ -1025,10 +1147,16 @@
       var av=document.createElement('div');
       av.className='ai-msg-avatar';
       av.innerHTML=role==='bot'?'<i class="fas fa-robot"></i>':'<i class="fas fa-user"></i>';
+      var bubWrap=document.createElement('div');
       var bub=document.createElement('div');
       bub.className='ai-msg-bubble';
       bub.innerHTML=content;
-      row.appendChild(av);row.appendChild(bub);
+      var time=document.createElement('div');
+      time.className='ai-msg-time';
+      time.textContent=aiGetTime();
+      time.style.cssText='font-size:10px;opacity:.7;margin-top:4px;color:inherit;';
+      bubWrap.appendChild(bub);bubWrap.appendChild(time);
+      row.appendChild(av);row.appendChild(bubWrap);
       msgs.appendChild(row);
       msgs.scrollTop=msgs.scrollHeight;
     }

@@ -208,35 +208,8 @@
         </div>
     </div>
 
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
-    
     <script>
-        // Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyDj5O7dnwRoKWCFCc8FhG_7tQ-cWZGlyoc",
-            authDomain: "swapskills-84d7f.firebaseapp.com",
-            projectId: "swapskills-84d7f",
-            storageBucket: "swapskills-84d7f.firebasestorage.app",
-            messagingSenderId: "982074680905",
-            appId: "1:982074680905:web:34ea31707610bfce55c198",
-            measurementId: "G-92V3Y7NYZN"
-        };
-        
-        // Initialize Firebase if not already initialized
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        
-        // Current user data
         const CURRENT_USER_ID = "{{ current_user_id }}";
-        const CURRENT_USER_NAME = "{{ current_user_data.name }}";
-        const CURRENT_USER_PHOTO = "{{ current_user_data.photo_url or '/static/default-profile.png' }}";
     </script>
     
     <script src="{{ url_for('static', filename='js/messages.js') }}"></script>

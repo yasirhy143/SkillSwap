@@ -1,0 +1,165 @@
+{
+  "skill": "C++",
+  "questions": [
+    {
+      "id": "cpp_1",
+      "level": "beginner",
+      "question": "What is the purpose of the 'const' keyword in C++?",
+      "options": ["Declares a constant value that cannot be modified", "Declares a constant pointer", "Creates a constructor", "Defines a class"],
+      "correct": 0,
+      "explanation": "const declares a variable whose value cannot be modified after initialization."
+    },
+    {
+      "id": "cpp_2",
+      "level": "beginner",
+      "question": "What does 'nullptr' represent in C++?",
+      "options": ["A null character", "A null pointer literal", "An empty string", "A zero integer"],
+      "correct": 1,
+      "explanation": "nullptr is the null pointer literal introduced in C++11, replacing NULL."
+    },
+    {
+      "id": "cpp_3",
+      "level": "beginner",
+      "question": "Which header is needed for input/output operations?",
+      "options": ["<stdio.h>", "<iostream>", "<input>", "<stream>"],
+      "correct": 1,
+      "explanation": "<iostream> provides cin, cout, cerr, and other I/O stream objects."
+    },
+    {
+      "id": "cpp_4",
+      "level": "beginner",
+      "question": "What is the difference between a struct and a class in C++?",
+      "options": ["Structs cannot have methods", "In C++ they are nearly identical; default access differs", "Classes cannot have constructors", "Structs cannot have member variables"],
+      "correct": 1,
+      "explanation": "In C++, structs and classes are almost identical; the only difference is default access (public for struct, private for class)."
+    },
+    {
+      "id": "cpp_5",
+      "level": "beginner",
+      "question": "What is a namespace in C++?",
+      "options": ["A memory allocation unit", "A declarative region to avoid name collisions", "A type of loop", "A file extension"],
+      "correct": 1,
+      "explanation": "Namespaces group identifiers to prevent naming conflicts, like std for standard library."
+    },
+    {
+      "id": "cpp_6",
+      "level": "beginner",
+      "question": "What is the purpose of '#include <string>?",
+      "options": ["To include the C string library", "To use std::string class", "To define string constants", "To convert numbers to strings"],
+      "correct": 1,
+      "explanation": "<string> provides the std::string class for dynamic string handling in C++."
+    },
+    {
+      "id": "cpp_7",
+      "level": "beginner",
+      "question": "What is the scope resolution operator?",
+      "options": ["::", "->", ".", "##"],
+      "correct": 0,
+      "explanation": ":: is the scope resolution operator, used to access global variables or class members."
+    },
+    {
+      "id": "cpp_8",
+      "level": "intermediate",
+      "question": "What is a reference in C++?",
+      "options": ["A pointer that has been dereferenced", "An alias for an existing variable", "A copy of a variable", "A type of constant"],
+      "correct": 1,
+      "explanation": "A reference is an alias for an existing variable. Unlike pointers, references must be initialized and cannot be null."
+    },
+    {
+      "id": "cpp_9",
+      "level": "intermediate",
+      "question": "What does RAII stand for and what does it ensure?",
+      "options": ["Resource Acquisition Is Initialization; resources are tied to object lifetimes", "Run-time Application Interface Integration", "Resource Allocation Is Immediate", "Runtime Array Indexing and Initialization"],
+      "correct": 0,
+      "explanation": "RAII ties resource management (memory, files) to object lifetimes, using constructors and destructors for automatic cleanup."
+    },
+    {
+      "id": "cpp_10",
+      "level": "intermediate",
+      "question": "What is the difference between std::unique_ptr and std::shared_ptr?",
+      "options": ["unique_ptr is faster", "unique_ptr has sole ownership; shared_ptr uses reference counting", "shared_ptr is stack-allocated", "They are identical"],
+      "correct": 1,
+      "explanation": "unique_ptr provides exclusive ownership with no overhead; shared_ptr uses reference counting for shared ownership."
+    },
+    {
+      "id": "cpp_11",
+      "level": "intermediate",
+      "question": "What is a template in C++?",
+      "options": ["A HTML template for output", "A blueprint for generating generic classes or functions", "A macro expansion tool", "A type of inheritance"],
+      "correct": 1,
+      "explanation": "Templates enable generic programming by allowing functions and classes to work with any data type."
+    },
+    {
+      "id": "cpp_12",
+      "level": "intermediate",
+      "question": "What is the STL?",
+      "options": ["Standard Template Library; containers, algorithms, iterators", "Source Type Language", "Static Type Loader", "System Time Library"],
+      "correct": 0,
+      "explanation": "STL provides vector, map, set, algorithms, and iterators for efficient data structure and algorithm implementation."
+    },
+    {
+      "id": "cpp_13",
+      "level": "intermediate",
+      "question": "What is move semantics?",
+      "options": ["Moving objects between threads", "Transferring resources from one object to another without copying", "Shifting bits in registers", "Relocating stack frames"],
+      "correct": 1,
+      "explanation": "Move semantics use rvalue references to transfer ownership of resources, avoiding expensive deep copies."
+    },
+    {
+      "id": "cpp_14",
+      "level": "intermediate",
+      "question": "What is a lambda expression in C++?",
+      "options": ["A Greek letter used in math", "An anonymous function that can capture variables from its scope", "A type of pointer", "A loop construct"],
+      "correct": 1,
+      "explanation": "Lambdas are inline anonymous functions with capture lists, useful for callbacks and STL algorithms."
+    },
+    {
+      "id": "cpp_15",
+      "level": "advanced",
+      "question": "What is the purpose of virtual functions?",
+      "options": ["They run faster than non-virtual functions", "They enable runtime polymorphism via vtable dispatch", "They prevent inheritance", "They are only used in interfaces"],
+      "correct": 1,
+      "explanation": "Virtual functions allow derived classes to override base class behavior, resolved at runtime through the vtable."
+    },
+    {
+      "id": "cpp_16",
+      "level": "advanced",
+      "question": "What is operator overloading?",
+      "options": ["Overloading a CPU with too many operations", "Defining custom behavior for operators on user-defined types", "Changing operator precedence", "Making operators work on pointers"],
+      "correct": 1,
+      "explanation": "Operator overloading lets you define what +, -, ==, etc. do for your classes, like std::string concatenation."
+    },
+    {
+      "id": "cpp_17",
+      "level": "advanced",
+      "question": "What is the Rule of Three/Five?",
+      "options": ["Always have three or five constructors", "If you define one of destructor/copy/move, you should define all", "Use three or five pointers per class", "Classes should have 3-5 member functions"],
+      "correct": 1,
+      "explanation": "If a class manages resources, you should define the destructor, copy constructor, copy assignment, and move operations."
+    },
+    {
+      "id": "cpp_18",
+      "level": "advanced",
+      "question": "What is the difference between stack and heap memory?",
+      "options": ["Stack is faster and auto-managed; heap is manual and larger", "Heap is faster than stack", "Stack is unlimited in size", "There is no difference in C++"],
+      "correct": 0,
+      "explanation": "Stack allocates local variables automatically with limited size; heap is dynamic, larger, but requires manual management or smart pointers."
+    },
+    {
+      "id": "cpp_19",
+      "level": "advanced",
+      "question": "What is a constexpr function?",
+      "options": ["A function that runs at compile time if given constant expressions", "A function that is always constant", "A constructor function", "A function that cannot be overridden"],
+      "correct": 0,
+      "explanation": "constexpr functions can be evaluated at compile time when arguments are constant expressions, enabling compile-time computation."
+    },
+    {
+      "id": "cpp_20",
+      "level": "advanced",
+      "question": "What is the diamond problem in C++?",
+      "options": ["A performance issue with linked lists", "Ambiguity when a class inherits from two classes with a common base", "A memory leak pattern", "A template specialization error"],
+      "correct": 1,
+      "explanation": "The diamond problem occurs with multiple inheritance when two parent classes share a common base, solved with virtual inheritance."
+    }
+  ]
+}

@@ -148,6 +148,7 @@ class ProfileManager {
         this.uploadProgress = document.getElementById('uploadProgress');
         this.progressFill = document.getElementById('progressFill');
         this.progressText = document.getElementById('progressText');
+        this.photoUrlInput = document.getElementById('photoUrlInput');
         
         // Add buttons
         this.addLanguageBtn = document.getElementById('addLanguageBtn');
@@ -833,8 +834,9 @@ class ProfileManager {
         
         // Profile photo
         if (this.userData.photo_url) {
-            document.getElementById('profileImage').src = this.userData.photo_url;
-            this.photoUrlInput.value = this.userData.photo_url;
+            var profileImg = document.getElementById('profileImage');
+            if (profileImg) profileImg.src = this.userData.photo_url;
+            if (this.photoUrlInput) this.photoUrlInput.value = this.userData.photo_url;
         }
         
         // Social links
@@ -2731,7 +2733,8 @@ class ProfileManager {
         const photoUrlInput = document.getElementById('photoUrlInput');
         
         profileImage.src = result.secure_url;
-        photoUrlInput.value = result.secure_url;
+        if (photoUrlInput) photoUrlInput.value = result.secure_url;
+        if (this.userData) this.userData.photo_url = result.secure_url;
         
         setTimeout(() => {
             this.uploadProgress.style.display = 'none';
@@ -3062,9 +3065,230 @@ class ProfileManager {
     }
 }
 
+// ============================================================
+// ACCOUNT MANAGEMENT MODULE
+// ============================================================
+const accountMgmt = {
+    isAdmin: false,
+    currentUserEmail: '',
+
+    init() {
+        this.isAdmin = window.userIsAdmin === true;
+        this.currentUserEmail = window.userEmail || '';
+        this._bindPasswordConfirm();
+    },
+
+    // -- Privacy Settings --
+    showPrivacySettings() {
+        const modal = document.getElementById('privacyModal');
+        const vis = document.getElementById('privacyVisibility');
+        const lb = document.getElementById('privacyLeaderboard');
+        const em = document.getElementById('privacyShowEmail');
+        const userData = window.profileManager ? window.profileManager.userData : {};
+        vis.value = userData.profileVisibility || 'Public';
+        lb.checked = userData.showOnLeaderboard !== false;
+        em.checked = userData.showEmail === true;
+        modal.style.display = 'flex';
+    },
+
+    async savePrivacy() {
+        const data = {
+            profileVisibility: document.getElementById('privacyVisibility').value,
+            showOnLeaderboard: document.getElementById('privacyLeaderboard').checked,
+            showEmail: document.getElementById('privacyShowEmail').checked
+        };
+        try {
+            const resp = await fetch('/save-extended-profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await resp.json();
+            if (result.status === 'success') {
+                this.showSuccess('Privacy Settings Saved', 'Your privacy preferences have been updated.', () => this.closeAllModals());
+            } else {
+                this.closeAllModals();
+                if (window.profileManager) window.profileManager.showNotification('Failed to save privacy settings.', 'error');
+            }
+        } catch (e) {
+            this.closeAllModals();
+            if (window.profileManager) window.profileManager.showNotification('Error saving privacy settings.', 'error');
+        }
+    },
+
+    // -- Download Data --
+    async downloadData() {
+        if (window.profileManager) window.profileManager.showNotification('Preparing your data export...', 'info');
+        try {
+            const resp = await fetch('/api/account/download-data');
+            if (!resp.ok) throw new Error('Export failed');
+            const blob = await resp.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'skillswap_my_data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            if (window.profileManager) window.profileManager.showNotification('Data downloaded successfully!', 'success');
+        } catch (e) {
+            if (window.profileManager) window.profileManager.showNotification('Failed to download data. Please try again.', 'error');
+        }
+    },
+
+    // -- Deactivate Account --
+    showDeactivateModal() {
+        if (this.isAdmin) {
+            if (window.profileManager) window.profileManager.showNotification('Admin accounts cannot be deactivated.', 'error');
+            return;
+        }
+        document.getElementById('deactivateModal').style.display = 'flex';
+    },
+
+    async confirmDeactivate() {
+        try {
+            const resp = await fetch('/api/account/deactivate', { method: 'POST' });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                this.closeAllModals();
+                this.showSuccess(
+                    'Account Deactivated',
+                    'Your account has been deactivated. You can reactivate anytime by logging in again.',
+                    () => { window.location.href = '/login'; }
+                );
+            } else {
+                this.closeAllModals();
+                if (window.profileManager) window.profileManager.showNotification(data.error || 'Failed to deactivate account.', 'error');
+            }
+        } catch (e) {
+            this.closeAllModals();
+            if (window.profileManager) window.profileManager.showNotification('Error deactivating account.', 'error');
+        }
+    },
+
+    // -- Delete Account --
+    showDeleteModal() {
+        if (this.isAdmin) {
+            if (window.profileManager) window.profileManager.showNotification('Admin accounts cannot be deleted. Contact the platform administrator.', 'error');
+            return;
+        }
+        document.getElementById('deleteModal').style.display = 'flex';
+    },
+
+    showPasswordConfirm() {
+        this.closeAllModals();
+        document.getElementById('passwordConfirmModal').style.display = 'flex';
+        document.getElementById('confirmPassword').value = '';
+        document.getElementById('confirmDeleteCheckbox').checked = false;
+        document.getElementById('passwordError').style.display = 'none';
+        document.getElementById('confirmDeleteBtn').disabled = true;
+    },
+
+    _bindPasswordConfirm() {
+        const pwInput = document.getElementById('confirmPassword');
+        const checkbox = document.getElementById('confirmDeleteCheckbox');
+        const btn = document.getElementById('confirmDeleteBtn');
+        if (!pwInput || !checkbox || !btn) return;
+        const check = () => {
+            btn.disabled = !checkbox.checked || pwInput.value.length < 6;
+        };
+        pwInput.addEventListener('input', check);
+        checkbox.addEventListener('change', check);
+    },
+
+    togglePasswordVisibility() {
+        const inp = document.getElementById('confirmPassword');
+        const icon = document.getElementById('pwToggleIcon');
+        if (inp.type === 'password') {
+            inp.type = 'text';
+            icon.className = 'fas fa-eye-slash';
+        } else {
+            inp.type = 'password';
+            icon.className = 'fas fa-eye';
+        }
+    },
+
+    async performDelete() {
+        const password = document.getElementById('confirmPassword').value;
+        const errEl = document.getElementById('passwordError');
+        const btn = document.getElementById('confirmDeleteBtn');
+        if (!password || password.length < 6) {
+            errEl.textContent = 'Please enter your password.';
+            errEl.style.display = 'block';
+            return;
+        }
+        errEl.style.display = 'none';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+        btn.disabled = true;
+
+        try {
+            // Reauthenticate with Firebase Auth to verify password
+            const user = firebase.auth().currentUser;
+            if (user && user.email) {
+                const credential = firebase.auth.EmailAuthProvider.credential(user.email, password);
+                await user.reauthenticateWithCredential(credential);
+            }
+
+            // Now delete the account via backend
+            const resp = await fetch('/api/account/delete', { method: 'POST' });
+            const data = await resp.json();
+            if (data.status === 'success') {
+                // Sign out from Firebase Auth client
+                try { await firebase.auth().signOut(); } catch (e) {}
+                this.closeAllModals();
+                this.showSuccess(
+                    'Account Deleted',
+                    'Your account has been permanently deleted. We\'re sorry to see you go.',
+                    () => { window.location.href = '/'; }
+                );
+            } else {
+                errEl.textContent = data.error || 'Failed to delete account.';
+                errEl.style.display = 'block';
+                btn.innerHTML = '<i class="fas fa-trash-alt"></i> Permanently Delete';
+                btn.disabled = false;
+            }
+        } catch (e) {
+            console.error('Delete error:', e);
+            let msg = 'Incorrect password or verification failed. Please try again.';
+            if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential') {
+                msg = 'Incorrect password. Please check and try again.';
+            } else if (e.code === 'auth/too-many-requests') {
+                msg = 'Too many attempts. Please wait a few minutes and try again.';
+            }
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-trash-alt"></i> Permanently Delete';
+            btn.disabled = false;
+        }
+    },
+
+    // -- Shared Utilities --
+    closeAllModals() {
+        ['privacyModal', 'deactivateModal', 'deleteModal', 'passwordConfirmModal', 'successModal'].forEach(id => {
+            const m = document.getElementById(id);
+            if (m) m.style.display = 'none';
+        });
+        document.getElementById('confirmPassword') && (document.getElementById('confirmPassword').value = '');
+    },
+
+    showSuccess(title, message, action) {
+        document.getElementById('successTitle').textContent = title;
+        document.getElementById('successMessage').textContent = message;
+        const btn = document.getElementById('successBtn');
+        btn.onclick = () => { this.closeAllModals(); if (action) action(); };
+        document.getElementById('successModal').style.display = 'flex';
+    },
+
+    successAction() {
+        this.closeAllModals();
+    }
+};
+
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     window.profileManager = new ProfileManager();
+    accountMgmt.init();
     
     // Add CSS animations
     const style = document.createElement('style');

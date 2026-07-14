@@ -106,7 +106,7 @@ function loadCertificates() {
           + '</div>'
           + '<div class="cert-card-actions">'
           + '<button class="cert-btn cert-btn-download" onclick="showToast(\'PDF download coming soon!\',\'info\')"><i class="fas fa-download"></i> Download PDF</button>'
-          + '<button class="cert-btn cert-btn-verify" onclick="window.open(\'/verify_certificate/' + (cert.certificate_id || cert.id || '') + '\',\'_blank\')"><i class="fas fa-check-circle"></i> Verify</button>'
+          + '<button class="cert-btn cert-btn-verify" onclick="window.open(\'/verify-certificate/' + (cert.certificate_id || cert.id || '') + '\',\'_blank\')"><i class="fas fa-check-circle"></i> Verify</button>'
           + '</div></div>';
       });
       html += '</div>';

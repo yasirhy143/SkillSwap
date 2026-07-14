@@ -1,0 +1,199 @@
+{
+  "skill": "SQL",
+  "questions": [
+    {
+      "id": "sql_1",
+      "level": "beginner",
+      "question": "Which SQL statement is used to extract data from a database?",
+      "options": [
+        "GET",
+        "EXTRACT",
+        "SELECT",
+        "OPEN"
+      ],
+      "correct": 2,
+      "explanation": "SELECT is the fundamental SQL command used to query data from a database."
+    },
+    {
+      "id": "sql_2",
+      "level": "beginner",
+      "question": "Which SQL clause is used to filter records?",
+      "options": [
+        "WHERE",
+        "FILTER",
+        "IF",
+        "HAVING"
+      ],
+      "correct": 0,
+      "explanation": "WHERE clause filters rows before grouping. HAVING filters after aggregation."
+    },
+    {
+      "id": "sql_3",
+      "level": "beginner",
+      "question": "How do you delete a table from a database?",
+      "options": [
+        "DELETE TABLE",
+        "DROP TABLE",
+        "REMOVE TABLE",
+        "CLEAR TABLE"
+      ],
+      "correct": 1,
+      "explanation": "DROP TABLE removes the entire table structure and its data. DELETE removes rows, not the table."
+    },
+    {
+      "id": "sql_4",
+      "level": "beginner",
+      "question": "What does the asterisk (*) mean in a SELECT query?",
+      "options": [
+        "Select all columns",
+        "Select aggregated data",
+        "Select all rows",
+        "Select nothing"
+      ],
+      "correct": 0,
+      "explanation": "SELECT * is shorthand to select all columns from the specified table."
+    },
+    {
+      "id": "sql_5",
+      "level": "beginner",
+      "question": "What is the purpose of the PRIMARY KEY?",
+      "options": [
+        "Identify a record uniquely in a table",
+        "Create an index for faster queries",
+        "Link two tables together",
+        "Ensures a column cannot be NULL"
+      ],
+      "correct": 0,
+      "explanation": "A PRIMARY KEY is a column or set of columns that uniquely identifies each row in a table. It also implies NOT NULL and uniqueness."
+    },
+    {
+      "id": "sql_6",
+      "level": "intermediate",
+      "question": "What is the difference between INNER JOIN and LEFT JOIN?",
+      "options": [
+        "INNER JOIN returns only matching rows; LEFT JOIN returns all rows from left table",
+        "LEFT JOIN returns only matching on the left",
+        "INNER JOIN returns all rows; LEFT JOIN returns all rows from right table",
+        "They are identical"
+      ],
+      "correct": 0,
+      "explanation": "INNER JOIN returns rows only when there is a match in both tables. LEFT JOIN returns all rows from the left table and matched rows from the right."
+    },
+    {
+      "id": "sql_7",
+      "level": "intermediate",
+      "question": "Which clause is used with GROUP BY to filter aggregated data?",
+      "options": [
+        "WHERE",
+        "HAVING",
+        "FILTER",
+        "CHECK"
+      ],
+      "correct": 1,
+      "explanation": "HAVING is used to filter records after aggregation, while WHERE filters before grouping."
+    },
+    {
+      "id": "sql_8",
+      "level": "intermediate",
+      "question": "What does UNION do in SQL?",
+      "options": [
+        "Combines two tables by matching columns",
+        "Combines the result sets of two or more queries and removes duplicates",
+        "Merges two tables into one",
+        "Compares two sets and returns differences"
+      ],
+      "correct": 1,
+      "explanation": "UNION concatenates the result sets of two or more SELECT statements and removes duplicates, while UNION ALL includes duplicates."
+    },
+    {
+      "id": "sql_9",
+      "level": "intermediate",
+      "question": "What is a subquery?",
+      "options": [
+        "A query that runs faster than a regular query",
+        "A query nested inside another query",
+        "a SELECT statement with no WHERE clause",
+        "a query that returns partial results"
+      ],
+      "correct": 1,
+      "explanation": "A subquery is a query nested inside a SELECT, INSERT, UPDATE, or DELETE statement, or inside another subquery."
+    },
+    {
+      "id": "sql_10",
+      "level": "intermediate",
+      "question": "What is the purpose of database normalization?",
+      "options": [
+        "Make queries run faster",
+        "Increase the size of the database",
+        "Reduce data redundancy and improve integrity",
+        "Encrypt the data"
+      ],
+      "correct": 2,
+      "explanation": "Normalization is the process of organizing data to reduce redundancy and dependency, typically by dividing the database into multiple related tables."
+    },
+    {
+      "id": "sql_11",
+      "level": "advanced",
+      "question": "What does the SQL window function ROW_NUMBER() do?",
+      "options": [
+        "Returns total number of rows",
+        "Assigns a unique sequential integer to each row within a partition",
+        "Numbers the rows in the table permanently",
+        "Returns the position of row in index"
+      ],
+      "correct": 1,
+      "explanation": "ROW_NUMBER() is a window function that assigns a unique integer number to each row in a result set starting from 1."
+    },
+    {
+      "id": "sql_12",
+      "level": "advanced",
+      "question": "What is a CTE (Common Table Expression)?",
+      "options": [
+        "A temporary result set that exists only for the duration of a single SQL statement",
+        "a permanent view stored in the database",
+        "a special type of index"
+        ],
+      "correct": 0,
+      "explanation": "A CTE is a temporary named result set created by a WITH clause. It exists only within the scope of the statement that defined it."
+    },
+    {
+      "id": "sql_13",
+      "level": "advanced",
+      "question": "What does the EXPLAIN statement do?",
+      "options": [
+        "Runs a query faster",
+        "Shows the execution plan of a query",
+        "Explains the meaning of a database",
+        "Describes the structure of a table"
+      ],
+      "correct": 1,
+      "explanation": "EXPLAIN displays the execution plan that the database optimizer intends to use for a query, helping to identify performance bottlenecks."
+    },
+    {
+      "id": "sql_14",
+      "level": "advanced",
+      "question": "What is a SQL transaction?",
+      "options": [
+        "A group of SQL operations that are executed atomically",
+        "A way to transfer data between tables",
+        "An SQL command that copies a table",
+        "a SELECT statement that locks a table"
+      ],
+      "correct": 0,
+      "explanation": "A transaction is a sequence of one or more SQL operations executed as a single unit of work. If any operation fails, the transaction can be rolled back."
+    },
+    {
+      "id": "sql_15",
+      "level": "advanced",
+      "question": "What causes a deadlock in a database?",
+      "options": [
+        "Two or more transactions are waiting for each other to release locks",
+        "the database server runs out of memory",
+        "a query returns no results",
+        "a query takes longer than expected"
+      ],
+      "correct": 0,
+      "explanation": "A deadlock occurs when two or more transactions hold locks on resources that the others need, creating a cycle where none can proceed."
+    }
+  ]
+}

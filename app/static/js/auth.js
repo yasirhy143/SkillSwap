@@ -141,17 +141,10 @@ async function handleEmailSignIn() {
         const userCredential = await firebaseAuth.signInWithEmailAndPassword(email, password);
         const user = userCredential.user;
         console.log("✅ Sign in successful:", user.uid);
-        
-        // Check if email is verified
-        if (user.emailVerified) {
-            await setSessionAndRedirect(user);
-        } else {
-            // Email not verified - redirect to verification page
-            showLoading(false);
-            await sendVerificationEmailInternal(user);
-            window.location.href = '/verify-email';
-        }
-        
+
+        // Proceed to set session (email verification is now a soft check, not a blocker)
+        await setSessionAndRedirect(user);
+
     } catch (error) {
         console.error("❌ Sign in error:", error);
         showLoading(false);
@@ -571,6 +564,11 @@ async function setSessionAndRedirect(user) {
             }, 1500);
         } else if (data.banned) {
             showMessage(data.error || 'Your account has been suspended.', 'error');
+            if (typeof firebase !== 'undefined' && firebase.auth) {
+                firebase.auth().signOut();
+            }
+        } else if (data.deactivated) {
+            showMessage(data.error || 'Your account has been deactivated. Please contact support to reactivate.', 'error');
             if (typeof firebase !== 'undefined' && firebase.auth) {
                 firebase.auth().signOut();
             }

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Room - SkillSwap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/skill_room.css') }}">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="sr-topbar">
+    <div class="sr-topbar-left">
+      <a href="{{ url_for('main.skill_rooms_page') }}" class="sr-back-btn">
+        <i class="fas fa-arrow-left"></i>
+      </a>
+      <div class="sr-room-info">
+        <h1 class="sr-room-title" id="roomTitle">Skill Room</h1>
+        <span class="sr-room-subtitle" id="roomSubtitle">Loading...</span>
+      </div>
+    </div>
+    <div class="sr-topbar-center" id="skillBadges">
+      <!-- Populated by JS -->
+    </div>
+    <div class="sr-topbar-right">
+      <button class="sr-topbar-btn" id="toggleSidebarBtn" title="Toggle Info Panel">
+        <i class="fas fa-info-circle"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <div class="sr-layout">
+    <!-- Left Sidebar — Panel Navigation -->
+    <aside class="sr-sidebar" id="srSidebar">
+      <nav class="sr-sidebar-nav">
+        <button class="sr-nav-btn active" data-panel="chat" title="Chat">
+          <i class="fas fa-comments"></i>
+          <span>Chat</span>
+          <span class="sr-badge" id="chatBadge" style="display:none;">0</span>
+        </button>
+        <button class="sr-nav-btn" data-panel="files" title="Files">
+          <i class="fas fa-folder-open"></i>
+          <span>Files</span>
+        </button>
+        <button class="sr-nav-btn" data-panel="notes" title="Shared Notes">
+          <i class="fas fa-sticky-note"></i>
+          <span>Notes</span>
+        </button>
+        <button class="sr-nav-btn" data-panel="sessions" title="Sessions">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Sessions</span>
+        </button>
+        <button class="sr-nav-btn" data-panel="progress" title="Progress">
+          <i class="fas fa-chart-line"></i>
+          <span>Progress</span>
+        </button>
+        <button class="sr-nav-btn" data-panel="meeting" title="Meeting">
+          <i class="fas fa-video"></i>
+          <span>Meeting</span>
+        </button>
+      </nav>
+
+      <!-- User Cards -->
+      <div class="sr-user-cards" id="userCards">
+        <div class="sr-user-card" id="currentUserCard">
+          <img src="/static/default-profile.png" alt="" class="sr-user-avatar" id="myAvatar">
+          <span class="sr-user-name" id="myName">You</span>
+          <span class="sr-user-status online">Online</span>
+        </div>
+        <div class="sr-user-card" id="partnerUserCard">
+          <img src="/static/default-profile.png" alt="" class="sr-user-avatar" id="partnerAvatar">
+          <span class="sr-user-name" id="partnerName">Partner</span>
+          <span class="sr-user-status" id="partnerStatus">Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="sr-content">
+      <!-- CHAT PANEL -->
+      <div class="sr-panel active" id="panel-chat">
+        <div class="sr-chat-messages" id="chatMessages">
+          <div class="sr-chat-loading" id="chatLoading">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading messages...</p>
+          </div>
+        </div>
+        <div class="sr-typing-indicator" id="typingIndicator" style="display:none;">
+          <span class="sr-typing-dots"><span></span><span></span><span></span></span>
+          <span id="typingText">Partner is typing...</span>
+        </div>
+        <div class="sr-chat-input">
+          <div class="sr-input-row">
+            <textarea id="messageInput" class="sr-msg-input" placeholder="Type a message..." rows="1"></textarea>
+            <button class="sr-send-btn" id="sendBtn" disabled>
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILES PANEL -->
+      <div class="sr-panel" id="panel-files">
+        <div class="sr-panel-header">
+          <h2><i class="fas fa-folder-open"></i> Shared Files</h2>
+          <label class="sr-upload-btn" for="fileInput">
+            <i class="fas fa-cloud-upload-alt"></i> Upload File
+          </label>
+          <input type="file" id="fileInput" style="display:none;" accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.gif,.mp4,.zip,.txt,.pptx,.xlsx">
+        </div>
+        <div class="sr-files-list" id="filesList">
+          <div class="sr-empty-state">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>No files shared yet. Upload learning materials here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTES PANEL -->
+      <div class="sr-panel" id="panel-notes">
+        <div class="sr-panel-header">
+          <h2><i class="fas fa-sticky-note"></i> Shared Notes</h2>
+          <span class="sr-notes-status" id="notesStatus">Auto-saved</span>
+        </div>
+        <div class="sr-notes-editor">
+          <textarea id="notesEditor" class="sr-notes-textarea" placeholder="Start writing shared notes here... Both users can edit and see changes in real-time."></textarea>
+        </div>
+      </div>
+
+      <!-- SESSIONS PANEL -->
+      <div class="sr-panel" id="panel-sessions">
+        <div class="sr-panel-header">
+          <h2><i class="fas fa-calendar-alt"></i> Learning Sessions</h2>
+          <button class="sr-action-btn" id="scheduleSessionBtn">
+            <i class="fas fa-plus"></i> Schedule Session
+          </button>
+        </div>
+        <div class="sr-sessions-list" id="sessionsList">
+          <div class="sr-empty-state">
+            <i class="fas fa-calendar-plus"></i>
+            <p>No sessions scheduled yet. Plan your learning sessions together.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESS PANEL -->
+      <div class="sr-panel" id="panel-progress">
+        <div class="sr-panel-header">
+          <h2><i class="fas fa-chart-line"></i> Learning Progress</h2>
+        </div>
+        <div class="sr-progress-list" id="progressList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- MEETING PANEL -->
+      <div class="sr-panel" id="panel-meeting">
+        <div class="sr-panel-header">
+          <h2><i class="fas fa-video"></i> Meeting Room</h2>
+        </div>
+        <div class="sr-meeting-content" id="meetingContent">
+          <div class="sr-meeting-empty" id="meetingEmpty">
+            <i class="fas fa-video"></i>
+            <p>No meeting link yet. Add a Google Meet, Zoom, or Teams link to start a video call.</p>
+          </div>
+          <div class="sr-meeting-active" id="meetingActive" style="display:none;">
+            <div class="sr-meeting-card">
+              <div class="sr-meeting-platform" id="meetingPlatformBadge"></div>
+              <a href="#" target="_blank" class="sr-meeting-join-btn" id="meetingJoinBtn">
+                <i class="fas fa-external-link-alt"></i> Join Meeting
+              </a>
+            </div>
+          </div>
+          <div class="sr-meeting-form" id="meetingForm">
+            <div class="sr-form-group">
+              <label>Meeting Link</label>
+              <input type="url" id="meetingLinkInput" class="sr-form-input" placeholder="https://meet.google.com/xxx-xxxx-xxx">
+            </div>
+            <div class="sr-form-group">
+              <label>Platform</label>
+              <select id="meetingPlatformInput" class="sr-form-select">
+                <option value="Google Meet">Google Meet</option>
+                <option value="Zoom">Zoom</option>
+                <option value="Microsoft Teams">Microsoft Teams</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button class="sr-action-btn primary" id="saveMeetingBtn">
+              <i class="fas fa-save"></i> Save Meeting Link
+            </button>
+            <button class="sr-action-btn danger" id="clearMeetingBtn" style="display:none;">
+              <i class="fas fa-trash"></i> Remove Link
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Schedule Session Modal -->
+  <div class="sr-modal-overlay" id="sessionModal" style="display:none;">
+    <div class="sr-modal">
+      <div class="sr-modal-header">
+        <h3><i class="fas fa-calendar-plus"></i> Schedule Learning Session</h3>
+        <button class="sr-modal-close" id="closeSessionModal"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="sr-modal-body">
+        <div class="sr-form-group">
+          <label>Session Title</label>
+          <input type="text" id="sessionTitle" class="sr-form-input" placeholder="e.g. HTML Basics Review">
+        </div>
+        <div class="sr-form-row">
+          <div class="sr-form-group">
+            <label>Date</label>
+            <input type="date" id="sessionDate" class="sr-form-input">
+          </div>
+          <div class="sr-form-group">
+            <label>Time</label>
+            <input type="time" id="sessionTime" class="sr-form-input">
+          </div>
+          <div class="sr-form-group">
+            <label>Duration (min)</label>
+            <select id="sessionDuration" class="sr-form-select">
+              <option value="30">30 min</option>
+              <option value="60" selected>60 min</option>
+              <option value="90">90 min</option>
+              <option value="120">2 hours</option>
+            </select>
+          </div>
+        </div>
+        <div class="sr-form-group">
+          <label>Notes (optional)</label>
+          <textarea id="sessionNotes" class="sr-form-textarea" placeholder="Topics to cover..."></textarea>
+        </div>
+      </div>
+      <div class="sr-modal-footer">
+        <button class="sr-action-btn" id="cancelSessionBtn">Cancel</button>
+        <button class="sr-action-btn primary" id="confirmSessionBtn">
+          <i class="fas fa-check"></i> Schedule
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Complete Room Modal -->
+  <div class="sr-modal-overlay" id="completeModal" style="display:none;">
+    <div class="sr-modal sr-modal-sm">
+      <div class="sr-modal-header">
+        <h3><i class="fas fa-trophy"></i> Complete Skill Room</h3>
+        <button class="sr-modal-close" onclick="document.getElementById('completeModal').style.display='none'"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="sr-modal-body">
+        <p>Are you sure you want to mark this skill room as completed? This action notifies both users.</p>
+      </div>
+      <div class="sr-modal-footer">
+        <button class="sr-action-btn" onclick="document.getElementById('completeModal').style.display='none'">Cancel</button>
+        <button class="sr-action-btn primary" id="confirmCompleteBtn">
+          <i class="fas fa-check"></i> Complete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="srToastContainer" class="sr-toast-container"></div>
+
+  <script>
+    const ROOM_ID = "{{ room_id }}";
+  </script>
+  <script src="{{ url_for('static', filename='js/skill_room.js') }}"></script>
+</body>
+</html>

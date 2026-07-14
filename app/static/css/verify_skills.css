@@ -711,3 +711,77 @@ body {
     justify-content: center;
   }
 }
+
+@media (max-width: 480px) {
+  .header {
+    padding: 16px;
+  }
+
+  .header h1 {
+    font-size: 1.4rem;
+  }
+
+  .card {
+    margin: 12px;
+    border-radius: 12px;
+  }
+
+  .card-header {
+    padding: 16px;
+  }
+
+  .card-header h2 {
+    font-size: 18px;
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .skills-grid {
+    gap: 12px;
+  }
+
+  .skill-card {
+    padding: 14px;
+  }
+
+  .skill-card h3 {
+    font-size: 16px;
+  }
+
+  .test-info {
+    padding: 16px;
+  }
+
+  .question-item {
+    padding: 16px;
+  }
+
+  .question-text {
+    font-size: 15px;
+  }
+
+  .options-list {
+    gap: 10px;
+  }
+
+  .option-label {
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .score-circle {
+    width: 100px;
+    height: 100px;
+  }
+
+  .score-circle span:first-child {
+    font-size: 28px;
+  }
+
+  .btn-submit {
+    width: 100%;
+    justify-content: center;
+  }
+}

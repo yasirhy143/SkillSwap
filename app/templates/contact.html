@@ -13,7 +13,7 @@
   <div class="contact-grid">
     <div>
       <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:var(--space-lg);color:var(--color-text-light)">Send Us a Message</h2>
-      <form class="contact-form" id="contactForm" onsubmit="event.preventDefault();handleContactSubmit();">
+      <form class="contact-form" id="contactForm" action="/contact" onsubmit="event.preventDefault();handleContactSubmit();">
         <div class="form-group">
           <label for="contactName">Full Name</label>
           <input type="text" id="contactName" placeholder="Your name" required>
@@ -85,8 +85,21 @@
 {% block scripts %}
 <script>
 function handleContactSubmit(){
-  if(typeof showToast==='function'){showToast('Message sent successfully! We will get back to you soon.','success');}
-  document.getElementById('contactForm').reset();
+  var form = document.getElementById('contactForm');
+  var data = new FormData(form);
+  fetch(form.action, {
+    method: 'POST',
+    body: data,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(res){
+    if(typeof showToast==='function'){showToast(res.message || 'Message sent successfully! We will get back to you soon.','success');}
+    form.reset();
+  })
+  .catch(function(){
+    if(typeof showToast==='function'){showToast('Failed to send message. Please try again.','error');}
+  });
 }
 </script>
 {% endblock %}

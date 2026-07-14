@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, session
 from .routes import main
 from .api_features import features_api
+from .skill_room_api import skillroom_api
 from . import site_config as site_cfg
+from .auth import is_admin as _check_admin, migrate_admin_roles
 
 load_dotenv()
 
@@ -14,7 +16,10 @@ def create_app():
     app = Flask(__name__)
 
     # Configuration
-    app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-for-local")
+    secret_key = os.environ.get("SECRET_KEY")
+    if not secret_key:
+        raise RuntimeError("SECRET_KEY environment variable is required. Set it in .env file.")
+    app.secret_key = secret_key
     app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -22,19 +27,21 @@ def create_app():
     # Register blueprints
     app.register_blueprint(main)
     app.register_blueprint(features_api)
+    app.register_blueprint(skillroom_api)
+
+    # One-time admin migration: ensures at least one admin exists in DB.
+    # On first run, reads ADMIN_EMAIL env var and promotes/creates the admin.
+    # After first run, this is a no-op. Admin management is fully database-driven.
+    try:
+        migrated = migrate_admin_roles()
+        if migrated > 0:
+            print("[Auth] Admin account provisioned from ADMIN_EMAIL env var.")
+    except Exception as e:
+        print(f"[Auth] Admin migration skipped: {e}")
 
     # Jinja globals
-    def _is_admin():
-        user_id = session.get("user_id")
-        if not user_id:
-            return False
-        admin_ids = os.environ.get("ADMIN_USER_IDS", "")
-        if not admin_ids:
-            return False
-        return user_id in [uid.strip() for uid in admin_ids.split(",") if uid.strip()]
-
     app.jinja_env.globals["is_authenticated"] = lambda: bool(session.get("user_id"))
-    app.jinja_env.globals["is_admin"] = _is_admin
+    app.jinja_env.globals["is_admin"] = _check_admin
     app.jinja_env.globals["config"] = site_cfg
 
     # Security headers

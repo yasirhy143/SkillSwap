@@ -1,14 +1,18 @@
 """
 SkillSwap Demo Seed Script
-Run: python seed.py
-Creates 50 demo users + sample swap requests + notifications in Firestore.
-Test accounts are documented at the bottom.
+Run: python seed.py           — creates 50 demo users + sample swaps + admin account
+Run: python seed.py --promote user@example.com  — promotes an existing user to admin
 """
+import os
+import sys
 import random
 import uuid
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 from app.firebase_config import db
 from firebase_admin import firestore
+
+load_dotenv()
 
 SKILLS_POOL = [
     "Python", "JavaScript", "React", "Node.js", "Django", "Flask",
@@ -232,11 +236,58 @@ def seed_notifications(user_ids):
     print(f"  Created {created} sample notifications.")
 
 
+def seed_admin():
+    """
+    Create the initial admin account from .env placeholder values.
+    Reads ADMIN_EMAIL, ADMIN_NAME, ADMIN_PASSWORD from .env.
+    """
+    from app.auth import create_admin_account
+
+    email = os.environ.get('ADMIN_EMAIL', '').strip()
+    name = os.environ.get('ADMIN_NAME', 'Admin').strip()
+    password = os.environ.get('ADMIN_PASSWORD', '').strip()
+
+    if not email or not password:
+        print("  ADMIN_EMAIL or ADMIN_PASSWORD not set in .env — skipping admin creation.")
+        return False
+
+    print(f"Provisioning admin account for {email}...")
+    success, uid_or_err = create_admin_account(name, email, password)
+    if success:
+        print(f"  Admin account ready: {email} (UID: {uid_or_err})")
+    else:
+        print(f"  Admin creation failed: {uid_or_err}")
+    return success
+
+
+def promote_user(email):
+    """Promote an existing user to admin by email."""
+    from app.auth import set_user_role
+
+    email = email.strip().lower()
+    docs = list(db.collection('users').where('email', '==', email).limit(1).stream())
+    if not docs:
+        print(f"  No user found with email: {email}")
+        return False
+
+    doc = docs[0]
+    set_user_role(doc.id, 'admin')
+    print(f"  Promoted {email} (UID: {doc.id}) to admin.")
+    return True
+
+
+
 if __name__ == "__main__":
     print("=" * 50)
-    print("SkillSwap Demo Seed Script")
+    print("SkillSwap Seed Script")
     print("=" * 50)
 
+    if len(sys.argv) > 2 and sys.argv[1] == '--promote':
+        promote_user(sys.argv[2])
+        print("=" * 50)
+        sys.exit(0)
+
+    seed_admin()
     user_count = seed_users()
     user_ids = get_demo_user_ids()
     seed_swaps(user_ids)
@@ -244,6 +295,13 @@ if __name__ == "__main__":
 
     print("=" * 50)
     print("Seeding complete!")
+    print()
+    print("ADMIN ACCOUNT:")
+    print("-" * 50)
+    admin_email = os.environ.get('ADMIN_EMAIL', 'admin@example.com')
+    print(f"  Email:    {admin_email}")
+    print(f"  Password: (from .env ADMIN_PASSWORD)")
+    print(f"  Login at: http://127.0.0.1:5000/login")
     print()
     print("TEST ACCOUNTS (sign up with these emails in the app):")
     print("-" * 50)
@@ -257,6 +315,8 @@ if __name__ == "__main__":
     for acc in test_accounts:
         print(f"  {acc['email']} / {acc['password']}  ({acc['name']})")
     print()
-    print("Note: Sign up these accounts through the app's signup page first.")
-    print("Then add offered/wanted skills to each profile for full demo.")
+    print("PROMOTE ANY USER TO ADMIN:")
+    print("-" * 50)
+    print('  python seed.py --promote user@example.com')
+    print()
     print("=" * 50)

@@ -1,0 +1,1287 @@
+/* ===========================
+   Private Skill Room – CSS
+   =========================== */
+
+/* 1. Custom Properties */
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #1f2937;
+  --text-secondary: #6b7280;
+  --border: #e5e7eb;
+  --primary: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --primary-hover: linear-gradient(135deg, #5558e6, #7c4fe0);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* 2. Body */
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 3. Top Bar */
+.sr-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--card-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+}
+
+.sr-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sr-topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sr-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 4. Back Button */
+.sr-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.sr-back-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* 5. Room Title */
+.sr-room-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* 6. Room Subtitle */
+.sr-room-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* 7. Topbar Icon Button */
+.sr-topbar-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.sr-topbar-btn:hover {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+/* 8. Skill Badge */
+.sr-skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: #ede9fe;
+  color: #6366f1;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 9. Layout */
+.sr-layout {
+  display: flex;
+  height: calc(100vh - 60px);
+  margin-top: 60px;
+  overflow: hidden;
+}
+
+/* 10. Sidebar */
+.sr-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: var(--card-bg);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+/* 11. Sidebar Nav */
+.sr-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+
+/* 12. Nav Button */
+.sr-nav-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+  text-align: left;
+  width: 100%;
+}
+
+.sr-nav-btn:hover {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+.sr-nav-btn.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+}
+
+.sr-nav-btn i {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* 13. Badge (notification) */
+.sr-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* 14. User Cards Section */
+.sr-user-cards {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+
+/* 15. User Card */
+.sr-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: #f9fafb;
+  margin-bottom: 8px;
+}
+
+.sr-user-card:last-child {
+  margin-bottom: 0;
+}
+
+/* 16. User Avatar */
+.sr-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* 17. User Name */
+.sr-user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 18. User Status */
+.sr-user-status {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.sr-user-status.online {
+  color: #10b981;
+}
+
+.sr-user-status.online::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* 19. Content Area */
+.sr-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg);
+}
+
+/* 20. Panel */
+.sr-panel {
+  display: none;
+  height: 100%;
+  flex-direction: column;
+}
+
+.sr-panel.active {
+  display: flex;
+}
+
+/* 21. Chat Messages */
+.sr-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 22. Message Bubble */
+.sr-msg-bubble {
+  max-width: 70%;
+  padding: 10px 16px;
+  border-radius: 18px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  word-wrap: break-word;
+}
+
+.sr-msg-bubble.sent {
+  background: var(--primary);
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+.sr-msg-bubble.received {
+  background: var(--card-bg);
+  color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow);
+}
+
+.sr-msg-bubble.system {
+  background: #f3f4f6;
+  color: var(--text-secondary);
+  align-self: center;
+  font-size: 12px;
+  font-style: italic;
+  border-radius: 20px;
+}
+
+/* 23. Message Meta */
+.sr-msg-meta {
+  font-size: 11px;
+  opacity: 0.7;
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 24. Message Sender */
+.sr-msg-sender {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6366f1;
+  margin-bottom: 2px;
+}
+
+/* 25. Typing Indicator */
+.sr-typing-indicator {
+  padding: 8px 20px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 26. Typing Dots */
+.sr-typing-dots span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9ca3af;
+  animation: bounce 1.4s infinite;
+}
+
+.sr-typing-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.sr-typing-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* 27. Bounce Keyframes */
+@keyframes bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-6px);
+  }
+}
+
+/* 28. Chat Input */
+.sr-chat-input {
+  padding: 16px 20px;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+}
+
+/* 29. Input Row */
+.sr-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+/* 30. Message Input */
+.sr-msg-input {
+  flex: 1;
+  resize: none;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  max-height: 120px;
+  outline: none;
+  transition: border-color 0.2s;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.sr-msg-input:focus {
+  border-color: #6366f1;
+}
+
+/* 31. Send Button */
+.sr-send-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.sr-send-btn:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.sr-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 32. Panel Header */
+.sr-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-bg);
+}
+
+/* 33. Panel Header Title */
+.sr-panel-header h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+/* 34. Action Button */
+.sr-action-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  color: var(--text);
+}
+
+.sr-action-btn:hover {
+  background: #f9fafb;
+}
+
+.sr-action-btn.primary {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+}
+
+.sr-action-btn.primary:hover {
+  opacity: 0.9;
+}
+
+.sr-action-btn.danger {
+  color: #ef4444;
+  border-color: #fca5a5;
+}
+
+.sr-action-btn.danger:hover {
+  background: #fef2f2;
+}
+
+/* 35. Upload Button */
+.sr-upload-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+
+.sr-upload-btn:hover {
+  opacity: 0.9;
+}
+
+/* 36. Files List */
+.sr-files-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* 37. File Item */
+.sr-file-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sr-file-item:hover {
+  border-color: #6366f1;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.1);
+}
+
+/* 38. File Icon */
+.sr-file-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sr-file-icon.pdf {
+  background: #ef4444;
+}
+
+.sr-file-icon.doc,
+.sr-file-icon.docx {
+  background: #3b82f6;
+}
+
+.sr-file-icon.image {
+  background: #10b981;
+}
+
+.sr-file-icon.video {
+  background: #f59e0b;
+}
+
+.sr-file-icon.zip {
+  background: #8b5cf6;
+}
+
+.sr-file-icon.default {
+  background: #6b7280;
+}
+
+/* 39. File Info */
+.sr-file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sr-file-info .name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sr-file-info .meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 40. File Actions */
+.sr-file-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.sr-file-actions button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.sr-file-actions button:hover {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+/* 41. Notes Editor */
+.sr-notes-editor {
+  flex: 1;
+  display: flex;
+  padding: 20px;
+}
+
+/* 42. Notes Textarea */
+.sr-notes-textarea {
+  width: 100%;
+  min-height: calc(100vh - 200px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s;
+  color: var(--text);
+}
+
+.sr-notes-textarea:focus {
+  border-color: #6366f1;
+}
+
+/* 43. Notes Status */
+.sr-notes-status {
+  font-size: 12px;
+  color: #10b981;
+  font-style: italic;
+}
+
+/* 44. Sessions List */
+.sr-sessions-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* 45. Session Card */
+.sr-session-card {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+/* 46. Session Date Badge */
+.sr-session-date-badge {
+  width: 56px;
+  text-align: center;
+  background: var(--primary);
+  border-radius: 10px;
+  color: #fff;
+  padding: 8px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sr-session-date-badge .day {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sr-session-date-badge .month {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* 47. Session Info */
+.sr-session-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.sr-session-info .title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.sr-session-info .detail {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.sr-session-info .badge {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.sr-session-info .badge.upcoming {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.sr-session-info .badge.completed {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.sr-session-info .badge.cancelled {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* 48. Session Actions */
+.sr-session-actions {
+  display: flex;
+  gap: 6px;
+  align-self: flex-end;
+}
+
+/* 49. Progress List */
+.sr-progress-list {
+  padding: 20px;
+}
+
+/* 50. Progress Item */
+.sr-progress-item {
+  padding: 16px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+/* 51. Progress Header */
+.sr-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* 52. Progress Skill */
+.sr-progress-skill {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+}
+
+/* 53. Progress Bar Background */
+.sr-progress-bar-bg {
+  height: 8px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* 54. Progress Bar Fill */
+.sr-progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.sr-progress-bar-fill.in_progress {
+  background: #f59e0b;
+  width: 50%;
+}
+
+.sr-progress-bar-fill.completed {
+  background: #10b981;
+  width: 100%;
+}
+
+/* 55. Progress Toggle */
+.sr-progress-toggle {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.sr-progress-toggle:hover {
+  background: #f3f4f6;
+  color: var(--text);
+}
+
+/* 56. Meeting Content */
+.sr-meeting-content {
+  padding: 20px;
+}
+
+/* 57. Meeting Empty */
+.sr-meeting-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.sr-meeting-empty i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  color: #d1d5db;
+  display: block;
+}
+
+/* 58. Meeting Card */
+.sr-meeting-card {
+  padding: 24px;
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+/* 59. Meeting Join Button */
+.sr-meeting-join-btn {
+  padding: 14px 32px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.sr-meeting-join-btn:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+/* 60. Meeting Form */
+.sr-meeting-form {
+  max-width: 480px;
+  margin: 24px auto 0;
+  text-align: left;
+}
+
+/* 61. Form Group */
+.sr-form-group {
+  margin-bottom: 16px;
+}
+
+.sr-form-group label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 6px;
+  display: block;
+}
+
+/* 62. Form Inputs */
+.sr-form-input,
+.sr-form-select,
+.sr-form-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+  color: var(--text);
+  background: var(--card-bg);
+}
+
+.sr-form-input:focus,
+.sr-form-select:focus,
+.sr-form-textarea:focus {
+  border-color: #6366f1;
+}
+
+.sr-form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* 63. Form Row */
+.sr-form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.sr-form-row .sr-form-group {
+  flex: 1;
+}
+
+/* 64. Modal Overlay */
+.sr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+/* 65. Modal */
+.sr-modal {
+  background: var(--card-bg);
+  border-radius: 20px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+/* 66. Small Modal */
+.sr-modal-sm {
+  max-width: 400px;
+}
+
+/* 67. Modal Header */
+.sr-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sr-modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* 68. Modal Body */
+.sr-modal-body {
+  padding: 24px;
+}
+
+/* 69. Modal Footer */
+.sr-modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* 70. Modal Close Button */
+.sr-modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.2s, color 0.2s;
+}
+
+.sr-modal-close:hover {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+/* 71. Empty State */
+.sr-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #9ca3af;
+}
+
+.sr-empty-state i {
+  font-size: 48px;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.sr-empty-state p {
+  font-size: 14px;
+  margin: 0;
+}
+
+/* 72. Toast Container */
+.sr-toast-container {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 9999;
+}
+
+/* 73. Toast */
+.sr-toast {
+  padding: 12px 20px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  animation: slideIn 0.3s ease;
+  max-width: 360px;
+}
+
+.sr-toast.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.sr-toast.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.sr-toast.info {
+  background: #d1ecf1;
+  color: #0c5460;
+  border: 1px solid #bee5eb;
+}
+
+/* 74. Slide In */
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* 75. Slide Out */
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* 76. Mobile Responsive */
+@media (max-width: 768px) {
+  .sr-topbar-center {
+    display: none;
+  }
+
+  .sr-room-title {
+    max-width: 140px;
+  }
+
+  .sr-sidebar {
+    position: fixed;
+    left: -260px;
+    top: 60px;
+    bottom: 0;
+    z-index: 90;
+    transition: left 0.3s ease;
+    width: 220px;
+    box-shadow: none;
+  }
+
+  .sr-sidebar.open {
+    left: 0;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .sr-sidebar-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px;
+    gap: 4px;
+  }
+
+  .sr-nav-btn {
+    flex-shrink: 0;
+    padding: 10px 12px;
+  }
+
+  .sr-nav-btn span {
+    display: none;
+  }
+
+  .sr-user-cards {
+    display: none;
+  }
+
+  .sr-content {
+    width: 100%;
+  }
+
+  .sr-msg-bubble {
+    max-width: 85%;
+  }
+
+  .sr-form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sr-session-card {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sr-session-date-badge {
+    width: auto;
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 14px;
+    align-self: flex-start;
+  }
+
+  .sr-session-actions {
+    align-self: flex-start;
+  }
+
+  .sr-modal {
+    width: 95%;
+    border-radius: 16px;
+  }
+
+  .sr-modal-sm {
+    max-width: 95%;
+  }
+
+  .sr-meeting-join-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 78. Small Mobile Responsive (480px) */
+@media (max-width: 480px) {
+  .sr-topbar {
+    padding: 0 12px;
+    height: 50px;
+  }
+
+  .sr-topbar-left {
+    gap: 8px;
+  }
+
+  .sr-sidebar-toggle {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sr-room-title {
+    font-size: 14px;
+    max-width: 100px;
+  }
+
+  .sr-panel-header {
+    padding: 10px 12px;
+  }
+
+  .sr-panel-header h3 {
+    font-size: 14px;
+  }
+
+  .sr-chat-input {
+    padding: 8px 12px;
+  }
+
+  .sr-msg-bubble {
+    max-width: 90%;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .sr-note-editor textarea {
+    font-size: 14px;
+    min-height: 100px;
+  }
+
+  .sr-session-card {
+    padding: 12px;
+  }
+
+  .sr-session-title {
+    font-size: 14px;
+  }
+
+  .sr-schedule-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sr-panel {
+    border-radius: 0;
+    width: 100%;
+  }
+
+  .sr-mobile-tabs {
+    display: flex;
+  }
+}
+
+/* 77. Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+/* Firefox scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}

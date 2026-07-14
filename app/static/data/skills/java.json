@@ -1,0 +1,190 @@
+{
+  "skill": "Java",
+  "questions": [
+    {
+      "id": "java_1",
+      "level": "beginner",
+      "question": "Which keyword is used to define a class in Java?",
+      "options": ["struct", "class", "define", "type"],
+      "correct": 1,
+      "explanation": "The 'class' keyword is used to define a class in Java."
+    },
+    {
+      "id": "java_2",
+      "level": "beginner",
+      "question": "What is the default value of an int variable in Java?",
+      "options": ["null", "1", "0", "undefined"],
+      "correct": 2,
+      "explanation": "Instance variables of type int are initialized to 0 by default in Java."
+    },
+    {
+      "id": "java_3",
+      "level": "beginner",
+      "question": "Which of the following is the entry point of a Java application?",
+      "options": ["start()", "init()", "main()", "run()"],
+      "correct": 2,
+      "explanation": "The main() method is the entry point for a Java application."
+    },
+    {
+      "id": "java_4",
+      "level": "beginner",
+      "question": "What does the 'final' keyword do when applied to a variable in Java?",
+      "options": ["Makes it static", "Makes it constant", "Makes it public", "Makes it synchronized"],
+      "correct": 1,
+      "explanation": "The 'final' keyword makes a variable a constant whose value cannot be changed after assignment."
+    },
+    {
+      "id": "java_5",
+      "level": "beginner",
+      "question": "Which access modifier makes a member accessible only within the same class?",
+      "options": ["public", "protected", "private", "default"],
+      "correct": 2,
+      "explanation": "The 'private' modifier restricts access to within the declaring class."
+    },
+    {
+      "id": "java_6",
+      "level": "beginner",
+      "question": "What is the parent class of all classes in Java?",
+      "options": ["Base", "Root", "Object", "Super"],
+      "correct": 2,
+      "explanation": "java.lang.Object is the root class of all classes in Java."
+    },
+    {
+      "id": "java_7",
+      "level": "beginner",
+      "question": "Which of these is not a primitive data type in Java?",
+      "options": ["int", "boolean", "String", "char"],
+      "correct": 2,
+      "explanation": "String is a class in Java, not a primitive data type."
+    },
+    {
+      "id": "java_8",
+      "level": "intermediate",
+      "question": "What is the output of 'System.out.println(10 + 20 + \"hello\");'?",
+      "options": ["1020hello", "30hello", "hello30", "Compilation error"],
+      "correct": 1,
+      "explanation": "10 + 20 evaluates to 30 first (integer addition), then concatenated with \"hello\"."
+    },
+    {
+      "id": "java_9",
+      "level": "intermediate",
+      "question": "Which collection class allows you to grow its size and provides indexed access in Java?",
+      "options": ["LinkedList", "ArrayList", "HashSet", "TreeMap"],
+      "correct": 1,
+      "explanation": "ArrayList provides dynamic resizing and index-based access to elements."
+    },
+    {
+      "id": "java_10",
+      "level": "intermediate",
+      "question": "What does the 'super' keyword refer to in Java?",
+      "options": ["The current class", "The parent class", "The static context", "The main method"],
+      "correct": 1,
+      "explanation": "The 'super' keyword refers to the immediate parent class object."
+    },
+    {
+      "id": "java_11",
+      "level": "intermediate",
+      "question": "Which exception is thrown when an array is accessed with an illegal index?",
+      "options": ["ArrayStoreException", "NullPointerException", "ArrayIndexOutOfBoundsException", "IndexOutOfBoundsException"],
+      "correct": 2,
+      "explanation": "ArrayIndexOutOfBoundsException is thrown when an invalid index is used with an array."
+    },
+    {
+      "id": "java_12",
+      "level": "intermediate",
+      "question": "What is the difference between '==' and '.equals()' when comparing String objects?",
+      "options": [
+        "They are identical",
+        "== compares references, equals() compares content",
+        "== compares content, equals() compares references",
+        "Neither compares content"
+      ],
+      "correct": 1,
+      "explanation": "== compares object references while .equals() compares the actual string content."
+    },
+    {
+      "id": "java_13",
+      "level": "intermediate",
+      "question": "Which keyword is used to implement an interface in Java?",
+      "options": ["extends", "implements", "inherits", "interface"],
+      "correct": 1,
+      "explanation": "The 'implements' keyword is used by a class to implement an interface."
+    },
+    {
+      "id": "java_14",
+      "level": "intermediate",
+      "question": "What is the purpose of the volatile keyword in Java?",
+      "options": [
+        "Makes a variable synchronized",
+        "Ensures visibility of changes across threads",
+        "Makes a variable constant",
+        "Prevents garbage collection"
+      ],
+      "correct": 1,
+      "explanation": "The volatile keyword ensures that a variable's value is always read from and written to main memory, providing visibility across threads."
+    },
+    {
+      "id": "java_15",
+      "level": "advanced",
+      "question": "What is the time complexity of getting an element by index from a standard ArrayList?",
+      "options": ["O(n)", "O(log n)", "O(1)", "O(n log n)"],
+      "correct": 2,
+      "explanation": "ArrayList provides O(1) random access to elements by index since it uses an underlying array."
+    },
+    {
+      "id": "java_16",
+      "level": "advanced",
+      "question": "What will happen if a thread calls Thread.sleep() inside a synchronized block?",
+      "options": [
+        "The lock is released immediately",
+        "The lock is NOT released until the thread exits the synchronized block",
+        "The lock is released after sleep completes",
+        "Compilation error"
+      ],
+      "correct": 1,
+      "explanation": "Thread.sleep() does not release the monitor lock. The thread continues to hold the lock while sleeping."
+    },
+    {
+      "id": "java_17",
+      "level": "advanced",
+      "question": "What is the difference between HashMap and ConcurrentHashMap in Java?",
+      "options": [
+        "ConcurrentHashMap is slower",
+        "ConcurrentHashMap is synchronized and thread-safe",
+        "HashMap is thread-safe",
+        "They are identical"
+      ],
+      "correct": 1,
+      "explanation": "ConcurrentHashMap uses segment-level locking for thread safety, while HashMap is not thread-safe."
+    },
+    {
+      "id": "java_18",
+      "level": "advanced",
+      "question": "Which Java 8 feature allows you to process collections of objects in a functional style?",
+      "options": ["Generics", "Streams API", "Annotations", "Reflection"],
+      "correct": 1,
+      "explanation": "The Streams API introduced in Java 8 enables functional-style operations on collections."
+    },
+    {
+      "id": "java_19",
+      "level": "advanced",
+      "question": "What is the purpose of the ClassLoader in the JVM?",
+      "options": [
+        "To compile Java source code",
+        "To load class files into memory at runtime",
+        "To manage garbage collection",
+        "To execute the main method"
+      ],
+      "correct": 1,
+      "explanation": "ClassLoader dynamically loads Java classes into the JVM at runtime."
+    },
+    {
+      "id": "java_20",
+      "level": "advanced",
+      "question": "What is the time complexity of inserting and retrieving elements in a HashMap (average case)?",
+      "options": ["O(n)", "O(log n)", "O(1)", "O(n log n)"],
+      "correct": 2,
+      "explanation": "HashMap provides O(1) average time complexity for both insertion and retrieval operations."
+    }
+  ]
+}

@@ -381,9 +381,9 @@
                 </div>
                 {% elif request.status|lower == 'accepted' %}
                 <div class="action-buttons">
-                  <button class="btn-action schedule" onclick="scheduleSwap('{{ request.id }}')">
-                    <i class="fas fa-calendar-plus"></i>
-                    Schedule
+                  <button class="btn-action room" onclick="openSkillRoom('{{ request.id }}')" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;">
+                    <i class="fas fa-door-open"></i>
+                    Skill Room
                   </button>
                   <button class="btn-action complete" onclick="updateSwapStatus('{{ request.id }}', 'completed')">
                     <i class="fas fa-trophy"></i>
@@ -423,19 +423,10 @@
                 </div>
                 {% elif request.status|lower == 'accepted' %}
                 <div class="action-buttons">
-                  <button class="btn-action schedule" onclick="scheduleSwap('{{ request.id }}')">
-                    <i class="fas fa-calendar-plus"></i>
-                    Schedule
+                  <button class="btn-action room" onclick="openSkillRoom('{{ request.id }}')" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;">
+                    <i class="fas fa-door-open"></i>
+                    Skill Room
                   </button>
-                  <button class="btn-action complete" onclick="updateSwapStatus('{{ request.id }}', 'completed')">
-                    <i class="fas fa-trophy"></i>
-                    Complete
-                  </button>
-                  <button class="btn-action message" onclick="messageUser('{{ request.userId }}')">
-                    <i class="fas fa-comment"></i>
-                    Message
-                  </button>
-                </div>
                 {% else %}
                 <div class="action-buttons">
                   <button class="btn-action details" onclick="showRequestDetails('{{ request.id }}')">
@@ -700,11 +691,26 @@
     };
     
     window.messageUser = function(id) { 
-      showNotification('💬 Messaging feature coming soon!', 'info');
+      window.location.href = `/chat/${id}`;
     };
     
     window.rateSwap = function(id) { 
       showNotification('⭐ Rating feature coming soon!', 'info');
+    };
+    
+    window.openSkillRoom = async function(swapId) {
+      try {
+        const res = await fetch(`/api/skillroom/find-by-swap/${swapId}`);
+        const data = await res.json();
+        if (data.status === 'success' && data.roomId) {
+          window.location.href = `/skill-room/${data.roomId}`;
+        } else {
+          showNotification('⏳ Skill room is being created. Please try again in a moment.', 'info');
+          setTimeout(() => window.location.reload(), 2000);
+        }
+      } catch (e) {
+        showNotification('Error finding skill room', 'error');
+      }
     };
     
     window.viewUserProfile = function(userId) {

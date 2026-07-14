@@ -1,0 +1,165 @@
+{
+  "skill": "JavaScript",
+  "questions": [
+    {
+      "id": "js_1",
+      "level": "beginner",
+      "question": "What does the 'typeof' operator return for an array?",
+      "options": ["array", "object", "list", "undefined"],
+      "correct": 1,
+      "explanation": "In JavaScript, arrays are objects, so typeof returns 'object'."
+    },
+    {
+      "id": "js_2",
+      "level": "beginner",
+      "question": "Which keyword declares a block-scoped variable?",
+      "options": ["var", "let", "function", "global"],
+      "correct": 1,
+      "explanation": "'let' and 'const' are block-scoped, while 'var' is function-scoped."
+    },
+    {
+      "id": "js_3",
+      "level": "beginner",
+      "question": "What is the result of '2' + 2 in JavaScript?",
+      "options": ["4", "22", "NaN", "Error"],
+      "correct": 1,
+      "explanation": "JavaScript performs string concatenation when one operand is a string."
+    },
+    {
+      "id": "js_4",
+      "level": "beginner",
+      "question": "What does '=== ' check in JavaScript?",
+      "options": ["Value only", "Type only", "Value and type", "Reference equality"],
+      "correct": 2,
+      "explanation": "The strict equality operator checks both value and type without coercion."
+    },
+    {
+      "id": "js_5",
+      "level": "beginner",
+      "question": "How do you write a single-line comment in JavaScript?",
+      "options": ["/* */", "#", "//", "--"],
+      "correct": 2,
+      "explanation": "Single-line comments use // in JavaScript."
+    },
+    {
+      "id": "js_6",
+      "level": "beginner",
+      "question": "What is the output of typeof null?",
+      "options": ["null", "undefined", "object", "boolean"],
+      "correct": 2,
+      "explanation": "This is a well-known bug in JavaScript that has persisted since the language's creation."
+    },
+    {
+      "id": "js_7",
+      "level": "beginner",
+      "question": "Which method adds an element to the end of an array?",
+      "options": ["unshift()", "push()", "pop()", "shift()"],
+      "correct": 1,
+      "explanation": "push() adds elements to the end; unshift() adds to the beginning."
+    },
+    {
+      "id": "js_8",
+      "level": "intermediate",
+      "question": "What is a closure in JavaScript?",
+      "options": ["A way to close browser windows", "A function that retains access to its outer scope", "A method to end loops", "A type of error handling"],
+      "correct": 1,
+      "explanation": "A closure is a function that remembers variables from its enclosing scope even after the outer function has returned."
+    },
+    {
+      "id": "js_9",
+      "level": "intermediate",
+      "question": "What does the following code log? console.log(1 + '2' + 3)",
+      "options": ["6", "123", "15", "NaN"],
+      "correct": 1,
+      "explanation": "String concatenation takes precedence: 1+'2' becomes '12', then '12'+3 becomes '123'."
+    },
+    {
+      "id": "js_10",
+      "level": "intermediate",
+      "question": "Which is NOT a valid way to create a promise?",
+      "options": ["new Promise((res, rej) => {})", "Promise.resolve()", "Promise.all()", "Promise.create()"],
+      "correct": 3,
+      "explanation": "Promise.create() does not exist. Valid methods include new Promise(), Promise.resolve(), and Promise.all()."
+    },
+    {
+      "id": "js_11",
+      "level": "intermediate",
+      "question": "What is the purpose of the 'await' keyword?",
+      "options": ["To pause function execution permanently", "To wait for a Promise to settle", "To block the main thread", "To create a new thread"],
+      "correct": 1,
+      "explanation": "await pauses async function execution until the Promise resolves or rejects, without blocking the main thread."
+    },
+    {
+      "id": "js_12",
+      "level": "intermediate",
+      "question": "What is destructuring assignment?",
+      "options": ["Removing properties from an object permanently", "Extracting values from arrays or objects into distinct variables", "A way to destroy unused variables", "Converting objects to arrays"],
+      "correct": 1,
+      "explanation": "Destructuring extracts values from arrays/objects into variables using a concise syntax."
+    },
+    {
+      "id": "js_13",
+      "level": "intermediate",
+      "question": "What does the spread operator (...) do?",
+      "options": ["Spreads a string into characters", "Expands an iterable into individual elements", "Creates a deep copy of an object", "Merges two functions"],
+      "correct": 1,
+      "explanation": "The spread operator expands iterables into individual elements, useful for copying, merging, and passing arguments."
+    },
+    {
+      "id": "js_14",
+      "level": "intermediate",
+      "question": "How does the event loop handle microtasks vs macrotasks?",
+      "options": ["Macrotasks run first", "Microtasks always run before the next macrotask", "They run in random order", "They run simultaneously"],
+      "correct": 1,
+      "explanation": "The event loop processes all microtasks (Promises, queueMicrotask) before picking the next macrotask (setTimeout, setInterval)."
+    },
+    {
+      "id": "js_15",
+      "level": "advanced",
+      "question": "What is the prototype chain in JavaScript?",
+      "options": ["A linked list of arrays", "The mechanism for inheritance via prototype objects", "A chain of async functions", "A type of data structure"],
+      "correct": 1,
+      "explanation": "The prototype chain allows objects to inherit properties by delegating to their prototype when a property isn't found directly."
+    },
+    {
+      "id": "js_16",
+      "level": "advanced",
+      "question": "What is the difference between WeakMap and Map?",
+      "options": ["WeakMap only stores strings", "WeakMap keys must be objects and are weakly referenced", "WeakMap is immutable", "WeakMap is synchronous, Map is asynchronous"],
+      "correct": 1,
+      "explanation": "WeakMap keys must be objects and are garbage-collected when no other references exist, preventing memory leaks."
+    },
+    {
+      "id": "js_17",
+      "level": "advanced",
+      "question": "What does a Proxy allow you to do?",
+      "options": ["Proxy network requests", "Intercept and redefine fundamental object operations", "Create proxy servers", "Clone objects automatically"],
+      "correct": 1,
+      "explanation": "Proxy intercepts operations like get, set, and deleteProperty, enabling custom behavior for fundamental object operations."
+    },
+    {
+      "id": "js_18",
+      "level": "advanced",
+      "question": "What does 'hoisting' mean in JavaScript?",
+      "options": ["Moving DOM elements up", "Declarations are moved to the top of their scope during compilation", "Importing modules early", "Elevating CSS properties"],
+      "correct": 1,
+      "explanation": "Hoisting moves var/function declarations to the top of their scope, but let/const are hoisted but not initialized (temporal dead zone)."
+    },
+    {
+      "id": "js_19",
+      "level": "advanced",
+      "question": "What is the difference between == and === with null and undefined?",
+      "options": ["They behave identically", "== considers them equal, === does not", "== throws an error", "=== considers them equal"],
+      "correct": 1,
+      "explanation": "null == undefined is true, but null === undefined is false, because == performs type coercion for these two values."
+    },
+    {
+      "id": "js_20",
+      "level": "advanced",
+      "question": "What does a generator function return?",
+      "options": ["A regular value", "An iterator object with next() method", "A Promise", "An array of all values"],
+      "correct": 1,
+      "explanation": "Generator functions return an iterator object. Calling next() executes until the next yield, returning {value, done}."
+    }
+  ]
+}

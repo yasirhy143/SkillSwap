@@ -9,6 +9,186 @@
   <!-- Cloudinary Upload Widget -->
   <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+
+  <style>
+    /* ---- Account Management Grid ---- */
+    .account-management-section .card { margin-top: 20px; }
+    .account-management-grid { display: flex; flex-direction: column; gap: 0; }
+    .account-mgmt-item {
+      display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+      border: 1px solid #e8e8e8; border-radius: 10px; cursor: pointer;
+      transition: all 0.2s ease; margin-bottom: 8px; background: #fff;
+    }
+    .account-mgmt-item:hover { border-color: #6366f1; background: #f8f7ff; transform: translateX(4px); }
+    .account-mgmt-item.danger:hover { border-color: #ef4444; background: #fff5f5; }
+    .account-mgmt-icon {
+      width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center;
+      justify-content: center; background: #f0eeff; color: #6366f1; font-size: 18px; flex-shrink: 0;
+    }
+    .account-mgmt-icon.warning { background: #fef3cd; color: #f59e0b; }
+    .account-mgmt-icon.danger { background: #fee2e2; color: #ef4444; }
+    .account-mgmt-info { flex: 1; }
+    .account-mgmt-info h4 { margin: 0 0 2px; font-size: 15px; color: #1a1a2e; font-weight: 600; }
+    .account-mgmt-info p { margin: 0; font-size: 13px; color: #888; }
+    .account-mgmt-item > .fa-chevron-right { color: #ccc; font-size: 13px; }
+
+    /* ---- Modal Overlay ---- */
+    .am-modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55); z-index: 10000; display: flex;
+      align-items: center; justify-content: center; backdrop-filter: blur(4px);
+      animation: amFadeIn 0.2s ease;
+    }
+    @keyframes amFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* ---- Modal Box ---- */
+    .am-modal {
+      background: #fff; border-radius: 16px; width: 95%; max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25); animation: amSlideUp 0.3s ease; overflow: hidden;
+    }
+    .am-modal-lg { max-width: 540px; }
+    .am-modal-sm { max-width: 400px; }
+    @keyframes amSlideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ---- Modal Header ---- */
+    .am-modal-header {
+      display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .am-modal-header h3 { margin: 0; font-size: 18px; color: #1a1a2e; display: flex; align-items: center; gap: 10px; }
+    .am-modal-header h3 i { font-size: 20px; }
+    .am-modal-header.danger h3 { color: #dc2626; }
+    .am-modal-header.warning h3 { color: #d97706; }
+    .am-modal-close {
+      background: none; border: none; font-size: 24px; cursor: pointer; color: #999;
+      width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; transition: all 0.15s;
+    }
+    .am-modal-close:hover { background: #f5f5f5; color: #333; }
+
+    /* ---- Modal Body ---- */
+    .am-modal-body { padding: 20px 24px; }
+    .am-modal-body p { margin: 0 0 12px; color: #555; line-height: 1.6; }
+    .am-consequences h4 { font-size: 14px; font-weight: 600; color: #333; margin: 16px 0 10px; }
+    .am-consequences ul { list-style: none; padding: 0; margin: 0; }
+    .am-consequences li {
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 0;
+      font-size: 14px; color: #555; border-bottom: 1px solid #f5f5f5;
+    }
+    .am-consequences li:last-child { border-bottom: none; }
+    .am-consequences li i { color: #888; margin-top: 3px; flex-shrink: 0; width: 16px; text-align: center; }
+
+    /* ---- Warning Banner ---- */
+    .am-warning-banner {
+      display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+      border-radius: 10px; background: #f0f7ff; border: 1px solid #bfdbfe; margin-bottom: 16px;
+    }
+    .am-warning-banner i { color: #3b82f6; font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+    .am-warning-banner p { margin: 0; font-size: 14px; color: #1e40af; line-height: 1.5; }
+    .am-warning-banner.danger { background: #fef2f2; border-color: #fecaca; }
+    .am-warning-banner.danger i { color: #dc2626; }
+    .am-warning-banner.danger p { color: #991b1b; }
+
+    /* ---- Help Links ---- */
+    .am-help-links {
+      background: #f9fafb; border-radius: 10px; padding: 16px; margin-top: 16px; text-align: center;
+    }
+    .am-help-links p { font-size: 13px; color: #888; margin: 0 0 10px; }
+    .am-help-links a {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+      margin: 0 4px 4px; border-radius: 8px; font-size: 13px; color: #6366f1;
+      text-decoration: none; border: 1px solid #e0e0ff; background: #fff; transition: all 0.15s;
+    }
+    .am-help-links a:hover { background: #f0eeff; border-color: #c7d2fe; }
+
+    /* ---- Modal Footer ---- */
+    .am-modal-footer {
+      display: flex; gap: 10px; padding: 16px 24px 20px; justify-content: flex-end;
+    }
+
+    /* ---- Buttons ---- */
+    .am-btn {
+      padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s;
+    }
+    .am-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .am-btn-primary { background: #6366f1; color: #fff; }
+    .am-btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .am-btn-secondary { background: #f3f4f6; color: #555; }
+    .am-btn-secondary:hover { background: #e5e7eb; }
+    .am-btn-warning { background: #f59e0b; color: #fff; }
+    .am-btn-warning:hover:not(:disabled) { background: #d97706; }
+    .am-btn-danger { background: #dc2626; color: #fff; }
+    .am-btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+    /* ---- Password Confirm ---- */
+    .am-confirm-text { font-size: 14px; color: #555; margin-bottom: 16px; }
+    .am-password-group { margin-bottom: 16px; }
+    .am-password-group label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+    .am-password-input-wrap {
+      display: flex; align-items: center; border: 1px solid #ddd; border-radius: 10px;
+      overflow: hidden; transition: border-color 0.2s;
+    }
+    .am-password-input-wrap:focus-within { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+    .am-password-input-wrap i { padding: 0 12px; color: #999; font-size: 14px; }
+    .am-password-input-wrap input {
+      flex: 1; border: none; outline: none; padding: 12px 8px; font-size: 14px;
+    }
+    .am-toggle-pw {
+      background: none; border: none; padding: 8px 12px; cursor: pointer; color: #999;
+    }
+    .am-toggle-pw:hover { color: #555; }
+
+    /* ---- Checkbox ---- */
+    .am-checkbox-group { margin: 12px 0; }
+    .am-checkbox {
+      display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; color: #555;
+    }
+    .am-checkbox input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: #dc2626; cursor: pointer;
+    }
+
+    /* ---- Error ---- */
+    .am-error {
+      background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px;
+      padding: 10px 14px; color: #991b1b; font-size: 13px; margin-top: 8px;
+    }
+
+    /* ---- Toggle Switch ---- */
+    .am-toggle { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+    .am-toggle input { opacity: 0; width: 0; height: 0; }
+    .am-toggle-slider {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: #ccc; border-radius: 26px; cursor: pointer; transition: 0.3s;
+    }
+    .am-toggle-slider::before {
+      content: ""; position: absolute; width: 20px; height: 20px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s;
+    }
+    .am-toggle input:checked + .am-toggle-slider { background: #6366f1; }
+    .am-toggle input:checked + .am-toggle-slider::before { transform: translateX(22px); }
+
+    /* ---- Privacy Settings ---- */
+    .privacy-setting {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 1px solid #f0f0f0;
+    }
+    .privacy-setting:last-child { border-bottom: none; }
+    .privacy-info h4 { margin: 0 0 2px; font-size: 14px; color: #1a1a2e; }
+    .privacy-info p { margin: 0; font-size: 12px; color: #888; }
+    .am-select {
+      padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
+      font-size: 13px; background: #fff; color: #333; cursor: pointer;
+    }
+
+    /* ---- Success Icon ---- */
+    .am-success-icon {
+      width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; margin: 0 auto 12px; font-size: 36px;
+      background: #ecfdf5; color: #10b981;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -51,7 +231,7 @@
           <i class="fas fa-edit"></i> Edit Profile
         </button>
         <div class="user-avatar-container">
-          <img src="{{ user_data.photo_url or '/static/default-profile.png' }}" class="user-avatar" alt="User Avatar">
+          <img src="{{ user_data.photo_url or '/static/default-profile.png' }}" class="user-avatar" alt="User Avatar" onerror="this.onerror=null;this.src='/static/default-profile.png'">
           <div class="online-status"></div>
         </div>
       </div>
@@ -807,7 +987,7 @@
             </div>
             <div class="card-body">
               <div class="profile-image-container" id="profileImageContainer">
-                <img src="{{ user_data.photo_url or '/static/default-profile.png' }}" alt="Profile" class="profile-photo" id="profileImage">
+                <img src="{{ user_data.photo_url or '/static/default-profile.png' }}" alt="Profile" class="profile-photo" id="profileImage" onerror="this.onerror=null;this.src='/static/default-profile.png'">
                 <div class="profile-image-overlay">
                   <i class="fas fa-camera"></i>
                   <span>Change Photo</span>
@@ -949,6 +1129,64 @@
         </div>
       </div>
 
+      <!-- Account Management Section -->
+      <div class="account-management-section" id="accountManagementSection">
+        <div class="card">
+          <div class="card-header">
+            <i class="fas fa-shield-alt"></i>
+            <h3>Account Management</h3>
+          </div>
+          <div class="card-body">
+            <div class="account-management-grid">
+              <div class="account-mgmt-item" onclick="document.getElementById('toggleEditBtn').click()">
+                <div class="account-mgmt-icon"><i class="fas fa-user-edit"></i></div>
+                <div class="account-mgmt-info">
+                  <h4>Edit Profile</h4>
+                  <p>Update your personal information, skills, and bio</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+
+              <div class="account-mgmt-item" onclick="accountMgmt.downloadData()">
+                <div class="account-mgmt-icon"><i class="fas fa-download"></i></div>
+                <div class="account-mgmt-info">
+                  <h4>Download My Data</h4>
+                  <p>Get a copy of all your profile data, swaps, and reviews</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+
+              <div class="account-mgmt-item" onclick="accountMgmt.showPrivacySettings()">
+                <div class="account-mgmt-icon"><i class="fas fa-lock"></i></div>
+                <div class="account-mgmt-info">
+                  <h4>Privacy Settings</h4>
+                  <p>Control who can see your profile and activity</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+
+              <div class="account-mgmt-item" onclick="accountMgmt.showDeactivateModal()">
+                <div class="account-mgmt-icon warning"><i class="fas fa-pause-circle"></i></div>
+                <div class="account-mgmt-info">
+                  <h4>Deactivate Account</h4>
+                  <p>Temporarily hide your profile — you can reactivate anytime</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+
+              <div class="account-mgmt-item danger" onclick="accountMgmt.showDeleteModal()">
+                <div class="account-mgmt-icon danger"><i class="fas fa-trash-alt"></i></div>
+                <div class="account-mgmt-info">
+                  <h4>Delete Account</h4>
+                  <p>Permanently delete your account and all associated data</p>
+                </div>
+                <i class="fas fa-chevron-right"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="form-actions" id="formActions" style="display: none;">
         <button type="submit" class="btn-save">
           <i class="fas fa-save"></i> Save Changes
@@ -958,6 +1196,175 @@
         </button>
       </div>
     </form>
+
+    <!-- Privacy Settings Modal -->
+    <div class="am-modal-overlay" id="privacyModal" style="display:none">
+      <div class="am-modal">
+        <div class="am-modal-header">
+          <h3><i class="fas fa-lock"></i> Privacy Settings</h3>
+          <button class="am-modal-close" onclick="accountMgmt.closeAllModals()">&times;</button>
+        </div>
+        <div class="am-modal-body">
+          <div class="privacy-setting">
+            <div class="privacy-info">
+              <h4>Profile Visibility</h4>
+              <p>Control who can view your full profile</p>
+            </div>
+            <select id="privacyVisibility" class="am-select">
+              <option value="Public">Public — Anyone can see your profile</option>
+              <option value="Private">Private — Only connections can see your profile</option>
+            </select>
+          </div>
+          <div class="privacy-setting">
+            <div class="privacy-info">
+              <h4>Show on Leaderboard</h4>
+              <p>Appear in the public leaderboard rankings</p>
+            </div>
+            <label class="am-toggle">
+              <input type="checkbox" id="privacyLeaderboard" checked>
+              <span class="am-toggle-slider"></span>
+            </label>
+          </div>
+          <div class="privacy-setting">
+            <div class="privacy-info">
+              <h4>Show Email on Profile</h4>
+              <p>Display your email address to other users</p>
+            </div>
+            <label class="am-toggle">
+              <input type="checkbox" id="privacyShowEmail">
+              <span class="am-toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div class="am-modal-footer">
+          <button class="am-btn am-btn-secondary" onclick="accountMgmt.closeAllModals()">Cancel</button>
+          <button class="am-btn am-btn-primary" onclick="accountMgmt.savePrivacy()">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Deactivate Account Modal -->
+    <div class="am-modal-overlay" id="deactivateModal" style="display:none">
+      <div class="am-modal">
+        <div class="am-modal-header warning">
+          <h3><i class="fas fa-pause-circle"></i> Deactivate Account</h3>
+          <button class="am-modal-close" onclick="accountMgmt.closeAllModals()">&times;</button>
+        </div>
+        <div class="am-modal-body">
+          <div class="am-warning-banner">
+            <i class="fas fa-info-circle"></i>
+            <p>We're sorry to see you want to take a break. Deactivating is temporary — your data will be preserved and you can come back anytime.</p>
+          </div>
+          <div class="am-consequences">
+            <h4>While your account is deactivated:</h4>
+            <ul>
+              <li><i class="fas fa-eye-slash"></i> Your profile will be hidden from search and other users</li>
+              <li><i class="fas fa-pause"></i> You won't receive new swap requests or messages</li>
+              <li><i class="fas fa-lock"></i> You cannot log in until you reactivate</li>
+              <li><i class="fas fa-check-circle"></i> All your data is safely preserved</li>
+            </ul>
+          </div>
+        </div>
+        <div class="am-modal-footer">
+          <button class="am-btn am-btn-primary" onclick="accountMgmt.closeAllModals()">
+            <i class="fas fa-heart"></i> Keep My Account
+          </button>
+          <button class="am-btn am-btn-warning" onclick="accountMgmt.confirmDeactivate()">
+            <i class="fas fa-pause"></i> Deactivate Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="am-modal-overlay" id="deleteModal" style="display:none">
+      <div class="am-modal am-modal-lg">
+        <div class="am-modal-header danger">
+          <h3><i class="fas fa-exclamation-triangle"></i> Delete Account</h3>
+          <button class="am-modal-close" onclick="accountMgmt.closeAllModals()">&times;</button>
+        </div>
+        <div class="am-modal-body">
+          <div class="am-warning-banner danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            <p><strong>This action cannot be undone.</strong> Once deleted, your account and data cannot be recovered.</p>
+          </div>
+          <div class="am-consequences">
+            <h4>Before deleting, please note:</h4>
+            <ul>
+              <li><i class="fas fa-user-times"></i> Your profile will be permanently removed</li>
+              <li><i class="fas fa-exchange-alt"></i> Your completed Skill Swaps will no longer be visible</li>
+              <li><i class="fas fa-comment-slash"></i> Your messages may no longer be accessible</li>
+              <li><i class="fas fa-trophy"></i> All badges, coins, and achievements will be lost</li>
+              <li><i class="fas fa-file-alt"></i> Shared skill room files and notes will be orphaned</li>
+            </ul>
+          </div>
+          <div class="am-help-links">
+            <p>Is something wrong? We'd love to help.</p>
+            <a href="/help-center"><i class="fas fa-question-circle"></i> Help Center</a>
+            <a href="/contact"><i class="fas fa-envelope"></i> Contact Support</a>
+            <a href="/community-guidelines"><i class="fas fa-users"></i> Community Guidelines</a>
+          </div>
+        </div>
+        <div class="am-modal-footer">
+          <button class="am-btn am-btn-primary" onclick="accountMgmt.closeAllModals()">
+            <i class="fas fa-heart"></i> Keep My Account
+          </button>
+          <button class="am-btn am-btn-danger" onclick="accountMgmt.showPasswordConfirm()">
+            <i class="fas fa-trash-alt"></i> Delete My Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Password Confirmation Modal (for delete) -->
+    <div class="am-modal-overlay" id="passwordConfirmModal" style="display:none">
+      <div class="am-modal">
+        <div class="am-modal-header danger">
+          <h3><i class="fas fa-lock"></i> Confirm Your Identity</h3>
+          <button class="am-modal-close" onclick="accountMgmt.closeAllModals()">&times;</button>
+        </div>
+        <div class="am-modal-body">
+          <p class="am-confirm-text">Enter your password to permanently delete your account.</p>
+          <div class="am-password-group">
+            <label for="confirmPassword">Password</label>
+            <div class="am-password-input-wrap">
+              <i class="fas fa-lock"></i>
+              <input type="password" id="confirmPassword" placeholder="Enter your current password" autocomplete="current-password">
+              <button type="button" class="am-toggle-pw" onclick="accountMgmt.togglePasswordVisibility()">
+                <i class="fas fa-eye" id="pwToggleIcon"></i>
+              </button>
+            </div>
+          </div>
+          <div class="am-checkbox-group">
+            <label class="am-checkbox">
+              <input type="checkbox" id="confirmDeleteCheckbox">
+              <span>I understand this action is irreversible</span>
+            </label>
+          </div>
+          <div id="passwordError" class="am-error" style="display:none"></div>
+        </div>
+        <div class="am-modal-footer">
+          <button class="am-btn am-btn-secondary" onclick="accountMgmt.closeAllModals()">Cancel</button>
+          <button class="am-btn am-btn-danger" id="confirmDeleteBtn" onclick="accountMgmt.performDelete()" disabled>
+            <i class="fas fa-trash-alt"></i> Permanently Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="am-modal-overlay" id="successModal" style="display:none">
+      <div class="am-modal am-modal-sm">
+        <div class="am-modal-body" style="text-align:center; padding: 40px 30px;">
+          <div class="am-success-icon" id="successIcon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <h3 id="successTitle" style="margin: 16px 0 8px;">Done!</h3>
+          <p id="successMessage" style="color: #888; margin-bottom: 24px;"></p>
+          <button class="am-btn am-btn-primary" id="successBtn" onclick="accountMgmt.successAction()">OK</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Templates for dynamic content -->
@@ -1283,6 +1690,8 @@
     (function() {
       window.userId = '{{ user_data.id or user_data.uid or "" }}';
       var userId = window.userId;
+      window.userIsAdmin = {{ 'true' if is_admin() else 'false' }};
+      window.userEmail = '{{ user_data.email or "" }}';
 
       function fetchTrustScore() {
         fetch('/api/features/trust-score')

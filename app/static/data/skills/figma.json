@@ -1,0 +1,200 @@
+{
+  "skill": "Figma",
+  "questions": [
+    {
+      "id": "fig_1",
+      "level": "beginner",
+      "question": "What is a Frame in Figma?",
+      "options": [
+        "A decorative border around designs",
+        "A container that can hold layers and acts as an artboard for designing and prototyping",
+        "A tool for drawing lines",
+        "A text formatting option"
+      ],
+      "correct": 1,
+      "explanation": "Frames are fundamental containers in Figma that serve as artboards. They can hold layers, be clipped, and define boundaries for designing and prototyping."
+    },
+    {
+      "id": "fig_2",
+      "level": "beginner",
+      "question": "What is the main advantage of using Components in Figma?",
+      "options": [
+        "They make files load faster",
+        "They allow reusable elements that update across all instances when the main component is edited",
+        "They convert designs to code",
+        "They add animations automatically"
+      ],
+      "correct": 1,
+      "explanation": "Components are reusable design elements. When you edit the main component, all instances automatically update, ensuring consistency and saving time."
+    },
+    {
+      "id": "fig_3",
+      "level": "beginner",
+      "question": "How do you share a Figma file for collaboration?",
+      "options": [
+        "Export as PDF and email it",
+        "Click the Share button and invite people by email or create a shareable link",
+        "Download and send the .fig file",
+        "Use the print function"
+      ],
+      "correct": 1,
+      "explanation": "Figma's Share button allows you to invite collaborators by email or generate shareable links with configurable view/edit permissions."
+    },
+    {
+      "id": "fig_4",
+      "level": "beginner",
+      "question": "What are Pages used for in Figma?",
+      "options": [
+        "To create website pages automatically",
+        "To organize different sections or versions of your design within a single file",
+        "To print designs",
+        "To add page numbers"
+      ],
+      "correct": 1,
+      "explanation": "Pages help organize your design file into logical sections, such as separating wireframes, visual designs, and documentation within one file."
+    },
+    {
+      "id": "fig_5",
+      "level": "beginner",
+      "question": "What does the eye icon do in the Layers panel?",
+      "options": [
+        "Deletes the layer",
+        "Toggles layer visibility on the canvas",
+        "Locks the layer",
+        "Duplicates the layer"
+      ],
+      "correct": 1,
+      "explanation": "Clicking the eye icon toggles a layer's visibility, hiding or showing it on the canvas without deleting or altering it."
+    },
+    {
+      "id": "fig_6",
+      "level": "intermediate",
+      "question": "What is Auto Layout in Figma?",
+      "options": [
+        "A tool for aligning text only",
+        "A layout system that automatically positions and spaces child elements based on defined rules, similar to CSS Flexbox",
+        "A way to animate transitions",
+        "A plugin for auto-generating designs"
+      ],
+      "correct": 1,
+      "explanation": "Auto Layout creates dynamic frames where children are automatically positioned and spaced, supporting responsive design with properties like direction, spacing, and padding."
+    },
+    {
+      "id": "fig_7",
+      "level": "intermediate",
+      "question": "What are Component Variants in Figma?",
+      "options": [
+        "Different color themes for components",
+        "Multiple states or versions of a component grouped together, allowing easy switching between properties",
+        "Copies of components in different files",
+        "Animated versions of components"
+      ],
+      "correct": 1,
+      "explanation": "Variants let you group multiple versions of a component (e.g., hover, active, disabled states) with switchable properties, streamlining design systems."
+    },
+    {
+      "id": "fig_8",
+      "level": "intermediate",
+      "question": "How do you create interactive prototypes in Figma?",
+      "options": [
+        "By writing JavaScript code",
+        "By switching to Prototype mode and creating connections between frames with interaction triggers",
+        "By exporting to a separate prototyping tool",
+        "By using the animate tool only"
+      ],
+      "correct": 1,
+      "explanation": "In Prototype mode, you drag connections between frames to define interactions, triggers, and animations for click-through prototypes."
+    },
+    {
+      "id": "fig_9",
+      "level": "intermediate",
+      "question": "What is the purpose of Constraints in Figma?",
+      "options": [
+        "To limit the number of layers",
+        "To define how layers respond when their parent frame is resized, controlling positioning and scaling",
+        "To restrict access to certain features",
+        "To constrain file size"
+      ],
+      "correct": 1,
+      "explanation": "Constraints determine how child layers behave during frame resizing—whether they stick to edges, center, or scale proportionally."
+    },
+    {
+      "id": "fig_10",
+      "level": "intermediate",
+      "question": "What are Color Styles and Text Styles used for?",
+      "options": [
+        "To change the background of the canvas",
+        "To create reusable, centralized style definitions that ensure consistency and enable global updates across designs",
+        "To add decorative effects only",
+        "To convert designs to different color modes"
+      ],
+      "correct": 1,
+      "explanation": "Styles centralize design decisions (colors, text properties) so you can update them in one place and have changes reflected across all uses."
+    },
+    {
+      "id": "fig_11",
+      "level": "advanced",
+      "question": "What are Design Tokens in the context of Figma design systems?",
+      "options": [
+        "Randomly generated color values",
+        "Named, platform-agnostic values for design properties (colors, spacing, typography) that bridge design and code",
+        "Payment tokens for Figma subscriptions",
+        "Components that can only be used once"
+      ],
+      "correct": 1,
+      "explanation": "Design Tokens are abstract, named values representing design decisions. They enable consistency across platforms and can be exported for developer handoff."
+    },
+    {
+      "id": "fig_12",
+      "level": "advanced",
+      "question": "What is the purpose of Figma's Dev Mode?",
+      "options": [
+        "To write production code",
+        "To provide developers with precise specifications, CSS/code snippets, and assets directly from design files",
+        "To design responsive layouts",
+        "To manage team billing"
+      ],
+      "correct": 1,
+      "explanation": "Dev Mode gives developers a dedicated view with design specs, code snippets (CSS, iOS, Android), spacing measurements, and downloadable assets."
+    },
+    {
+      "id": "fig_13",
+      "level": "advanced",
+      "question": "What is Branching and Merging in Figma?",
+      "options": [
+        "A way to create design variations manually",
+        "A version control system that lets teams work on parallel design branches and merge changes back to the main file",
+        "A tool for creating tree diagrams",
+        "A method to split files into smaller pieces"
+      ],
+      "correct": 1,
+      "explanation": "Branching allows designers to create copies of a file to work independently, then merge their changes back with conflict resolution, similar to Git."
+    },
+    {
+      "id": "fig_14",
+      "level": "advanced",
+      "question": "What are Variables in Figma used for?",
+      "options": [
+        "To store text content only",
+        "To define dynamic values for properties like colors, numbers, and strings that can be bound to components and toggled modes",
+        "To create backup files",
+        "To generate random designs"
+      ],
+      "correct": 1,
+      "explanation": "Variables store reusable values (numbers, colors, strings) that can be applied to properties and organized into modes for theming and responsive design."
+    },
+    {
+      "id": "fig_15",
+      "level": "advanced",
+      "question": "How does Figma handle responsive design within a design system?",
+      "options": [
+        "By requiring separate files for each breakpoint",
+        "Through Auto Layout, Constraints, and Variables working together to create components that adapt to different screen sizes",
+        "By using fixed pixel dimensions only",
+        "By exporting to HTML automatically"
+      ],
+      "correct": 1,
+      "explanation": "Responsive design in Figma combines Auto Layout for flexible arrangements, Constraints for positioning, and Variables for conditional values across breakpoints."
+    }
+  ]
+}

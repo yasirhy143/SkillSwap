@@ -1,0 +1,200 @@
+{
+  "skill": "HTML",
+  "questions": [
+    {
+      "id": "html_1",
+      "level": "beginner",
+      "question": "Which HTML tag is used to define an independent, self-contained piece of content?",
+      "options": [
+        "<section>",
+        "<div>",
+        "<article>",
+        "<aside>"
+      ],
+      "correct": 2,
+      "explanation": "The <article> tag represents a self-contained composition in a document, page, application, or site, which is intended to be independently distributable or reusable."
+    },
+    {
+      "id": "html_2",
+      "level": "beginner",
+      "question": "What is the correct HTML element for the largest heading?",
+      "options": [
+        "<head>",
+        "<heading>",
+        "<h6>",
+        "<h1>"
+      ],
+      "correct": 3,
+      "explanation": "<h1> defines the most important and largest heading, while <h6> is the smallest."
+    },
+    {
+      "id": "html_3",
+      "level": "beginner",
+      "question": "Which HTML tag is used to display images?",
+      "options": [
+        "<image>",
+        "<img>",
+        "<src>",
+        "<picture>"
+      ],
+      "correct": 1,
+      "explanation": "<img> is the correct tag for displaying images, and it uses the src attribute to specify the image path."
+    },
+    {
+      "id": "html_4",
+      "level": "beginner",
+      "question": "In HTML, what does the <br> tag do?",
+      "options": [
+        "Break a line of text",
+        "Begin a new paragraph",
+        "Insert a blank row in a table",
+        "Create a button"
+      ],
+      "correct": 0,
+      "explanation": "The <br> (line break) element produces a line break in text, useful for writing addresses or poems."
+    },
+    {
+      "id": "html_5",
+      "level": "beginner",
+      "question": "Which attribute is used to provide a textual alternative to an image for screen readers?",
+      "options": [
+        "title",
+        "src",
+        "alt",
+        "href"
+      ],
+      "correct": 2,
+      "explanation": "The alt attribute provides alternative text for an image if it cannot be displayed or for screen readers, improving accessibility."
+    },
+    {
+      "id": "html_6",
+      "level": "intermediate",
+      "question": "Which HTML semantic tag is best for navigation links?",
+      "options": [
+        "<navigation>",
+        "<navigator>",
+        "<nav>",
+        "<menu>"
+      ],
+      "correct": 2,
+      "explanation": "The <nav> element defines a set of navigation links. It is a semantic tag designed for major navigation blocks."
+    },
+    {
+      "id": "html_7",
+      "level": "intermediate",
+      "question": "What does the scope attribute in a table cell (<th>) define?",
+      "options": [
+        "The number of rows the cell spans",
+        "Whether the header applies to a row, column, or group",
+        "The alignment of text within the cell",
+        "The visibility of the cell"
+      ],
+      "correct": 1,
+      "explanation": "The scope attribute specifies whether a header cell is a header for a column, row, column group, or row group. It is key for table accessibility."
+    },
+    {
+      "id": "html_8",
+      "level": "intermediate",
+      "question": "What is the difference between <div> and <span>?",
+      "options": [
+        "<div> is inline, <span> is block",
+        "<div> is block, <span> is inline",
+        "Both are block-level elements",
+        "Both are inline elements"
+      ],
+      "correct": 1,
+      "explanation": "<div> is a block-level element that starts on a new line, while <span> is an inline element that flows within the text."
+    },
+    {
+      "id": "html_9",
+      "level": "intermediate",
+      "question": "Which meta tag is used to set the viewport for responsive web design?",
+      "options": [
+        "<meta charset=\"viewport\">",
+        "<meta viewport>",
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+        "<meta responsive=\"true\">"
+      ],
+      "correct": 2,
+      "explanation": "The viewport meta tag with content=\"width=device-width, initial-scale=1\" is essential for responsive web design, controlling layout on mobile browsers."
+    },
+    {
+      "id": "html_10",
+      "level": "intermediate",
+      "question": "Which HTML element is used to specify a caption for a <fieldset>?",
+      "options": [
+        "<legend>",
+        "<caption>",
+        "<summary>",
+        "<heading>"
+      ],
+      "correct": 0,
+      "explanation": "The <legend> element defines a caption for the <fieldset> element, helping group and label form controls."
+    },
+    {
+      "id": "html_11",
+      "level": "advanced",
+      "question": "What is the purpose of the HTML data-* attributes?",
+      "options": [
+        "To store custom data in HTML elements that can be accessed via JavaScript",
+        "To define data types for form submission",
+        "To specify how HTML data should be stored in the browser",
+        "To mark elements for database indexing"
+      ],
+      "correct": 0,
+      "explanation": "data-* attributes allow embedding custom data in HTML elements. They can be accessed via element.dataset in JavaScript."
+    },
+    {
+      "id": "html_12",
+      "level": "advanced",
+      "question": "What does the rel=\"canonical\" link tag do?",
+      "options": [
+        "Reloads the page if there is no match",
+        "Specifies the preferred URL to prevent duplicate content issues in SEO",
+        "Caches the page in the browser",
+        "Enables cross-origin resource sharing"
+      ],
+      "correct": 1,
+      "explanation": "The canonical link tag tells search engines which URL is the master copy of a page, preventing duplicate content penalties."
+    },
+    {
+      "id": "html_13",
+      "level": "advanced",
+      "question": "What is the role of the <source> element in a <video> or <audio> tag?",
+      "options": [
+        "It provides multiple file formats for the media for cross-browser compatibility",
+        "It is used to resize the video or audio",
+        "It loads the media file faster",
+        "It provides subtitles for the media"
+      ],
+      "correct": 0,
+      "explanation": "The <source> element allows you to specify multiple media files of different formats or codecs. Browsers will use the first format they support."
+    },
+    {
+      "id": "html_14",
+      "level": "advanced",
+      "question": "What does the 'async' attribute do when added to a <script> tag?",
+      "options": [
+        "Loads the script after the HTML is fully parsed",
+        "Loads the script in the background and executes it as soon as it's downloaded",
+        "Loads the script synchronously",
+        "Loads the script only when the element is visible"
+      ],
+      "correct": 1,
+      "explanation": "async downloads the script during HTML parsing and executes immediately after it's downloaded, blocking the parser at that moment."
+    },
+    {
+      "id": "html_15",
+      "level": "advanced",
+      "question": "Which HTML attribute improves accessibility for screen readers by describing the function of an element?",
+      "options": [
+        "title",
+        "role",
+        "type",
+        "name"
+      ],
+      "correct": 1,
+      "explanation": "The role attribute defines the type of element for assistive technologies, conveying semantic meaning even when native HTML semantics are not sufficient."
+    }
+  ]
+}
